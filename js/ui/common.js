@@ -41,7 +41,7 @@ function showDeck() {
 function showRules() {
   const H = run ? hero() : HEROES.ritter;
   overlay('Spielregeln', `<div class="rules">
-<p><b>Ziel:</b> Folge dem Dornenpfad durch 20 Stationen und besiege danach den Wurzelkönig. Stirbst du, beginnt alles von vorn.</p>
+<p><b>Ziel:</b> Durchquere Grishas Wald (20 Stationen) und besiege danach den Wurzelkönig. Stirbst du, beginnt alles von vorn.</p>
 <p><b>Pfad:</b> Tippe auf eine leuchtende Station. Wo sich der Weg teilt, bleibst du auf deinem Zweig, bis er wieder zusammenläuft. Station 10 und 20 sind immer Rastplätze.</p>
 <p><b>Karten:</b> Zu Beginn ziehst du ${HAND_START} Karten, danach jede Runde ${DRAW_PER_TURN}. Am Rundenende darfst du höchstens ${HAND_MAX} behalten. Karte <b>nach oben ziehen</b> = ausspielen. <b>Antippen</b> = Erklärung lesen, dort kannst du sie auch ausspielen.</p>
 <p><b>Mana:</b> Mana-Karten (Quellen) kosten nichts. Lege höchstens 1 pro Runde und maximal ${FIELD_MAX} insgesamt aus. Jede Quelle gibt jede Runde 1 Mana ihrer Farbe. Farbige Steine auf einer Karte = diese Farbe, graue Steine = beliebige Farbe. Nicht genutztes Mana verfällt.</p>

@@ -1,4 +1,4 @@
-# Dornenpfad – Spieldesign
+# Grishas Wald – Spieldesign
 
 ## Vision
 Ein kurzes, taktisches Roguelike-Kartenspiel für zwischendurch: ein Held, ein verfluchter Wald, 20 Stationen bis zum Boss.

@@ -1,7 +1,7 @@
 # CLAUDE.md – Arbeitsanweisungen für Claude in diesem Projekt
 
 ## Worum es geht
-**Dornenpfad** ist ein Roguelike-Deckbuilder fürs Handy (Hochformat) im 16-Bit-Pixel-Look, düstere Waldstimmung.
+**Grishas Wald** (früher „Dornenpfad“) ist ein Roguelike-Deckbuilder fürs Handy (Hochformat) im 16-Bit-Pixel-Look, düstere Waldstimmung.
 Hobbyprojekt, nicht kommerziell. Wird als PWA über GitHub Pages geteilt und muss **offline** laufen.
 Spieldesign, Regeln und Zahlen stehen in `DESIGN.md` – vor Änderungen an Spielmechanik dort nachlesen und es mitpflegen.
 
