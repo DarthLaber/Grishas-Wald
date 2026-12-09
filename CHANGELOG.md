@@ -6,6 +6,7 @@
 - Schmiede: neuer Modifikator **Kombo** (Werte ×0,4, Karte wird Kombokarte, goldener Rahmen).
 - Neue Relikte: **Fokusring** (Kombo bis 4, ×1,9/×2,7/×3) und **Eiserner Wille** (Kombo bleibt über das Rundenende).
 - Karten zeigen im Kampf ihren aktuellen Kombo-Faktor und die verstärkten Werte; Regeln um Kombo ergänzt.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 13, 9 und 13.
 
 ## 0.5.1 – Neuer Name: Grishas Wald (09.12.2026)
 - Das Spiel heißt jetzt **Grishas Wald** (vorher „Dornenpfad“): Titelbildschirm, Pfad-Überschrift, Regeln, App-Name, Browser-Titel, Doku.
