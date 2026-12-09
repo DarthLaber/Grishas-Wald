@@ -48,6 +48,7 @@ function showRules() {
 <p><b>Block</b> fängt Schaden ab und bleibt über Runden erhalten. Die Gegnerfähigkeit <b>Zerschmettern</b> halbiert ihn.</p>
 <p><b>Held:</b> ${H.n} – <b>${H.skill.n}</b>: ${H.skill.d}</p>
 <p><b>Rot</b> = schnelle Angriffe und <b>Wut</b>: Jeder Wutpunkt erhöht deinen Angriffsschaden um 10 % (max. ${WUT_MAX} Wut). Am Ende deines Zuges sinkt die Wut um ${WUT_DECAY}. <b>Grün</b> = Verteidigung und <b>Dornen</b>: Jeder gegnerische Treffer verletzt den Angreifer.</p>
+<p><b>Kombo:</b> Kombokarten werden stärker, wenn du sie direkt hintereinander spielst: Die 2. wirkt ×1,7, ab der 3. ×2,5. Eine andere Karte oder das Ende deiner Runde beendet die Kombo. In der Schmiede kann jede Karte zur Kombokarte werden (Werte ×0,4).</p>
 <p><b>Gegner</b> zeigen oben an, was sie als Nächstes tun. Tippe Symbole und Werte an, um sie erklärt zu bekommen. Elite-Gegner handeln 2-mal pro Runde und hinterlassen ein Relikt. Der Boss wird unter halben LP rasend.</p>
 <p><b>Rastplatz:</b> heilen, eine Karte entfernen oder eine neue Quelle entdecken. <b>Schmiede:</b> eine Karte stärker machen, aber mit Nachteil.</p>
 <p><b>Als App installieren:</b> iPhone: Safari → Teilen → „Zum Home-Bildschirm“. Android: Chrome → Menü ⋮ → „App installieren“. Danach läuft das Spiel auch ohne Internet.</p>

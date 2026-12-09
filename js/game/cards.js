@@ -2,12 +2,19 @@
 const mkCard = (id, mod = null) => ({ uid: UID++, id, mod });
 const cardColors = d => d.c.split('');
 
-/* Effektliste einer Karte, Zahlen mit Schmiede-Modifikator skaliert. */
-function cardFx(c) {
+/* Kombokarte? Entweder von Haus aus (combo:true) oder per Schmiede-Modifikator „Kombo“. */
+const isCombo = c => !!CARDS[c.id].combo || c.mod === 'kombo';
+/* Kombo-Faktor, mit dem diese Karte gerade wirken würde (außerhalb des Kampfes 1). */
+const comboMultFor = c => (C && isCombo(c)) ? comboMultNext() : 1;
+const fmtX = x => String(x).replace('.', ',');
+
+/* Effektliste einer Karte, Zahlen mit Schmiede-Modifikator skaliert (und ggf. danach mit Kombo-Faktor cm). */
+function cardFx(c, cm = 1) {
   const d = CARDS[c.id], m = c.mod ? MODS[c.mod].m : 1;
   return d.fx.map(e => {
-    const o = { ...e };
-    if (m !== 1) (EFFECTS[e.do].scale || []).forEach(k => { if (o[k]) o[k] = Math.ceil(o[k] * m); });
+    const o = { ...e }, sc = EFFECTS[e.do].scale || [];
+    if (m !== 1) sc.forEach(k => { if (o[k]) o[k] = Math.ceil(o[k] * m); });
+    if (cm !== 1) sc.forEach(k => { if (o[k]) o[k] = Math.ceil(o[k] * cm); });
     return o;
   });
 }
@@ -35,23 +42,26 @@ function costText(c) {
 function shortTxt(c) {
   const d = CARDS[c.id];
   if (d.t === 'mana') return '+1 Mana<br>pro Runde';
-  return cardFx(c).map(e => EFFECTS[e.do].short(e)).slice(0, 3).join('<br>');
+  const cm = comboMultFor(c), fx = cardFx(c, cm).map(e => EFFECTS[e.do].short(e)).slice(0, 3);
+  if (isCombo(c)) fx.unshift(`<b class="kombo">Kombo${cm > 1 ? ' ×' + fmtX(cm) : ''}</b>`);
+  return `<span>${fx.join('<br>')}</span>`;
 }
 function fullDesc(c) {
   const d = CARDS[c.id];
   let s = d.t === 'mana'
     ? `Mana-Karte. Bleibt liegen und gibt ab sofort jede Runde 1 ${COLORS[d.c].n.toLowerCase()}es Mana.`
-    : cardFx(c).map(e => EFFECTS[e.do].txt(e)).join(' ');
+    : cardFx(c, comboMultFor(c)).map(e => EFFECTS[e.do].txt(e)).join(' ');
+  if (isCombo(c)) s += `<div class="modt">${comboText()}${C && comboMultFor(c) > 1 ? ' Gerade: ×' + fmtX(comboMultFor(c)) + '.' : ''}</div>`;
   if (c.mod) s += `<div class="modt">${MODS[c.mod].n}: ${MODS[c.mod].d}</div>`;
   return s;
 }
 /* Schadensvorschau im Kampf (Wut, Kraft, Schwäche, Verwundbar eingerechnet). */
 function dmgLine(c) {
   if (!C) return '';
-  const e = cardFx(c).find(x => EFFECTS[x.do].dmg);
+  const e = cardFx(c, comboMultFor(c)).find(x => EFFECTS[x.do].dmg);
   if (!e) return '';
   const d = previewDmg(EFFECTS[e.do].dmg(e));
-  return `<div class="modt">Mit Wut, Kraft und Effekten gerade: ${d}${e.hits > 1 ? ' × ' + e.hits : ''} Schaden</div>`;
+  return `<div class="modt">Mit Wut, Kraft, Kombo und Effekten gerade: ${d}${e.hits > 1 ? ' × ' + e.hits : ''} Schaden</div>`;
 }
 const ICON = { atk: 'sword', def: 'shield', skill: 'spark', mana: 'gem' };
 function cardEl(c) {

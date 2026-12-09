@@ -112,6 +112,7 @@ const SPRITES={
  anvil:{W:16,H:16,m:{s:{r:'steel'},b:{r:'dsteel'}},d:D=>{D.poly([[0,3],[15,3],[15,7],[11,7],[10,10],[12,13],[3,13],[5,10],[4,7],[0,5]],'s');D.rect(2,13,12,2,'b')}},
  crown:{W:16,H:16,m:{g:{r:'gold'},j:{c:'#d03a2a'}},d:D=>{D.poly([[1,14],[1,4],[4,8],[8,1],[12,8],[15,4],[15,14]],'g');D.px(4,11,'j');D.px(8,10,'j');D.px(12,11,'j')}},
  crownGreen:{W:16,H:16,m:{g:{r:'leaf'},j:{c:'#c8ff6a'}},d:D=>{D.poly([[1,14],[1,4],[4,8],[8,1],[12,8],[15,4],[15,14]],'g');D.px(4,11,'j');D.px(8,10,'j');D.px(12,11,'j')}},
+ ring:{W:16,H:16,m:{b:{r:'gold'},h:{c:'#07060a'},g:{r:'gemr'}},d:D=>{D.ell(8,10,6,5,'b');D.ell(8,10,3,2,'h');D.poly([[8,0],[11,3],[8,6],[5,3]],'g')}},
  spark:{W:16,H:16,m:{g:{r:'gemy'}},d:D=>{D.poly([[8,0],[10,6],[16,8],[10,10],[8,16],[6,10],[0,8],[6,6]],'g')}},
  gem:gemS('gemr'),gemR:gemS('gemr'),gemG:gemS('gemg'),gemB:gemS('gemb'),gemGold:gemS('gemy'),
  heart:heartS('heart'),heartOrange:heartS('hearto'),heartSteel:heartS('hearts')
