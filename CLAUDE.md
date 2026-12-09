@@ -21,6 +21,7 @@ Spieldesign, Regeln und Zahlen stehen in `DESIGN.md` – vor Änderungen an Spie
 
 ## Bei JEDER Veröffentlichung
 1. `GAME_VERSION` in `js/version.js` erhöhen (sonst bekommen installierte Handys das Update nicht).
+   **Vor dem Merge prüfen**, ob `GAME_VERSION` gegenüber `main` wirklich erhöht ist (`git diff origin/main -- js/version.js`).
 2. Neue Dateien in `sw.js` → `FILES` und in `index.html` eintragen.
 3. `python3 tools/check_files.py` ausführen – muss „Alles in Ordnung.“ melden.
 4. `python3 tools/balance_bot.py 3` – darf keine Fehler melden. Ergebnis (erreichte Stationen) im CHANGELOG notieren.
