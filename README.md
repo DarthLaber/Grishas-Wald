@@ -1,4 +1,4 @@
-# Dornenpfad
+# Grishas Wald
 
 Ein düsteres Roguelike-Kartenspiel im 16-Bit-Pixel-Look fürs Handy. Hobbyprojekt, kostenlos, läuft offline.
 

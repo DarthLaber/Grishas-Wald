@@ -7,7 +7,7 @@ const isStandalone = () => window.matchMedia('(display-mode: standalone)').match
 function renderTitle() {
   const saved = load(); app.innerHTML = '';
   const t = h('div', 'title');
-  t.innerHTML = `<div class="duo">${imgHTML('hero', 6)}${imgHTML('boss', 5)}</div><h1>Dornen&shy;pfad</h1><p>Ein Held. Ein verfluchter Wald. Zwanzig Stationen bis zum Wurzelkönig.</p>`;
+  t.innerHTML = `<div class="duo">${imgHTML('hero', 6)}${imgHTML('boss', 5)}</div><h1>Grishas Wald</h1><p>Ein Held. Ein verfluchter Wald. Zwanzig Stationen bis zum Wurzelkönig.</p>`;
   if (saved) {
     const b = h('button', 'btn gold', 'Weiterspielen');
     b.onclick = () => { run = saved; if (run.pending != null) enterNode(run.pending); else renderMap(); };
@@ -51,7 +51,7 @@ const LX = [[50], [30, 70], [18, 50, 82]], ROWH = 80;
 function reachable() { return run.pos == null ? run.map.filter(n => n.row === 1).map(n => n.id) : run.map[run.pos].next; }
 function renderMap() {
   app.innerHTML = ''; app.appendChild(topBar());
-  app.appendChild(h('div', 'maphead', '<h2>Der Dornenpfad</h2><p>Wähle deine nächste Station.</p>'));
+  app.appendChild(h('div', 'maphead', '<h2>Grishas Wald</h2><p>Wähle deine nächste Station.</p>'));
   const wrap = h('div', 'mapwrap'), H = 21 * ROWH + 70, map = h('div', 'map'); map.style.height = H + 'px';
   const Y = r => H - 46 - (r - 1) * ROWH, X = n => LX[n.L - 1][n.lane];
   const reach = reachable();

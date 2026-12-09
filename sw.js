@@ -2,8 +2,8 @@
    Bei jeder Veröffentlichung GAME_VERSION in js/version.js erhöhen – dann laden Handys die neue Version.
    Neue Dateien unbedingt in FILES eintragen (Prüfung: python3 tools/check_files.py). */
 importScripts('./js/version.js');
-const CACHE = 'dornenpfad-' + GAME_VERSION;
-const FONT_CACHE = 'dornenpfad-fonts';
+const CACHE = 'grishaswald-' + GAME_VERSION;
+const FONT_CACHE = 'grishaswald-fonts';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
@@ -19,7 +19,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('dornenpfad-') && k !== CACHE && k !== FONT_CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => (k.startsWith('grishaswald-') || k.startsWith('dornenpfad-')) && k !== CACHE && k !== FONT_CACHE) /* dornenpfad-: alter Name */.map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {

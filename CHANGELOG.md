@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.5.1 – Neuer Name: Grishas Wald (09.12.2026)
+- Das Spiel heißt jetzt **Grishas Wald** (vorher „Dornenpfad“): Titelbildschirm, Pfad-Überschrift, Regeln, App-Name, Browser-Titel, Doku.
+- Alte Spielstände werden beim ersten Start automatisch übernommen; alte Offline-Speicher werden aufgeräumt.
+- Die Spielmechanik „Dornen“ und die Karten-/Relikt-IDs bleiben unverändert.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 6, 8 und 12.
+
 ## 0.5.0 – Projektstruktur (09.12.2026)
 - Prototyp in eine Projektstruktur mit getrennten Dateien zerlegt (Daten, Logik, Oberfläche, Grafik).
 - Offline-fähig als PWA: Service Worker, Manifest, App-Symbole. Hinweis zum Installieren auf dem Titelbildschirm.
