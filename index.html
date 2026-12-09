@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Dornenpfad</title>
+<meta name="description" content="Dornenpfad – ein düsteres Roguelike-Kartenspiel im 16-Bit-Pixel-Look.">
+<meta name="theme-color" content="#0a0c09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dornenpfad">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="bg"></canvas><div id="fog"></div>
+<div id="app"></div>
+<div id="fx"></div>
+
+<!-- Reihenfolge wichtig: erst Grundlagen, dann Daten, dann Logik, dann Oberfläche. Neue Dateien auch in sw.js (FILES) eintragen! -->
+<script src="js/version.js"></script>
+<script src="js/core/util.js"></script>
+<script src="js/gfx/sprites.js"></script>
+<script src="js/gfx/background.js"></script>
+<script src="js/data/effects.js"></script>
+<script src="js/data/cards.js"></script>
+<script src="js/data/heroes.js"></script>
+<script src="js/data/relics.js"></script>
+<script src="js/data/enemies.js"></script>
+<script src="js/game/cards.js"></script>
+<script src="js/game/save.js"></script>
+<script src="js/game/map.js"></script>
+<script src="js/game/combat.js"></script>
+<script src="js/ui/common.js"></script>
+<script src="js/ui/combat-view.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
