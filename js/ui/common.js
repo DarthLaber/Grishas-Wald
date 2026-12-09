@@ -1,0 +1,55 @@
+/* Gemeinsame Oberflächen-Bausteine: Hinweise, Banner, Kopfleiste, Overlays, Deck, Regeln. */
+let toastT;
+function toast(t) {
+  fx.querySelectorAll('.toast').forEach(e => e.remove());
+  const d = h('div', 'toast', t); fx.appendChild(d);
+  clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 2600);
+}
+function banner(t) { const d = h('div', 'banner', t); fx.appendChild(d); setTimeout(() => d.remove(), 1400); }
+/* Elemente mit data-i zeigen beim Antippen ihre Erklärung */
+function bindInfo(root) { root.querySelectorAll('[data-i]').forEach(el => el.onclick = e => { e.stopPropagation(); toast(el.dataset.i); }); }
+
+function topBar() {
+  const t = h('div', 'top');
+  const row = run.pending != null ? run.map[run.pending].row : (run.pos != null ? run.map[run.pos].row : 0);
+  const relics = run.relics.map(k => `<button class="relic" data-i="<b>${RELICS[k].n}</b><br>${RELICS[k].d}">${imgHTML(RELICS[k].i[0], 2, RELICS[k].i[1])}</button>`).join('');
+  t.innerHTML = `<span class="hp">${imgHTML('heart', 3)}${Math.max(0, run.hp)}/${run.max}</span><span class="relics">${relics}</span>
+    <span class="st">${row > 20 ? 'Boss' : row === 0 ? 'Start' : 'Station ' + row + '/20'}</span>
+    <button class="ib" id="deckB">Deck ${run.deck.length}</button><button class="ib" id="helpB">?</button>`;
+  bindInfo(t);
+  t.querySelector('#deckB').onclick = showDeck;
+  t.querySelector('#helpB').onclick = showRules;
+  return t;
+}
+function overlay(title, body) {
+  const o = h('div', 'ov');
+  o.innerHTML = `<div style="display:flex;align-items:center;gap:10px"><h2>${title}</h2><button class="btn" style="margin-left:auto">Schließen</button></div>`;
+  const b = h('div', 'body'); if (typeof body === 'string') b.innerHTML = body; else b.appendChild(body);
+  o.appendChild(b); o.querySelector('button').onclick = () => o.remove();
+  document.body.appendChild(o); return o;
+}
+function cardInfoHTML(c) { return `<b>${cname(c)}</b> · ${TYPE[CARDS[c.id].t]} · ${costText(c)}<br>${fullDesc(c)}`; }
+function showDeck() {
+  const wrap = h('div'), info = h('div', 'info', 'Tippe eine Karte an, um sie genau zu lesen.'), g = h('div', 'grid');
+  sortDeck(run.deck).forEach(c => {
+    const el = cardEl(c);
+    el.onclick = () => { g.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); info.innerHTML = cardInfoHTML(c); };
+    g.appendChild(el);
+  });
+  wrap.append(info, g); overlay('Dein Deck (' + run.deck.length + ')', wrap);
+}
+function showRules() {
+  const H = run ? hero() : HEROES.ritter;
+  overlay('Spielregeln', `<div class="rules">
+<p><b>Ziel:</b> Folge dem Dornenpfad durch 20 Stationen und besiege danach den Wurzelkönig. Stirbst du, beginnt alles von vorn.</p>
+<p><b>Pfad:</b> Tippe auf eine leuchtende Station. Wo sich der Weg teilt, bleibst du auf deinem Zweig, bis er wieder zusammenläuft. Station 10 und 20 sind immer Rastplätze.</p>
+<p><b>Karten:</b> Zu Beginn ziehst du ${HAND_START} Karten, danach jede Runde ${DRAW_PER_TURN}. Am Rundenende darfst du höchstens ${HAND_MAX} behalten. Karte <b>nach oben ziehen</b> = ausspielen. <b>Antippen</b> = Erklärung lesen, dort kannst du sie auch ausspielen.</p>
+<p><b>Mana:</b> Mana-Karten (Quellen) kosten nichts. Lege höchstens 1 pro Runde und maximal ${FIELD_MAX} insgesamt aus. Jede Quelle gibt jede Runde 1 Mana ihrer Farbe. Farbige Steine auf einer Karte = diese Farbe, graue Steine = beliebige Farbe. Nicht genutztes Mana verfällt.</p>
+<p><b>Block</b> fängt Schaden ab und bleibt über Runden erhalten. Die Gegnerfähigkeit <b>Zerschmettern</b> halbiert ihn.</p>
+<p><b>Held:</b> ${H.n} – <b>${H.skill.n}</b>: ${H.skill.d}</p>
+<p><b>Rot</b> = schnelle Angriffe und <b>Wut</b>: Jeder Wutpunkt erhöht deinen Angriffsschaden um 10 % (max. ${WUT_MAX} Wut). Am Ende deines Zuges sinkt die Wut um ${WUT_DECAY}. <b>Grün</b> = Verteidigung und <b>Dornen</b>: Jeder gegnerische Treffer verletzt den Angreifer.</p>
+<p><b>Gegner</b> zeigen oben an, was sie als Nächstes tun. Tippe Symbole und Werte an, um sie erklärt zu bekommen. Elite-Gegner handeln 2-mal pro Runde und hinterlassen ein Relikt. Der Boss wird unter halben LP rasend.</p>
+<p><b>Rastplatz:</b> heilen, eine Karte entfernen oder eine neue Quelle entdecken. <b>Schmiede:</b> eine Karte stärker machen, aber mit Nachteil.</p>
+<p><b>Als App installieren:</b> iPhone: Safari → Teilen → „Zum Home-Bildschirm“. Android: Chrome → Menü ⋮ → „App installieren“. Danach läuft das Spiel auch ohne Internet.</p>
+<p class="ver">Version ${GAME_VERSION}</p></div>`);
+}

@@ -1,0 +1,121 @@
+/* KAMPF-DARSTELLUNG: baut den Kampfbildschirm bei jeder Änderung neu auf und verarbeitet Tippen/Ziehen. */
+const DRAG_PLAY_DY = -90; /* so weit (px) nach oben ziehen, um eine Karte auszuspielen */
+
+function tapCard(i) {
+  if (C.busy || C.over) return;
+  if (C.discN) { C.discSel.has(i) ? C.discSel.delete(i) : C.discSel.size < C.discN && C.discSel.add(i); renderCombat(); return; }
+  if (C.sel === i) playCard(i); else { C.sel = i; renderCombat(); }
+}
+function dragCard(ev, el, i) {
+  if (C.busy || C.over) return;
+  ev.preventDefault();
+  const sx = ev.clientX, sy = ev.clientY, id = ev.pointerId; let drag = false;
+  try { el.setPointerCapture(id); } catch (e) {}
+  const mv = e => {
+    if (e.pointerId !== id) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!drag && !C.discN && Math.hypot(dx, dy) > 10) { drag = true; el.style.transition = 'none'; el.style.zIndex = 60; el.classList.remove('sel'); }
+    if (drag) { el.style.transform = `translate(${dx}px,${dy}px) scale(1.08)`; el.classList.toggle('ready', dy < DRAG_PLAY_DY); }
+  };
+  const up = e => {
+    if (e.pointerId !== id) return;
+    el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+    if (!drag) { if (e.type === 'pointerup') tapCard(i); return; }
+    const c = C.hand[i];
+    if (e.type === 'pointerup' && e.clientY - sy < DRAG_PLAY_DY) { C.sel = null; playCard(i); }
+    if (C && C.hand.includes(c)) renderCombat();
+  };
+  el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+const stat = (cls, info, txt) => `<span class="stat ${cls}" data-i="${info}">${txt}</span>`;
+
+function renderCombat() {
+  if (!C) return;
+  const E = C.E, P = C.P, H = hero();
+  app.innerHTML = ''; app.appendChild(topBar());
+  const cb = h('div', 'combat');
+
+  /* Gegner */
+  const ez = h('div', 'ezone'), it = h('div', 'intents');
+  E.intents.flat().forEach(e => { const [cl, ic, txt, info] = intentInfo(e); const d = h('div', 'intent ' + cl, imgHTML(ic, 2) + txt); d.dataset.i = info; it.appendChild(d); });
+  const sp = h('div', 'esprite'); sp.id = 'esp'; sp.appendChild(sprImg(E.D.spr, E.kind === 'boss' ? 8 : E.kind === 'elite' ? 8 : 10));
+  const [el, ec] = ELEM[E.D.col];
+  const est = [];
+  if (E.block) est.push(stat('s-blk', 'Block: fängt Schaden ab. Verfällt beim Gegner zu Beginn seines Zuges.', 'Block ' + E.block));
+  if (E.str) est.push(stat('s-str', `Kraft: +${E.str} Schaden pro Treffer.`, 'Kraft ' + E.str));
+  if (E.weak) est.push(stat('s-deb', 'Geschwächt: macht 25 % weniger Schaden.', 'Schwach ' + E.weak));
+  if (E.vul) est.push(stat('s-deb', 'Verwundbar: erleidet 50 % mehr Schaden.', 'Verwundbar ' + E.vul));
+  ez.append(it, sp);
+  const tag = E.kind === 'elite' ? ' · Elite – 2 Aktionen' : E.kind === 'boss' ? (E.phase2 ? ' · Boss – rasend, 2 Aktionen' : ' · Boss') : '';
+  ez.insertAdjacentHTML('beforeend', `<div class="ename" style="color:${ec}">${E.D.n}</div><div class="etag">${el}${tag}</div>
+    <div class="bar"><i style="width:${Math.max(0, E.hp) / E.max * 100}%"></i><b>${Math.max(0, E.hp)} / ${E.max}</b></div><div class="stats">${est.join('')}</div>`);
+
+  /* Held */
+  const pz = h('div', 'pzone'), ps = h('div'); ps.id = 'psp'; ps.appendChild(sprImg(H.spr, 4));
+  const pst = [stat('s-blk', 'Block fängt Schaden ab und bleibt über Runden erhalten. Zerschmettern halbiert ihn.', 'Block ' + P.block),
+    stat('s-wut', `Wut ${P.wut}/${WUT_MAX}: Deine Angriffe machen +${P.wut * 10} % Schaden. Am Ende deines Zuges sinkt die Wut um ${WUT_DECAY}.`, `Wut ${P.wut} · +${P.wut * 10}%`),
+    stat('s-skl', `<b>${H.n} – ${H.skill.n}</b><br>${H.skill.d}`, H.skill.n)];
+  if (P.thorns) pst.push(stat('s-thr', `Dornen: Jeder gegnerische Treffer fügt dem Angreifer ${P.thorns} Schaden zu.`, 'Dornen ' + P.thorns));
+  if (P.str) pst.push(stat('s-str', `Kraft: +${P.str} Schaden pro Treffer.`, 'Kraft ' + P.str));
+  if (P.weak) pst.push(stat('s-deb', 'Geschwächt: Deine Angriffe machen 25 % weniger Schaden.', 'Schwach ' + P.weak));
+  if (P.vul) pst.push(stat('s-deb', 'Verwundbar: Du erleidest 50 % mehr Schaden.', 'Verwundbar ' + P.vul));
+  if (P.burn) pst.push(stat('s-brn', `Brand: Zu Beginn deines Zuges verlierst du ${P.burn} LP, danach sinkt er um 1.`, 'Brand ' + P.burn));
+  if (P.trotz) pst.push(stat('s-wut', `Trotz: Bis zu deinem nächsten Zug gibt dir je ${TROTZ_PER_WUT} abgefangener Schaden 1 Wut.`, 'Trotz'));
+  pz.append(ps, h('div', 'pinfo', `<div class="bar"><i style="width:${Math.max(0, run.hp) / run.max * 100}%"></i><b>${Math.max(0, run.hp)} / ${run.max}</b></div><div class="stats">${pst.join('')}</div>`));
+
+  /* Mana */
+  const mr = h('div', 'mana'); let sl = '<span style="color:var(--dim)">Mana</span>';
+  for (let i = 0; i < FIELD_MAX; i++) { const m = C.field[i]; sl += `<span class="slot">${m ? imgHTML('gem', 2, COLORS[CARDS[m.id].c].gem) : ''}</span>`; }
+  const shown = Object.keys(COLORS).filter(k => H.colors.includes(k) || C.pool[k] > 0);
+  mr.innerHTML = sl + `<div class="pool"><span class="land">Quelle<br>${C.land ? 'gelegt' : 'frei'}</span>`
+    + shown.map(k => `<span class="chip ${k}" data-i="${COLORS[k].n}es Mana in diesem Zug">${C.pool[k]}</span>`).join('') + '</div>';
+
+  /* Hand + Erklärung */
+  const ha = h('div', 'handarea'), hand = h('div', 'hand'); ha.appendChild(hand);
+  if (C.sel != null && C.hand[C.sel] && !C.discN) {
+    const c = C.hand[C.sel], ok = playable(c), d = CARDS[c.id];
+    const dt = h('div', 'detail', `<h3>${cname(c)}</h3><div class="meta">${TYPE[d.t]} · ${costText(c)} · Tipp: Karte nach oben ziehen spielt sie sofort aus.</div><div>${fullDesc(c)}</div>${dmgLine(c)}`);
+    const row = h('div', 'row');
+    const pb = h('button', 'btn gold', ok ? 'Ausspielen' : (d.t === 'mana' ? (C.land ? 'Schon gelegt' : 'Kein Platz') : 'Zu wenig Mana'));
+    pb.disabled = !ok; pb.onclick = () => playCard(C.sel);
+    const back = h('button', 'btn', 'Zurück'); back.onclick = () => { C.sel = null; renderCombat(); };
+    row.append(back, pb); dt.appendChild(row); ha.appendChild(dt);
+  }
+  if (C.discN) ha.appendChild(h('div', 'detail', `<h3>Zu viele Karten</h3><div>Wähle ${C.discN} Karte(n) zum Abwerfen. Du darfst höchstens ${HAND_MAX} behalten.</div>`));
+
+  /* Steuerleiste */
+  const ct = h('div', 'ctrl');
+  ct.innerHTML = `<div class="pile">Nachziehen ${C.draw.length}<br>Ablage ${C.disc.length}${C.exile.length ? ' · Verbannt ' + C.exile.length : ''}</div>`;
+  const eb = h('button', 'btn red', C.discN ? `Abwerfen (${C.discSel.size}/${C.discN})` : C.busy ? 'Gegner…' : 'Zug beenden');
+  eb.disabled = C.busy || C.over || (C.discN && C.discSel.size !== C.discN);
+  eb.onclick = () => C.discN ? confirmDiscard() : endTurn();
+  ct.appendChild(eb);
+
+  cb.append(ez, pz, mr, ha, ct); app.appendChild(cb);
+
+  /* Karten fächern */
+  const W = hand.clientWidth || 360, n = C.hand.length, cw = 86;
+  const step = n > 1 ? Math.min(cw + 4, (W - 12 - cw) / (n - 1)) : 0, x0 = (W - (cw + step * (n - 1))) / 2, mid = (n - 1) / 2;
+  C.hand.forEach((c, i) => {
+    const e = cardEl(c);
+    e.style.left = (x0 + i * step) + 'px'; e.style.top = (18 + Math.abs(i - mid) * 3) + 'px';
+    e.style.transform = `rotate(${(i - mid) * 2.5}deg)`; e.style.zIndex = i + 1;
+    if (C.sel === i && !C.discN) { e.classList.add('sel'); e.style.top = '4px'; e.style.transform = 'none'; }
+    if (C.discN && C.discSel.has(i)) { e.classList.add('dsel'); e.style.top = '6px'; }
+    if (!C.discN && !playable(c)) e.classList.add('off');
+    e.style.touchAction = 'none'; e.onpointerdown = ev => dragCard(ev, e, i);
+    hand.appendChild(e);
+  });
+  bindInfo(app);
+
+  /* Effekte: Wackeln und schwebende Zahlen */
+  if (C.shake) { const t = document.getElementById(C.shake === 'e' ? 'esp' : 'psp'); if (t) { t.classList.remove('hit'); void t.offsetWidth; t.classList.add('hit'); } C.shake = null; }
+  const f = C.floats; C.floats = [];
+  f.forEach(([t, txt, col], i) => {
+    const el2 = document.getElementById(t === 'e' ? 'esp' : 'psp'); if (!el2) return;
+    const r = el2.getBoundingClientRect(), d = h('div', 'float', txt);
+    d.style.left = (r.left + r.width / 2 + (Math.random() * 36 - 18)) + 'px'; d.style.top = (r.top + r.height * 0.2 - i * 4) + 'px';
+    d.style.color = col; d.style.animationDelay = (i * 110) + 'ms';
+    fx.appendChild(d); setTimeout(() => d.remove(), 1500 + i * 110);
+  });
+}
