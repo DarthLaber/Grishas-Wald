@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.6.1 – Updates kommen schneller aufs Handy (09.12.2026)
+- Die App sucht jetzt bei jedem Öffnen und bei jeder Rückkehr aus dem Hintergrund nach Updates (wichtig fürs iPhone, das Web-Apps oft nur fortsetzt).
+- Bei der Suche wird der Zwischenspeicher umgangen: `sw.js` und `version.js` kommen immer frisch vom Server.
+- Beim allerersten Öffnen startet die App nicht mehr unnötig neu.
+- CLAUDE.md: Vor dem Merge prüfen, ob `GAME_VERSION` erhöht wurde.
+- Hinweis: Dieses eine Update braucht noch einmal „App ganz schließen und neu öffnen“. Danach kommen Updates von selbst.
+- Test-Bot: Ergebnis folgt.
+
 ## 0.6.0 – Rote Karten: Kombo und Konzentrierte Wut (09.12.2026)
 - Neuer Status **Kombo**: Kombokarten hintereinander werden stärker (2. Karte ×1,7, ab der 3. ×2,5). Andere Karte oder Rundenende beendet die Kombo.
 - Neue rote Karten: **Eröffnung**, **Folgeangriff**, **Finte**, **Endstoß** (alle Kombo) und **Konzentrierte Wut** (+3 Wut pro Runde, bis dich ein Angriff verletzt).
