@@ -6,7 +6,7 @@
 - Beim allerersten Öffnen startet die App nicht mehr unnötig neu.
 - CLAUDE.md: Vor dem Merge prüfen, ob `GAME_VERSION` erhöht wurde.
 - Hinweis: Dieses eine Update braucht noch einmal „App ganz schließen und neu öffnen“. Danach kommen Updates von selbst.
-- Test-Bot: Ergebnis folgt.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 12, 6 und 12.
 
 ## 0.6.0 – Rote Karten: Kombo und Konzentrierte Wut (09.12.2026)
 - Neuer Status **Kombo**: Kombokarten hintereinander werden stärker (2. Karte ×1,7, ab der 3. ×2,5). Andere Karte oder Rundenende beendet die Kombo.
