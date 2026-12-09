@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.6.0 – Rote Karten: Kombo und Konzentrierte Wut (09.12.2026)
+- Neuer Status **Kombo**: Kombokarten hintereinander werden stärker (2. Karte ×1,7, ab der 3. ×2,5). Andere Karte oder Rundenende beendet die Kombo.
+- Neue rote Karten: **Eröffnung**, **Folgeangriff**, **Finte**, **Endstoß** (alle Kombo) und **Konzentrierte Wut** (+3 Wut pro Runde, bis dich ein Angriff verletzt).
+- Schmiede: neuer Modifikator **Kombo** (Werte ×0,4, Karte wird Kombokarte, goldener Rahmen).
+- Neue Relikte: **Fokusring** (Kombo bis 4, ×1,9/×2,7/×3) und **Eiserner Wille** (Kombo bleibt über das Rundenende).
+- Karten zeigen im Kampf ihren aktuellen Kombo-Faktor und die verstärkten Werte; Regeln um Kombo ergänzt.
+
 ## 0.5.1 – Neuer Name: Grishas Wald (09.12.2026)
 - Das Spiel heißt jetzt **Grishas Wald** (vorher „Dornenpfad“): Titelbildschirm, Pfad-Überschrift, Regeln, App-Name, Browser-Titel, Doku.
 - Alte Spielstände werden beim ersten Start automatisch übernommen; alte Offline-Speicher werden aufgeräumt.

@@ -20,6 +20,8 @@ const RELICS = {
                  onGet: () => { run.max += 8; run.hp += 8; } },
   dornenkrone: { n: 'Dornenkrone', d: 'Beginne jeden Kampf mit 2 Dornen.', i: ['crown', 'crownGreen'],
                  combatStart: () => { C.P.thorns += 2; } },
+  fokusring:   { n: 'Fokusring', d: 'Deine Kombo steigt bis 4. Bonus: 2. Kombokarte ×1,9, 3. Karte ×2,7, ab der 4. Karte ×3.', i: ['ring', null] },
+  eisernerwille:{ n: 'Eiserner Wille', d: 'Deine Kombo verfällt nicht mehr am Ende der Runde.', i: ['shield', null] },
   wildsamen:   { n: 'Wildsamen', d: 'Zu Beginn jedes Kampfes liegt bereits eine Mana-Karte aus deinem Deck im Spiel.', i: ['gem', 'gemGold'],
                  combatStart: () => { const i = C.draw.findIndex(c => CARDS[c.id].t === 'mana'); if (i >= 0) C.field.push(C.draw.splice(i, 1)[0]); } }
 };

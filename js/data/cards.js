@@ -4,6 +4,7 @@
    t     : atk | def | skill | mana cost : {R:1, G:1, A:1}  A = beliebige Farbe
    fx    : Effekt-Bausteine aus effects.js (Reihenfolge = Ausführungsreihenfolge)
    basic : true = Grundkarte, erscheint nicht als Belohnung
+   combo : true = Kombokarte von Haus aus (siehe COMBO_BONUS in combat.js)
    Mana-Karten (t:'mana') haben keine Kosten und keine fx: sie geben jede Runde 1 Mana ihrer Farbe. */
 const TYPE = { atk: 'Angriff', def: 'Verteidigung', skill: 'Fähigkeit', mana: 'Mana' };
 
@@ -25,6 +26,12 @@ const CARDS = {
   raserei:     { n: 'Raserei', c: 'R', t: 'skill', cost: { R: 1, A: 1 }, fx: [{ do: 'str', v: 2 }] },
   hinrichtung: { n: 'Hinrichtung', c: 'R', t: 'atk', cost: { R: 2, A: 1 }, fx: [{ do: 'dmgLowHp', v: 18, bonus: 8 }] },
   trotz:       { n: 'Trotziger Schild', c: 'R', t: 'def', cost: { R: 1 }, fx: [{ do: 'block', v: 4 }, { do: 'trotz' }] },
+  konzwut:     { n: 'Konzen­trierte Wut', c: 'R', t: 'skill', cost: { R: 2 }, fx: [{ do: 'konz', v: 3 }] },
+  /* Rot: Kombokarten */
+  eroeffnung:  { n: 'Eröffnung', c: 'R', t: 'atk', cost: {}, combo: true, fx: [{ do: 'dmg', v: 2 }] },
+  folgeangriff:{ n: 'Folge­angriff', c: 'R', t: 'atk', cost: { R: 1 }, combo: true, fx: [{ do: 'dmg', v: 4 }] },
+  finte:       { n: 'Finte', c: 'R', t: 'def', cost: { R: 1 }, combo: true, fx: [{ do: 'block', v: 3 }] },
+  endstoss:    { n: 'Endstoß', c: 'R', t: 'atk', cost: { R: 1, A: 1 }, combo: true, fx: [{ do: 'dmg', v: 7 }] },
 
   /* --- Grün: Verteidigung, Dornen --- */
   abwehr:      { n: 'Abwehr', c: 'G', t: 'def', cost: { G: 1 }, basic: true, fx: [{ do: 'block', v: 5 }] },
@@ -44,5 +51,6 @@ const CARDS = {
 const MODS = {
   schwer: { n: 'Schwer', m: 1.5, d: 'Werte ×1,5, kostet aber 1 beliebiges Mana mehr.' },
   blut:   { n: 'Blutpreis', m: 1.5, d: 'Werte ×1,5, aber du verlierst beim Ausspielen 3 LP.' },
-  einmal: { n: 'Einmalig', m: 2, d: 'Werte ×2, aber die Karte wird nach dem Ausspielen für den Rest des Kampfes verbannt.' }
+  einmal: { n: 'Einmalig', m: 2, d: 'Werte ×2, aber die Karte wird nach dem Ausspielen für den Rest des Kampfes verbannt.' },
+  kombo:  { n: 'Kombo', m: 0.4, d: 'Werte ×0,4, dafür wird die Karte zur Kombokarte.' }
 };

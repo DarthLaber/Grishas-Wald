@@ -30,6 +30,12 @@ Jede Farbe hat auch „fremde“ Kartentypen, diese haben aber immer eine Kombo 
 
 ## Statuswerte
 - **Wut** (Rot): +10 % Angriffsschaden pro Punkt, max. 25. Sinkt am Ende des eigenen Zuges um 2.
+- **Konzentrierte Wut** (Rot, Karte „Konzentrierte Wut“): Zu Beginn jeder eigenen Runde +3 Wut (ab der Runde nach dem Ausspielen, mehrfach gespielt addiert: +6, +9 …).
+  Endet, sobald ein Gegnerangriff Schaden durch den Block verursacht. Brand und Blutpreis beenden sie nicht.
+- **Kombo** (Rot): Kombokarten direkt hintereinander gespielt werden stärker (alle Zahlen der Karte):
+  1. Karte ×1, 2. Karte ×1,7, ab der 3. Karte ×2,5 (aufgerundet, zusätzlich zu Wut/Kraft). Kombo-Zähler bis 3.
+  Eine Nicht-Kombokarte setzt die Kombo auf 0, ebenso das Ende der eigenen Runde. Mana-Karten unterbrechen nicht.
+  Kombokarten: von Haus aus (Eröffnung, Folgeangriff, Finte, Endstoß) oder per Schmiede-Modifikator „Kombo“.
 - **Dornen** (Grün): Jeder gegnerische Treffer verletzt den Angreifer. Hält den ganzen Kampf.
 - **Kraft**: +1 Schaden pro Treffer. **Schwäche**: −25 % Schaden. **Verwundbar**: +50 % erlittener Schaden. **Brand**: LP-Verlust zu Zugbeginn.
 
@@ -42,9 +48,21 @@ Jede Klasse: zwei Farben, eigenes Startdeck, ein Start-Skill, der ihre Kampfweis
 ## Stationen
 - **Rastplatz:** wahlweise heilen (30 % max. LP), Karte entfernen oder Quelle entdecken (1 von 3 Mana-Karten in den Klassenfarben).
 - **Schmiede:** 3 Karten mit je einem zufälligen Modifikator zur Auswahl:
-  Schwer (×1,5, +1 Mana; silberner Rahmen), Blutpreis (×1,5, −3 LP beim Ausspielen; Blutrand), Einmalig (×2, danach verbannt; Brandlöcher).
+  Schwer (×1,5, +1 Mana; silberner Rahmen), Blutpreis (×1,5, −3 LP beim Ausspielen; Blutrand), Einmalig (×2, danach verbannt; Brandlöcher),
+  Kombo (×0,4, wird zur Kombokarte; goldener Rahmen – nicht für Karten, die schon Kombokarten sind).
   Soll später genauer ausgearbeitet werden.
 - **Belohnung nach Kampf:** 1 von 3 Karten (Klassenfarben), selten eine Quelle. Elite: zusätzlich 1 von 2 Relikten.
+
+## Rote Kombo-Karten und Relikte (0.6.0)
+| Karte | Typ | Kosten | Wirkung |
+|---|---|---|---|
+| Konzentrierte Wut | Fähigkeit | 2 Rot | Status Konzentrierte Wut (+3 Wut pro Runde) |
+| Eröffnung | Angriff, Kombo | 0 | 2 Schaden |
+| Folgeangriff | Angriff, Kombo | 1 Rot | 4 Schaden |
+| Finte | Verteidigung, Kombo | 1 Rot | 3 Block |
+| Endstoß | Angriff, Kombo | 1 Rot + 1 beliebig | 7 Schaden |
+- **Fokusring** (Relikt): Kombo steigt bis 4; Faktoren 2./3./ab 4. Karte ×1,9 / ×2,7 / ×3.
+- **Eiserner Wille** (Relikt): Kombo verfällt nicht am Rundenende (nur noch durch Nicht-Kombokarten und Kampfende).
 
 ## Balancing (Stand 0.5.0)
 - Gegner-LP: Faktor 0,72 an Station 1, +0,032 pro Station. Zusatzschaden: −1 bis Station 4, danach +1 alle 4 Stationen.

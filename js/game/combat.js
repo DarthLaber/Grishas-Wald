@@ -3,6 +3,15 @@
 const HAND_START = 5, DRAW_PER_TURN = 2, HAND_MAX = 7, FIELD_MAX = 5;
 const WUT_MAX = 25, WUT_PER_POINT = 0.10, WUT_DECAY = 2, TROTZ_PER_WUT = 3;
 const BLOOD_COST = 3;
+/* KOMBO: Faktor für die 1., 2., 3. (… und jede weitere) Kombokarte in Folge. Mit Relikt Fokusring: COMBO_BONUS_RING. */
+const COMBO_BONUS = [1, 1.7, 2.5], COMBO_BONUS_RING = [1, 1.9, 2.7, 3];
+const comboTable = () => hasR('fokusring') ? COMBO_BONUS_RING : COMBO_BONUS;
+const comboMultNext = () => { const t = comboTable(); return t[Math.min(C.P.combo, t.length - 1)]; };
+function comboText() {
+  const t = comboTable(), p = t.slice(1).map((x, i) => `${i + 2}. Karte ×${fmtX(x)}`);
+  p[p.length - 1] = p[p.length - 1].replace(/^(\d+)\. Karte/, 'ab der $1. Karte');
+  return `Kombo: Spielst du Kombokarten direkt hintereinander, werden sie stärker (${p.join(', ')}). Eine andere Karte beendet die Kombo${hasR('eisernerwille') ? '' : ', ebenso das Ende deiner Runde'}.`;
+}
 
 /* Gegner-Skalierung je Station: LP-Faktor und Zusatzschaden. */
 function mkEnemy(kind, row) {
@@ -28,7 +37,7 @@ const emptyPool = () => Object.fromEntries(Object.keys(COLORS).map(k => [k, 0]))
 
 function startCombat(kind, row) {
   const E = mkEnemy(kind, row);
-  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0 },
+  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0 },
         draw: shuffle(run.deck.map(c => ({ ...c }))), hand: [], disc: [], exile: [], field: [], pool: emptyPool(),
         land: false, turn: 0, sel: null, busy: false, discN: 0, discSel: new Set(), over: false, floats: [], shake: null };
   relicHook('combatStart');
@@ -51,6 +60,7 @@ function startTurn() {
     run.hp -= P.burn; fl('p', '-' + P.burn + ' Brand', '#ff9a3a'); C.shake = 'p'; P.burn--;
     if (run.hp <= 0) { renderCombat(); return lose(); }
   }
+  if (P.konz > 0) addWut(P.konz);
   C.pool = emptyPool(); C.field.forEach(m => C.pool[CARDS[m.id].c]++); C.land = false;
   drawCards(C.turn === 1 ? HAND_START + relicSum('firstTurnDraw') : DRAW_PER_TURN);
   C.sel = null; renderCombat();
@@ -109,7 +119,12 @@ function playCard(i) {
   const k = costOf(c); if (!canPay(k)) return toast('Nicht genug Mana.');
   pay(k); C.hand.splice(i, 1); C.sel = null;
   if (c.mod === 'blut') { run.hp -= BLOOD_COST; fl('p', '-' + BLOOD_COST + ' Blutpreis', '#ff6a5a'); }
-  for (const e of cardFx(c)) { EFFECTS[e.do].run(e, G); if (C.E.hp <= 0) break; }
+  let cm = 1;
+  if (isCombo(c)) {
+    cm = comboMultNext(); C.P.combo = Math.min(comboTable().length, C.P.combo + 1);
+    if (cm > 1) fl('p', 'Kombo ×' + fmtX(cm), '#ffd76a');
+  } else if (C.P.combo) { C.P.combo = 0; fl('p', 'Kombo vorbei', '#b0a080'); }
+  for (const e of cardFx(c, cm)) { EFFECTS[e.do].run(e, G); if (C.E.hp <= 0) break; }
   const sk = hero().skill; if (sk.onCardPlayed) sk.onCardPlayed(c, d);
   (c.mod === 'einmal' ? C.exile : C.disc).push(c);
   renderCombat();
@@ -129,6 +144,7 @@ async function enemyPhase() {
   C.busy = true; const P = C.P, E = C.E;
   P.weak = Math.max(0, P.weak - 1); E.vul = Math.max(0, E.vul - 1); E.block = 0;
   if (P.wut > 0) { const l = Math.min(WUT_DECAY, P.wut); P.wut -= l; fl('p', '-' + l + ' Wut', '#b07a5a'); }
+  if (P.combo && !hasR('eisernerwille')) P.combo = 0;
   renderCombat(); await sleep(400);
   for (const act of E.intents) {
     for (const e of act) {
@@ -152,6 +168,7 @@ async function doEnemyEffect(e) {
         if (run.hp <= 0 || E.hp <= 0) break;
         const d = enemyAtk(e), ab = Math.min(P.block, d); P.block -= ab;
         if (P.trotz && ab > 0) { P.tacc += ab; const w = Math.floor(P.tacc / TROTZ_PER_WUT); if (w) { P.tacc -= w * TROTZ_PER_WUT; addWut(w); } }
+        if (d - ab > 0 && P.konz) { P.konz = 0; fl('p', 'Konzentration verloren', '#b07a5a'); }
         run.hp -= d - ab; fl('p', d - ab > 0 ? '-' + (d - ab) : 'Geblockt', '#ffd6c8'); C.shake = 'p';
         if (P.thorns > 0) { E.hp -= P.thorns; fl('e', '-' + P.thorns + ' Dornen', '#9fd66d'); }
         renderCombat(); await sleep(280);

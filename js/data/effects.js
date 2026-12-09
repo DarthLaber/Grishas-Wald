@@ -71,6 +71,12 @@ const EFFECTS = {
     txt: e => `Der Gegner ist ${e.v} Runden verwundbar (+50 % Schaden).`,
     short: () => 'Verwundbar'
   },
+  konz: {
+    scale: ['v'],
+    run: e => { C.P.konz += e.v; fl('p', 'Konzentration', '#ff8a5a'); },
+    txt: e => `Konzentrierte Wut: Ab deiner nächsten Runde erhältst du zu Beginn jeder Runde ${e.v} Wut. Verletzt dich ein Gegnerangriff (Schaden, der durch deinen Block geht), endet der Effekt.`,
+    short: e => `Konzentration<br>+${e.v} Wut/Runde`
+  },
   trotz: {
     scale: [],
     run: () => { C.P.trotz = true; },
