@@ -2,7 +2,7 @@
 
 ## Vision
 Ein kurzes, taktisches Roguelike-Kartenspiel für zwischendurch: ein Held, ein verfluchter Wald, 20 Stationen bis zum Boss.
-Stimmung: Dark/Grim Fantasy, 16-Bit-Pixel-Look, klare Figuren mit dunklen Umrissen. Ein Lauf dauert etwa 20–40 Minuten.
+Stimmung: Dark/Grim Fantasy, Pixel-Look in feinerem „32-Bit“-Stil (doppelte Auflösung, 7 Schattenstufen), klare Figuren mit dunklen Umrissen. Alle Grafiken sind durch eigene PNGs ersetzbar (`img/LIESMICH.md`). Ein Lauf dauert etwa 20–40 Minuten.
 Stirbt man, beginnt alles von vorn.
 
 ## Ablauf eines Laufs

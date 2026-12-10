@@ -1,6 +1,5 @@
-/* START: Hintergrund zeichnen, Titel zeigen, Offline-Modus (Service Worker) einrichten. */
-drawBG();
-renderTitle();
+/* START: eigene Bilder laden, Hintergrund zeichnen, Titel zeigen, Offline-Modus (Service Worker) einrichten. */
+loadImages().then(() => { drawBG(); renderTitle(); });
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   let reg = null;

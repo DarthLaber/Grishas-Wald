@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.7.0 – Feinere Grafik und eigene Bilder (10.12.2026)
+- **Feinere Grafik („32-Bit“):** Alle Figuren und Symbole werden in doppelter Auflösung gezeichnet: glattere Rundungen und Linien, 7 statt 4 Schattenstufen, weiche Übergänge. Gleiche Anzeigegröße, kein Ruckeln (die Bilder werden einmal beim Start erzeugt).
+- **Hintergrund** in doppelter Auflösung: weicher Himmelsverlauf, Mond mit Lichthof, leuchtende Pilze und Glühwürmchen.
+- **Eigene PNG-Bilder:** Held, Gegner, Symbole, Hintergrund und – neu – Kartenbilder lassen sich durch eigene PNGs ersetzen. Fehlt ein Bild, bleibt die gezeichnete Grafik. Anleitung: `img/LIESMICH.md`.
+- Neues Werkzeug `tools/images.py`: trägt Bilder ein, prüft Namen und Größe, verkleinert zu große Bilder (z. B. aus KI-Generatoren). `check_files.py` prüft mit.
+- Eigene Bilder werden mit in den Offline-Speicher geladen.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 17, 9 und 12.
+
 ## 0.6.1 – Updates kommen schneller aufs Handy (09.12.2026)
 - Die App sucht jetzt bei jedem Öffnen und bei jeder Rückkehr aus dem Hintergrund nach Updates (wichtig fürs iPhone, das Web-Apps oft nur fortsetzt).
 - Bei der Suche wird der Zwischenspeicher umgangen: `sw.js` und `version.js` kommen immer frisch vom Server.

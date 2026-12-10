@@ -176,3 +176,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .ver{font-size:11px;color:#5e584a}
 /* Kombo-Modifikator: goldener Rahmen */
 .card.m-kombo{border-color:#e0b840;box-shadow:inset 0 0 0 2px #8a6a22,inset 2px 2px 0 rgba(255,230,200,.28),0 0 6px 1px rgba(255,200,80,.5),0 4px 0 rgba(0,0,0,.6)}
+/* Eigene Kartenbilder (img/karten/<id>.png) füllen das Bildfeld der Karte */
+.card .art.pic{overflow:hidden;padding:0}
+.card .art .cpic{width:100%;height:100%;object-fit:cover;display:block}

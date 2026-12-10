@@ -67,8 +67,9 @@ const ICON = { atk: 'sword', def: 'shield', skill: 'spark', mana: 'gem' };
 function cardEl(c) {
   const d = CARDS[c.id];
   const el = h('div', 'card c' + d.c + (c.mod ? ' m-' + c.mod : ''));
-  const art = imgHTML(ICON[d.t], 4, d.t === 'mana' ? COLORS[d.c].gem : null);
-  el.innerHTML = `<div class="cost">${costHTML(c)}</div><div class="cname">${cname(c)}</div><div class="art">${art}</div>`
+  /* Eigenes Kartenbild (img/karten/<id>.png), sonst das Symbol des Kartentyps */
+  const pic = cardPicHTML(c.id), art = pic || imgHTML(ICON[d.t], 4, d.t === 'mana' ? COLORS[d.c].gem : null);
+  el.innerHTML = `<div class="cost">${costHTML(c)}</div><div class="cname">${cname(c)}</div><div class="art${pic ? ' pic' : ''}">${art}</div>`
     + `<div class="ctext">${shortTxt(c)}</div><div class="ctype">${c.mod ? `<span class="mtag">${MODS[c.mod].n}</span>` : TYPE[d.t]}</div>`;
   return el;
 }
