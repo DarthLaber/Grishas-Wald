@@ -54,3 +54,26 @@ function showRules() {
 <p><b>Als App installieren:</b> iPhone: Safari → Teilen → „Zum Home-Bildschirm“. Android: Chrome → Menü ⋮ → „App installieren“. Danach läuft das Spiel auch ohne Internet.</p>
 <p class="ver">Version ${GAME_VERSION}</p></div>`);
 }
+
+/* KARTENTEXT ANPASSEN: Passt Name oder Text nicht auf eine Karte, wird nur dort die Schrift schrittweise kleiner
+   (Name bis 7 px, Text bis 8,5 px). Das Bildfeld bleibt immer gleich groß – zu lange Texte in effects.js (short) kürzen. Läuft automatisch für jede neu angezeigte Karte und noch einmal,
+   sobald die Pixelschrift geladen ist. */
+function fitBox(el, min) {
+  if (!el) return;
+  el.style.fontSize = '';
+  let s = parseFloat(getComputedStyle(el).fontSize);
+  const over = () => el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
+  while (over() && s > min) { s -= 0.5; el.style.fontSize = s + 'px'; }
+}
+function fitCard(card) { fitBox(card.querySelector('.cname'), 7); fitBox(card.querySelector('.ctext'), 8.5); }
+function fitCards(root) {
+  if (root.classList && root.classList.contains('card')) fitCard(root);
+  if (root.querySelectorAll) root.querySelectorAll('.card').forEach(fitCard);
+}
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) fitCards(n); })))
+  .observe(document.body, { childList: true, subtree: true });
+if (document.fonts) {
+  document.fonts.ready.then(() => fitCards(document.body));
+  /* Die Ziffern-Schrift lädt erst, wenn Zahlen erscheinen – danach neu anpassen */
+  document.fonts.addEventListener('loadingdone', () => fitCards(document.body));
+}

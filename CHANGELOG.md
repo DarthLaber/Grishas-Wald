@@ -7,7 +7,8 @@
 - Neues Werkzeug `tools/images.py`: trägt Bilder ein, prüft Namen und Größe, verkleinert zu große Bilder (z. B. aus KI-Generatoren). `check_files.py` prüft mit.
 - Eigene Bilder werden mit in den Offline-Speicher geladen.
 - **Ziffern besser lesbar:** Zahlen nutzen jetzt die Pixelschrift Silkscreen, weil die 5 in der bisherigen Schrift wie ein S aussah. Buchstaben bleiben unverändert.
-- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 17, 9 und 12.
+- **Kartentexte passen immer:** Zu lange Kurztexte gekürzt (z. B. Hinrichtung „18 (+8) Schaden“, Konzentrierte Wut „+3 Wut pro Runde“). „Kombo“ steht jetzt in der untersten Zeile der Karte. Passt ein Name oder Text trotzdem nicht, wird nur dort die Schrift etwas kleiner – das Kartenbild bleibt immer gleich groß. Volle Beschreibung wie bisher beim Antippen.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 14, 17 und 8.
 
 ## 0.6.1 – Updates kommen schneller aufs Handy (09.12.2026)
 - Die App sucht jetzt bei jedem Öffnen und bei jeder Rückkehr aus dem Hintergrund nach Updates (wichtig fürs iPhone, das Web-Apps oft nur fortsetzt).

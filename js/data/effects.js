@@ -19,7 +19,7 @@ const EFFECTS = {
     scale: ['v', 'bonus'],
     run: (e, g) => g.attack(e.v + (C.E.hp < C.E.max / 2 ? e.bonus : 0), 1),
     txt: e => `Verursache ${e.v} Schaden. Hat der Gegner weniger als die Hälfte seiner LP: +${e.bonus} Schaden.`,
-    short: e => `${e.v} Schaden<br>+${e.bonus} unter ½ LP`,
+    short: e => `${e.v} (+${e.bonus})<br>Schaden`,
     dmg: e => e.v + (C && C.E.hp < C.E.max / 2 ? e.bonus : 0)
   },
   dmgFromBlock: {
@@ -75,7 +75,7 @@ const EFFECTS = {
     scale: ['v'],
     run: e => { C.P.konz += e.v; fl('p', 'Konzentration', '#ff8a5a'); },
     txt: e => `Konzentrierte Wut: Ab deiner nächsten Runde erhältst du zu Beginn jeder Runde ${e.v} Wut. Verletzt dich ein Gegnerangriff (Schaden, der durch deinen Block geht), endet der Effekt.`,
-    short: e => `Konzentration<br>+${e.v} Wut/Runde`
+    short: e => `+${e.v} Wut<br>pro Runde`
   },
   trotz: {
     scale: [],

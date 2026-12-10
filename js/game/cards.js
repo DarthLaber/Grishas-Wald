@@ -43,7 +43,6 @@ function shortTxt(c) {
   const d = CARDS[c.id];
   if (d.t === 'mana') return '+1 Mana<br>pro Runde';
   const cm = comboMultFor(c), fx = cardFx(c, cm).map(e => EFFECTS[e.do].short(e)).slice(0, 3);
-  if (isCombo(c)) fx.unshift(`<b class="kombo">Kombo${cm > 1 ? ' ×' + fmtX(cm) : ''}</b>`);
   return `<span>${fx.join('<br>')}</span>`;
 }
 function fullDesc(c) {
@@ -63,6 +62,12 @@ function dmgLine(c) {
   const d = previewDmg(EFFECTS[e.do].dmg(e));
   return `<div class="modt">Mit Wut, Kraft, Kombo und Effekten gerade: ${d}${e.hits > 1 ? ' × ' + e.hits : ''} Schaden</div>`;
 }
+/* Unterste Zeile der Karte: Kombo (mit aktuellem Faktor) > Schmiede-Modifikator > Kartentyp.
+   Kurz halten – die volle Beschreibung erscheint beim Antippen. */
+function ctypeHTML(c) {
+  if (isCombo(c)) { const cm = comboMultFor(c); return `<b class="kombo">Kombo${cm > 1 ? ' ×' + fmtX(cm) : ''}</b>`; }
+  return c.mod ? `<span class="mtag">${MODS[c.mod].n}</span>` : TYPE[CARDS[c.id].t];
+}
 const ICON = { atk: 'sword', def: 'shield', skill: 'spark', mana: 'gem' };
 function cardEl(c) {
   const d = CARDS[c.id];
@@ -70,7 +75,7 @@ function cardEl(c) {
   /* Eigenes Kartenbild (img/karten/<id>.png), sonst das Symbol des Kartentyps */
   const pic = cardPicHTML(c.id), art = pic || imgHTML(ICON[d.t], 4, d.t === 'mana' ? COLORS[d.c].gem : null);
   el.innerHTML = `<div class="cost">${costHTML(c)}</div><div class="cname">${cname(c)}</div><div class="art${pic ? ' pic' : ''}">${art}</div>`
-    + `<div class="ctext">${shortTxt(c)}</div><div class="ctype">${c.mod ? `<span class="mtag">${MODS[c.mod].n}</span>` : TYPE[d.t]}</div>`;
+    + `<div class="ctext">${shortTxt(c)}</div><div class="ctype">${ctypeHTML(c)}</div>`;
   return el;
 }
 function sortDeck(d) {
