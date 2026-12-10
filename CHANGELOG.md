@@ -6,6 +6,7 @@
 - **Eigene PNG-Bilder:** Held, Gegner, Symbole, Hintergrund und – neu – Kartenbilder lassen sich durch eigene PNGs ersetzen. Fehlt ein Bild, bleibt die gezeichnete Grafik. Anleitung: `img/LIESMICH.md`.
 - Neues Werkzeug `tools/images.py`: trägt Bilder ein, prüft Namen und Größe, verkleinert zu große Bilder (z. B. aus KI-Generatoren). `check_files.py` prüft mit.
 - Eigene Bilder werden mit in den Offline-Speicher geladen.
+- **Ziffern besser lesbar:** Zahlen nutzen jetzt die Pixelschrift Silkscreen, weil die 5 in der bisherigen Schrift wie ein S aussah. Buchstaben bleiben unverändert.
 - Test-Bot: 3 Läufe ohne Fehler, erreicht Station 17, 9 und 12.
 
 ## 0.6.1 – Updates kommen schneller aufs Handy (09.12.2026)
