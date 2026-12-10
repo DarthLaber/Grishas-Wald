@@ -2,11 +2,11 @@
 /* VOICE: düster, knapp, wie ein altes Handheld-Spiel bei Nacht
    IDEA: ein verfluchter Waldpfad, gezeichnet in groben Pixeln
    PICTURE: Pixel-Held gegen Pixel-Monster, Karten als dicke Pixelrahmen
-   COLOUR+TYPE: Schwarzgrün, Blutrot, Moosgrün, Altgold; Pixelify Sans
+   COLOUR+TYPE: Schwarzgrün, Blutrot, Moosgrün, Altgold; Pixelify Sans (Ziffern: Silkscreen, weil die 5 in Pixelify wie ein S aussieht)
    LAYOUT: Hochformat, Gegner oben, Held + Mana Mitte, Hand unten */
 :root{color-scheme:dark;--bg:#0a0c09;--ink:#e2d8bf;--dim:#9a937e;--gold:#d6ab4f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.3 'Pixelify Sans',ui-monospace,monospace;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.3 'Silkscreen','Pixelify Sans',ui-monospace,monospace;overflow:hidden;overscroll-behavior:none}
 #bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:0}
 #fog{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(0deg,rgba(50,62,44,.35),transparent 45%);animation:fog 12s ease-in-out infinite alternate}
 @keyframes fog{to{opacity:.4}}
@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .px{image-rendering:pixelated;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.btn{font:600 16px 'Pixelify Sans',monospace;color:var(--ink);background:#2b2519;border:3px solid #000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.5),inset 3px 3px 0 rgba(255,255,255,.1);padding:10px 14px;min-height:44px;cursor:pointer}
+.btn{font:600 16px 'Silkscreen','Pixelify Sans',monospace;color:var(--ink);background:#2b2519;border:3px solid #000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.5),inset 3px 3px 0 rgba(255,255,255,.1);padding:10px 14px;min-height:44px;cursor:pointer}
 .btn:active{transform:translateY(2px)}
 .btn.gold{background:#7a5a1e;color:#fff1c8}.btn.red{background:#6e1e18;color:#ffe0d6}.btn.grn{background:#2f5220;color:#e6ffd6}
 .btn:disabled{opacity:.35;transform:none}
@@ -24,12 +24,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .relics{display:flex;gap:3px;flex-wrap:wrap}
 .relic{width:28px;height:28px;display:grid;place-items:center;background:#221d14;border:2px solid #000;padding:0}
 .top .st{margin-left:auto;color:var(--gold);white-space:nowrap}
-.ib{background:#221d14;border:2px solid #000;color:var(--ink);font:600 14px 'Pixelify Sans',monospace;padding:4px 8px;min-height:34px;min-width:34px}
+.ib{background:#221d14;border:2px solid #000;color:var(--ink);font:600 14px 'Silkscreen','Pixelify Sans',monospace;padding:4px 8px;min-height:34px;min-width:34px}
 .toast{position:fixed;left:50%;bottom:34%;transform:translateX(-50%);width:min(340px,90vw);background:#14110b;border:3px solid #000;box-shadow:inset 0 0 0 2px var(--gold);padding:10px 12px;font-size:15px;text-align:center;animation:tin .2s steps(2)}
 @keyframes tin{from{opacity:0}}
-.float{position:fixed;transform:translate(-50%,0);font:700 22px 'Pixelify Sans',monospace;text-shadow:2px 2px 0 #000;animation:fl 1.1s steps(7) both;white-space:nowrap}
+.float{position:fixed;transform:translate(-50%,0);font:700 22px 'Silkscreen','Pixelify Sans',monospace;text-shadow:2px 2px 0 #000;animation:fl 1.1s steps(7) both;white-space:nowrap}
 @keyframes fl{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-46px)}}
-.banner{position:fixed;left:0;right:0;top:38%;text-align:center;font:700 32px 'Pixelify Sans',monospace;color:#ffe9b0;text-shadow:3px 3px 0 #000,0 0 20px rgba(160,30,20,.8);animation:ban 1.3s steps(5) both}
+.banner{position:fixed;left:0;right:0;top:38%;text-align:center;font:700 32px 'Silkscreen','Pixelify Sans',monospace;color:#ffe9b0;text-shadow:3px 3px 0 #000,0 0 20px rgba(160,30,20,.8);animation:ban 1.3s steps(5) both}
 @keyframes ban{0%{opacity:0;transform:scale(1.4)}20%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 
 .title{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
@@ -65,7 +65,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .etag{font-size:12px;color:var(--dim);margin-top:-4px}
 .bar{width:210px;height:16px;background:#000;border:2px solid #000;position:relative}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#d4473a,#8f1f18)}
-.bar b{position:absolute;inset:0;display:grid;place-items:center;font:600 12px 'Pixelify Sans',monospace;color:#fff;text-shadow:1px 1px 0 #000}
+.bar b{position:absolute;inset:0;display:grid;place-items:center;font:600 12px 'Silkscreen','Pixelify Sans',monospace;color:#fff;text-shadow:1px 1px 0 #000}
 .stats{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;font-size:13px;min-height:22px}
 .stat{background:rgba(10,10,8,.9);border:2px solid #000;padding:1px 6px;cursor:pointer}
 .s-blk{color:#a5cdee}.s-wut{color:#ff8a5a}.s-thr{color:#9fd66d}.s-str{color:#f1c75b}.s-deb{color:#d0a6f4}.s-brn{color:#ff9a3a}.s-kmb{color:#ffd76a}
@@ -102,6 +102,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .card.m-blut::after{background:linear-gradient(#8a0a0a,#8a0a0a) 12px 0/4px 14px no-repeat,linear-gradient(#8a0a0a,#8a0a0a) 30px 0/3px 8px no-repeat,linear-gradient(#8a0a0a,#8a0a0a) 56px 0/4px 18px no-repeat,linear-gradient(#8a0a0a,#8a0a0a) 70px 0/3px 10px no-repeat,linear-gradient(#b01818,#b01818) 0 0/100% 3px no-repeat}
 .card .mtag{font-size:9px;color:#ffe9b0}
 .card .kombo{color:#9a2a10;letter-spacing:.5px}
+.card .ctype .kombo{color:#ffd870;text-shadow:1px 1px 0 #000}
 .card.off{filter:brightness(.5) saturate(.5)}
 .card.sel{z-index:40!important}
 .card.ready{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(214,171,79,.7)}
@@ -123,7 +124,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .grid .card.sel{transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold),0 4px 0 rgba(0,0,0,.55)}
 .info{background:rgba(14,12,8,.92);border:3px solid #000;padding:10px 12px;font-size:15px;min-height:60px}
 .info b{color:#ffe9b0}
-.opt{display:flex;align-items:center;gap:12px;background:rgba(20,18,12,.92);border:3px solid #000;padding:12px;text-align:left;font:15px 'Pixelify Sans',monospace;color:var(--ink);box-shadow:inset -3px -3px 0 rgba(0,0,0,.5);cursor:pointer;width:100%}
+.opt{display:flex;align-items:center;gap:12px;background:rgba(20,18,12,.92);border:3px solid #000;padding:12px;text-align:left;font:15px 'Silkscreen','Pixelify Sans',monospace;color:var(--ink);box-shadow:inset -3px -3px 0 rgba(0,0,0,.5);cursor:pointer;width:100%}
 .opt b{display:block;font-size:17px;color:#ffe9b0}
 .opt:disabled{opacity:.4}
 .upg{display:flex;align-items:center;gap:8px;justify-content:center;background:rgba(20,18,12,.85);border:3px solid #000;padding:16px 8px 10px}
@@ -176,3 +177,15 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .ver{font-size:11px;color:#5e584a}
 /* Kombo-Modifikator: goldener Rahmen */
 .card.m-kombo{border-color:#e0b840;box-shadow:inset 0 0 0 2px #8a6a22,inset 2px 2px 0 rgba(255,230,200,.28),0 0 6px 1px rgba(255,200,80,.5),0 4px 0 rgba(0,0,0,.6)}
+/* Eigene Kartenbilder (img/karten/<id>.png) füllen das Bildfeld der Karte */
+.card .art.pic{overflow:hidden;padding:0}
+.card .art .cpic{width:100%;height:100%;object-fit:cover;display:block}
+/* Kartentexte: feste Bereiche, damit nichts überläuft (Schrift wird bei Bedarf in fitCard verkleinert) */
+.card .cname{flex-shrink:0;height:23px;line-height:1;overflow:hidden;overflow-wrap:normal}
+.card .ctext{min-height:0;overflow:hidden}
+.card .ctext > span{max-width:100%}
+/* Schmiede: Leicht (heller, luftiger Rahmen) und Heißblütig (glühender Rahmen) */
+.card.m-leicht{border-color:#cfe8f4;box-shadow:inset 0 0 0 2px #6a8a9a,inset 2px 2px 0 rgba(255,255,255,.35),0 0 6px 1px rgba(190,230,255,.45),0 4px 0 rgba(0,0,0,.6)}
+.card.m-heiss{border-color:#ff7a2a;box-shadow:inset 0 0 0 2px #7a1a06,inset 0 -8px 10px -4px rgba(255,120,30,.55),0 4px 0 rgba(0,0,0,.6)}
+.card.m-heiss::after{content:'';position:absolute;inset:-3px;pointer-events:none;box-shadow:0 0 8px 2px rgba(255,90,20,.5);animation:heiss 1.2s steps(2) infinite}
+@keyframes heiss{50%{box-shadow:0 0 12px 3px rgba(255,120,30,.75)}}

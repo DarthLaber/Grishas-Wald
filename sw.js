@@ -1,17 +1,17 @@
 /* SERVICE WORKER: speichert alle Spieldateien auf dem Gerät, damit das Spiel offline läuft.
    Bei jeder Veröffentlichung GAME_VERSION in js/version.js erhöhen – dann laden Handys die neue Version.
    Neue Dateien unbedingt in FILES eintragen (Prüfung: python3 tools/check_files.py). */
-importScripts('./js/version.js');
+importScripts('./js/version.js', './js/data/images.js'); /* images.js: eigene PNGs (IMAGE_FILES) */
 const CACHE = 'grishaswald-' + GAME_VERSION;
 const FONT_CACHE = 'grishaswald-fonts';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './js/version.js', './js/core/util.js', './js/gfx/sprites.js', './js/gfx/background.js',
-  './js/data/effects.js', './js/data/cards.js', './js/data/heroes.js', './js/data/relics.js', './js/data/enemies.js',
+  './js/data/images.js', './js/data/effects.js', './js/data/cards.js', './js/data/heroes.js', './js/data/relics.js', './js/data/enemies.js',
   './js/game/cards.js', './js/game/save.js', './js/game/map.js', './js/game/combat.js',
   './js/ui/common.js', './js/ui/combat-view.js', './js/ui/screens.js', './js/main.js'
-];
+].concat(IMAGE_FILES);
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));

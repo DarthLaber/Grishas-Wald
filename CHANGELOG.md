@@ -1,12 +1,26 @@
 # Änderungen
 
+## 0.7.0 – Feinere Grafik und eigene Bilder (10.12.2026)
+- **Feinere Grafik („32-Bit“):** Alle Figuren und Symbole werden in doppelter Auflösung gezeichnet: glattere Rundungen und Linien, 7 statt 4 Schattenstufen, weiche Übergänge. Gleiche Anzeigegröße, kein Ruckeln (die Bilder werden einmal beim Start erzeugt).
+- **Hintergrund** in doppelter Auflösung: weicher Himmelsverlauf, Mond mit Lichthof, leuchtende Pilze und Glühwürmchen.
+- **Eigene PNG-Bilder:** Held, Gegner, Symbole, Hintergrund und – neu – Kartenbilder lassen sich durch eigene PNGs ersetzen. Fehlt ein Bild, bleibt die gezeichnete Grafik. Anleitung: `img/LIESMICH.md`.
+- Neues Werkzeug `tools/images.py`: trägt Bilder ein, prüft Namen und Größe, verkleinert zu große Bilder (z. B. aus KI-Generatoren). `check_files.py` prüft mit.
+- Eigene Bilder werden mit in den Offline-Speicher geladen.
+- **Ziffern besser lesbar:** Zahlen nutzen jetzt die Pixelschrift Silkscreen, weil die 5 in der bisherigen Schrift wie ein S aussah. Buchstaben bleiben unverändert.
+- **Kartentexte passen immer:** Zu lange Kurztexte gekürzt (z. B. Hinrichtung „18 (+8) Schaden“, Konzentrierte Wut „+3 Wut pro Runde“). „Kombo“ steht jetzt in der untersten Zeile der Karte. Passt ein Name oder Text trotzdem nicht, wird nur dort die Schrift etwas kleiner – das Kartenbild bleibt immer gleich groß. Volle Beschreibung wie bisher beim Antippen.
+- **Erste eigene Bilder:** Ritter (KI-Bild als Heldenfigur) und Dornenherz (Lebenspunkte-Symbol).
+- `tools/images.py --freistellen`: macht weißen Hintergrund durchsichtig und schneidet leeren Rand ab.
+- **Neue rote Karten:** Faustschlag (Kombo, 0 Mana: 2 Schaden + Schwäche), Fußfeger (Kombo, 1 Rot: 3 Schaden + Verwundbar), Blut geleckt (1 Rot: im Rückstand +5 LP und +2 Wut, sonst +1 Wut), Spalten (1 Rot: Gegner-Block halbieren), Wahrer Krieger (Statuskarte, 2 Rot + 2 beliebig: Angriffe kosten bis Kampfende 1 Mana weniger, stapelbar).
+- **Neue Schmiede-Modifikatoren:** Leicht (−1 Mana, Werte ×0,7) und Heißblütig (+1 Wut beim Ausspielen, wird am Rundenende abgeworfen).
+- Test-Bot: 3 Läufe ohne Fehler, erreicht ein langer Lauf (Abbruch nach 1500 Schritten), Wurzelkönig und Station 7; Nachtest mit 4000 Schritten: Station 13, 7 und 12. Schrittgrenze des Bots auf 4000 erhöht.
+
 ## 0.6.1 – Updates kommen schneller aufs Handy (09.12.2026)
 - Die App sucht jetzt bei jedem Öffnen und bei jeder Rückkehr aus dem Hintergrund nach Updates (wichtig fürs iPhone, das Web-Apps oft nur fortsetzt).
 - Bei der Suche wird der Zwischenspeicher umgangen: `sw.js` und `version.js` kommen immer frisch vom Server.
 - Beim allerersten Öffnen startet die App nicht mehr unnötig neu.
 - CLAUDE.md: Vor dem Merge prüfen, ob `GAME_VERSION` erhöht wurde.
 - Hinweis: Dieses eine Update braucht noch einmal „App ganz schließen und neu öffnen“. Danach kommen Updates von selbst.
-- Test-Bot: Ergebnis folgt.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 12, 6 und 12.
 
 ## 0.6.0 – Rote Karten: Kombo und Konzentrierte Wut (09.12.2026)
 - Neuer Status **Kombo**: Kombokarten hintereinander werden stärker (2. Karte ×1,7, ab der 3. ×2,5). Andere Karte oder Rundenende beendet die Kombo.

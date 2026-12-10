@@ -19,9 +19,16 @@ function cardFx(c, cm = 1) {
   });
 }
 function costOf(c) {
-  const k = { R: 0, G: 0, B: 0, Y: 0, A: 0, ...CARDS[c.id].cost };
+  const d = CARDS[c.id], k = { R: 0, G: 0, B: 0, Y: 0, A: 0, ...d.cost };
   if (c.mod === 'schwer') k.A++;
+  if (c.mod === 'leicht') cheaper(k, 1, d);
+  if (C && C.P.krieger && d.t === 'atk') cheaper(k, C.P.krieger, d);
   return k;
+}
+/* Kosten um n Mana senken: zuerst beliebiges (grau), dann Kartenfarben – nie unter 0. */
+function cheaper(k, n, d) {
+  const order = ['A', ...cardColors(d), ...Object.keys(COLORS)];
+  for (; n > 0; n--) { const col = order.find(x => k[x] > 0); if (!col) break; k[col]--; }
 }
 const cname = c => CARDS[c.id].n + (c.mod ? '+' : '');
 
@@ -43,7 +50,6 @@ function shortTxt(c) {
   const d = CARDS[c.id];
   if (d.t === 'mana') return '+1 Mana<br>pro Runde';
   const cm = comboMultFor(c), fx = cardFx(c, cm).map(e => EFFECTS[e.do].short(e)).slice(0, 3);
-  if (isCombo(c)) fx.unshift(`<b class="kombo">Kombo${cm > 1 ? ' ×' + fmtX(cm) : ''}</b>`);
   return `<span>${fx.join('<br>')}</span>`;
 }
 function fullDesc(c) {
@@ -51,6 +57,7 @@ function fullDesc(c) {
   let s = d.t === 'mana'
     ? `Mana-Karte. Bleibt liegen und gibt ab sofort jede Runde 1 ${COLORS[d.c].n.toLowerCase()}es Mana.`
     : cardFx(c, comboMultFor(c)).map(e => EFFECTS[e.do].txt(e)).join(' ');
+  if (d.status) s += '<div class="modt">Statuskarte: wirkt bis zum Ende des Kampfes und ist danach für diesen Kampf aus dem Spiel.</div>';
   if (isCombo(c)) s += `<div class="modt">${comboText()}${C && comboMultFor(c) > 1 ? ' Gerade: ×' + fmtX(comboMultFor(c)) + '.' : ''}</div>`;
   if (c.mod) s += `<div class="modt">${MODS[c.mod].n}: ${MODS[c.mod].d}</div>`;
   return s;
@@ -63,13 +70,20 @@ function dmgLine(c) {
   const d = previewDmg(EFFECTS[e.do].dmg(e));
   return `<div class="modt">Mit Wut, Kraft, Kombo und Effekten gerade: ${d}${e.hits > 1 ? ' × ' + e.hits : ''} Schaden</div>`;
 }
+/* Unterste Zeile der Karte: Kombo (mit aktuellem Faktor) > Schmiede-Modifikator > Kartentyp.
+   Kurz halten – die volle Beschreibung erscheint beim Antippen. */
+function ctypeHTML(c) {
+  if (isCombo(c)) { const cm = comboMultFor(c); return `<b class="kombo">Kombo${cm > 1 ? ' ×' + fmtX(cm) : ''}</b>`; }
+  return c.mod ? `<span class="mtag">${MODS[c.mod].n}</span>` : CARDS[c.id].status ? 'Status' : TYPE[CARDS[c.id].t];
+}
 const ICON = { atk: 'sword', def: 'shield', skill: 'spark', mana: 'gem' };
 function cardEl(c) {
   const d = CARDS[c.id];
   const el = h('div', 'card c' + d.c + (c.mod ? ' m-' + c.mod : ''));
-  const art = imgHTML(ICON[d.t], 4, d.t === 'mana' ? COLORS[d.c].gem : null);
-  el.innerHTML = `<div class="cost">${costHTML(c)}</div><div class="cname">${cname(c)}</div><div class="art">${art}</div>`
-    + `<div class="ctext">${shortTxt(c)}</div><div class="ctype">${c.mod ? `<span class="mtag">${MODS[c.mod].n}</span>` : TYPE[d.t]}</div>`;
+  /* Eigenes Kartenbild (img/karten/<id>.png), sonst das Symbol des Kartentyps */
+  const pic = cardPicHTML(c.id), art = pic || imgHTML(ICON[d.t], 4, d.t === 'mana' ? COLORS[d.c].gem : null);
+  el.innerHTML = `<div class="cost">${costHTML(c)}</div><div class="cname">${cname(c)}</div><div class="art${pic ? ' pic' : ''}">${art}</div>`
+    + `<div class="ctext">${shortTxt(c)}</div><div class="ctype">${ctypeHTML(c)}</div>`;
   return el;
 }
 function sortDeck(d) {

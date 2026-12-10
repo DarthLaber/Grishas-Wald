@@ -1,4 +1,4 @@
-/* 16-Bit-Sprites.
+/* Sprites (feiner "32-Bit"-Look, siehe SPR_R).
    Jede Figur wird aus einfachen Formen (rect, ell, poly, line, px) in einem Raster gezeichnet.
    Jede Form bekommt ein Material (Farbrampe aus RP: dunkel → hell). Der Renderer schattiert automatisch
    (Licht von oben links), setzt eine dunkle Umrisslinie und Trennkanten zwischen Materialien.
@@ -27,23 +27,43 @@ const RP={
 };
 const hex=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
 const nz=(x,y)=>((Math.imul(x,374761393)+Math.imul(y,668265263))>>>13)%100;
-function buildSprite(S){const{W,H,m}=S,keys=Object.keys(m),ix={};keys.forEach((k,i)=>ix[k]=i);const g=new Int16Array(W*H).fill(-1);
- const set=(x,y,k)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<W&&y<H)g[y*W+x]=k==null?-1:ix[k]};
- const D={px:set,
-  rect:(x,y,w,hh,k)=>{for(let j=0;j<hh;j++)for(let i=0;i<w;i++)set(x+i,y+j,k)},
-  ell:(cx,cy,rx,ry,k)=>{for(let y=Math.floor(cy-ry-1);y<=cy+ry+1;y++)for(let x=Math.floor(cx-rx-1);x<=cx+rx+1;x++){const a=(x-cx)/(rx+.5),b=(y-cy)/(ry+.5);if(a*a+b*b<=1)set(x,y,k)}},
-  poly:(p,k)=>{const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++)for(let x=Math.floor(Math.min(...xs));x<=Math.max(...xs);x++){
-   let ins=false;const X=x+.01,Y=y+.01;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>Y)!==(yj>Y)&&X<(xj-xi)*(Y-yi)/(yj-yi)+xi)ins=!ins}if(ins)set(x,y,k)}},
-  line:(x0,y0,x1,y1,k,t=1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;D.rect(Math.round(x-(t-1)/2),Math.round(y-(t-1)/2),t,t,k)}}};
+/* Feinere Grafik ("32-Bit"): Alle Figuren werden in SPR_R-facher Auflösung berechnet.
+   Die Formen bleiben in den alten Koordinaten (32×32 usw.), werden aber glatter gerechnet;
+   Schatten haben 7 statt 4 Stufen und weiche Übergänge. SPR_R = 1 ergibt den alten 16-Bit-Look. */
+const SPR_R=2;
+const mixC=(a,b,t)=>[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t));
+const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+function buildSprite(S,R=SPR_R){const{W,H,m}=S,keys=Object.keys(m),ix={};keys.forEach((k,i)=>ix[k]=i);const w=W*R,hh0=H*R,g=new Int16Array(w*hh0).fill(-1);
+ const put=(X,Y,k)=>{if(X>=0&&Y>=0&&X<w&&Y<hh0)g[Y*w+X]=k==null?-1:ix[k]};
+ /* Jeder feine Pixel X entspricht der Stelle u=(X+.5)/R-.5 im alten Raster. */
+ const area=(x0,y0,x1,y1,k,test)=>{for(let Y=Math.floor((y0-1)*R);Y<=Math.ceil((y1+1)*R);Y++)for(let X=Math.floor((x0-1)*R);X<=Math.ceil((x1+1)*R);X++){if(test((X+.5)/R-.5,(Y+.5)/R-.5))put(X,Y,k)}};
+ const rect=(x,y,ww,hh,k)=>{x=Math.round(x);y=Math.round(y);for(let Y=y*R;Y<(y+hh)*R;Y++)for(let X=x*R;X<(x+ww)*R;X++)put(X,Y,k)};
+ const D={px:(x,y,k)=>rect(x,y,1,1,k),rect,
+  ell:(cx,cy,rx,ry,k)=>area(cx-rx,cy-ry,cx+rx,cy+ry,k,(u,v)=>{const a=(u-cx)/(rx+.5),b=(v-cy)/(ry+.5);return a*a+b*b<=1}),
+  poly:(p,k)=>{const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);area(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),k,(u,v)=>{
+   let ins=false;const X=u+.01,Y=v+.01;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>Y)!==(yj>Y)&&X<(xj-xi)*(Y-yi)/(yj-yi)+xi)ins=!ins}return ins})},
+  line:(x0,y0,x1,y1,k,t=1)=>{if(R===1){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;rect(Math.round(x-(t-1)/2),Math.round(y-(t-1)/2),t,t,k)}return}
+   const o=t%2?0:.5,dx=x1-x0,dy=y1-y0,L2=dx*dx+dy*dy||1,r=t/2+.15;
+   area(Math.min(x0,x1)-t,Math.min(y0,y1)-t,Math.max(x0,x1)+t,Math.max(y0,y1)+t,k,(u,v)=>{u-=o;v-=o;const q=Math.max(0,Math.min(1,((u-x0)*dx+(v-y0)*dy)/L2)),ex=u-x0-q*dx,ey=v-y0-q*dy;
+    return Math.abs(ex)<=r&&Math.abs(ey)<=r&&ex*ex+ey*ey<=r*r*1.6})}};
  S.d(D);
- const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d'),img=ctx.createImageData(W,H),at=(x,y)=>x<0||y<0||x>=W||y>=H?-1:g[y*W+x];
- const cols=keys.map(k=>m[k].c?[hex(m[k].c)]:(RP[m[k].r]||m[k].r).map(hex));
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=at(x,y);let col;
+ const c=document.createElement('canvas');c.width=w;c.height=hh0;const ctx=c.getContext('2d'),img=ctx.createImageData(w,hh0),at=(x,y)=>x<0||y<0||x>=w||y>=hh0?-1:g[y*w+x];
+ /* Farbrampe: 4 Grundfarben → 7 Stufen (Zwischentöne gemischt) */
+ const cols=keys.map(k=>{if(m[k].c)return[hex(m[k].c)];const r=(RP[m[k].r]||m[k].r).map(hex);if(R===1)return r;return[r[0],mixC(r[0],r[1],.5),r[1],mixC(r[1],r[2],.5),r[2],mixC(r[2],r[3],.5),r[3]]});
+ const span=(x,y,dx,dy,k,max)=>{let n=1;while(n<max&&at(x+dx*n,y+dy*n)===k)n++;return n};
+ for(let y=0;y<hh0;y++)for(let x=0;x<w;x++){const k=at(x,y);let col;
   if(k<0){if(at(x-1,y)>=0||at(x+1,y)>=0||at(x,y-1)>=0||at(x,y+1)>=0)col=OUT;else continue}
-  else{const M=m[keys[k]],C=cols[k];if(M.c)col=C[0];else{const dk=at(x,y+1)!==k||at(x+1,y)!==k,lu=(at(x,y-1)!==k)+(at(x-1,y)!==k);let L;
-   if(dk)L=0;else if(lu===2)L=3;else if(lu===1)L=2;else{L=1;const ck=(x+y)&1;if(ck&&(at(x+2,y+2)!==k||at(x+2,y)!==k&&at(x,y+2)!==k))L=0;else if(ck&&at(x-2,y-2)!==k)L=2}
-   if(M.tex&&L>0&&nz(x,y)<M.tex)L--;col=C[L]}}
-  const o=(y*W+x)*4;img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=255}
+  else{const M=m[keys[k]],C=cols[k];if(M.c)col=C[0];
+   else if(R===1){const dk=at(x,y+1)!==k||at(x+1,y)!==k,lu=(at(x,y-1)!==k)+(at(x-1,y)!==k);let L;
+    if(dk)L=0;else if(lu===2)L=3;else if(lu===1)L=2;else{L=1;const ck=(x+y)&1;if(ck&&(at(x+2,y+2)!==k||at(x+2,y)!==k&&at(x,y+2)!==k))L=0;else if(ck&&at(x-2,y-2)!==k)L=2}
+    if(M.tex&&L>0&&nz(x,y)<M.tex)L--;col=C[L]}
+   else{/* Licht von oben links: Abstand zur Kante in alle vier Richtungen */
+    const mx=4*R,up=span(x,y,0,-1,k,mx),lf=span(x,y,-1,0,k,mx),dn=span(x,y,0,1,k,mx),rt=span(x,y,1,0,k,mx),dr=Math.min(dn,rt),ul=Math.min(up,lf);let L;
+    if(dr===1)L=0;else if(dr<=R)L=1;
+    else if(up===1&&lf===1)L=6;else if(ul===1)L=5;else if(ul<=R)L=4;
+    else{const v=2+(dr/(ul+dr))*1.7,f=Math.floor(v);L=Math.min(4,f+((v-f)*16>BAYER[y&3][x&3]+.5?1:0))}
+    if(M.tex&&L>0&&nz(x>>1,y>>1)<M.tex)L-=L>3?2:1;col=C[L]}}
+  const o=(y*w+x)*4;img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=255}
  ctx.putImageData(img,0,0);return c}
 const flameS=(o,c2,e)=>({W:32,H:32,m:{f:{r:o},core:{r:c2},eye:{c:e}},d:D=>{
  D.ell(16,21,10,8,'f');D.poly([[6,21],[9,6],[14,16]],'f');D.poly([[11,17],[16,1],[21,16]],'f');D.poly([[18,16],[24,7],[26,21]],'f');
@@ -118,8 +138,23 @@ const SPRITES={
  heart:heartS('heart'),heartOrange:heartS('hearto'),heartSteel:heartS('hearts')
 };
 const GEMR='gemR',GEMG='gemG',FIRE='flameFire',WATER='flameWater';
-const SCACHE={};
-function sprData(n){if(!SCACHE[n]){const c=buildSprite(SPRITES[n]);SCACHE[n]={u:c.toDataURL(),w:c.width,h:c.height}}return SCACHE[n]}
+/* ANZEIGE. Gibt es für einen Namen eine eigene PNG (siehe img/LIESMICH.md und js/data/images.js), wird sie benutzt,
+   sonst die gezeichnete Figur. Die Anzeigegröße richtet sich immer nach der Grundgröße der Figur (W×H), damit
+   eigene Bilder jeder Auflösung gleich groß erscheinen. */
+const SCACHE={},PNG={};
+/* Lädt alle eigenen PNGs vor dem Spielstart. Fehlt eine Datei, bleibt die gezeichnete Figur. */
+function loadImages(){const L=typeof IMAGES==='undefined'?{}:IMAGES,jobs=[];
+ const load=(key,src)=>jobs.push(new Promise(ok=>{const i=new Image();i.onload=()=>{PNG[key]=i;ok()};i.onerror=()=>ok();i.src=src}));
+ Object.entries(L.figuren||{}).forEach(([n,f])=>load(n,f));Object.entries(L.karten||{}).forEach(([n,f])=>load('karte:'+n,f));if(L.hintergrund)load('hintergrund',L.hintergrund);
+ return Promise.all(jobs)}
+/* Pixel-Art bleibt beim Vergrößern scharf; große Bilder werden beim Verkleinern weich gerechnet. */
+const pngMode=(i,dispW)=>i.naturalWidth<=dispW*2?'pixelated':'auto';
+function sprData(n){if(!SCACHE[n]){const S=SPRITES[n]||{W:32,H:32},P=PNG[n];
+ if(P)SCACHE[n]={u:P.src,w:S.W,h:Math.round(S.W*P.naturalHeight/P.naturalWidth),png:P};
+ else{const c=buildSprite(S);SCACHE[n]={u:c.toDataURL(),w:S.W,h:S.H}}}return SCACHE[n]}
 const scl=s=>Math.max(1,Math.round(s/2));
-function imgHTML(n,s,v){const d=sprData(typeof v==='string'?v:n),k=scl(s);return `<img class="px" alt="" src="${d.u}" style="width:${d.w*k}px;height:${d.h*k}px">`}
+function imgHTML(n,s,v){const d=sprData(typeof v==='string'?v:n),k=scl(s),W=d.w*k,mode=d.png?pngMode(d.png,W):'pixelated';
+ return `<img class="px" alt="" src="${d.u}" style="width:${W}px;height:${d.h*k}px;image-rendering:${mode}">`}
 function sprImg(n,s,v){const t=h('div',null,imgHTML(n,s,v));return t.firstChild}
+/* Kartenbild: eigene PNG für die Karte (img/karten/<id>.png) oder null. */
+function cardPicHTML(id){const P=PNG['karte:'+id];return P?`<img class="cpic" alt="" src="${P.src}" style="image-rendering:${pngMode(P,72)}">`:null}
