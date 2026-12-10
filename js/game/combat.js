@@ -37,7 +37,7 @@ const emptyPool = () => Object.fromEntries(Object.keys(COLORS).map(k => [k, 0]))
 
 function startCombat(kind, row) {
   const E = mkEnemy(kind, row);
-  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0 },
+  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0, krieger: 0 },
         draw: shuffle(run.deck.map(c => ({ ...c }))), hand: [], disc: [], exile: [], field: [], pool: emptyPool(),
         land: false, turn: 0, sel: null, busy: false, discN: 0, discSel: new Set(), over: false, floats: [], shake: null };
   relicHook('combatStart');
@@ -125,13 +125,16 @@ function playCard(i) {
     if (cm > 1) fl('p', 'Kombo ×' + fmtX(cm), '#ffd76a');
   } else if (C.P.combo) { C.P.combo = 0; fl('p', 'Kombo vorbei', '#b0a080'); }
   for (const e of cardFx(c, cm)) { EFFECTS[e.do].run(e, G); if (C.E.hp <= 0) break; }
+  if (c.mod === 'heiss') addWut(1);
   const sk = hero().skill; if (sk.onCardPlayed) sk.onCardPlayed(c, d);
-  (c.mod === 'einmal' ? C.exile : C.disc).push(c);
+  (c.mod === 'einmal' || d.status ? C.exile : C.disc).push(c);
   renderCombat();
   if (run.hp <= 0) lose(); else if (C.E.hp <= 0) win();
 }
 function endTurn() {
   if (C.busy || C.over) return; C.sel = null;
+  /* Heißblütige Karten bleiben nicht auf der Hand */
+  C.hand = C.hand.filter(c => c.mod === 'heiss' ? (C.disc.push(c), false) : true);
   if (C.hand.length > HAND_MAX) { C.discN = C.hand.length - HAND_MAX; C.discSel = new Set(); renderCombat(); return; }
   enemyPhase();
 }

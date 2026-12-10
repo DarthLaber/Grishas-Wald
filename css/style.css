@@ -184,3 +184,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .card .cname{flex-shrink:0;height:23px;line-height:1;overflow:hidden;overflow-wrap:normal}
 .card .ctext{min-height:0;overflow:hidden}
 .card .ctext > span{max-width:100%}
+/* Schmiede: Leicht (heller, luftiger Rahmen) und Heißblütig (glühender Rahmen) */
+.card.m-leicht{border-color:#cfe8f4;box-shadow:inset 0 0 0 2px #6a8a9a,inset 2px 2px 0 rgba(255,255,255,.35),0 0 6px 1px rgba(190,230,255,.45),0 4px 0 rgba(0,0,0,.6)}
+.card.m-heiss{border-color:#ff7a2a;box-shadow:inset 0 0 0 2px #7a1a06,inset 0 -8px 10px -4px rgba(255,120,30,.55),0 4px 0 rgba(0,0,0,.6)}
+.card.m-heiss::after{content:'';position:absolute;inset:-3px;pointer-events:none;box-shadow:0 0 8px 2px rgba(255,90,20,.5);animation:heiss 1.2s steps(2) infinite}
+@keyframes heiss{50%{box-shadow:0 0 12px 3px rgba(255,120,30,.75)}}

@@ -68,7 +68,7 @@ const EFFECTS = {
   enemyVul: {
     scale: [],
     run: e => { C.E.vul += e.v; },
-    txt: e => `Der Gegner ist ${e.v} Runden verwundbar (+50 % Schaden).`,
+    txt: e => `Der Gegner ist ${e.v} Runde${e.v > 1 ? 'n' : ''} verwundbar (+50 % Schaden).`,
     short: () => 'Verwundbar'
   },
   konz: {
@@ -76,6 +76,28 @@ const EFFECTS = {
     run: e => { C.P.konz += e.v; fl('p', 'Konzentration', '#ff8a5a'); },
     txt: e => `Konzentrierte Wut: Ab deiner nächsten Runde erhältst du zu Beginn jeder Runde ${e.v} Wut. Verletzt dich ein Gegnerangriff (Schaden, der durch deinen Block geht), endet der Effekt.`,
     short: e => `+${e.v} Wut<br>pro Runde`
+  },
+  blutgeleckt: {
+    scale: ['heal', 'wut', 'alt'],
+    run: e => {
+      if (C.E.hp / C.E.max > run.hp / run.max) {
+        const v = Math.min(e.heal, run.max - run.hp); run.hp += v; fl('p', '+' + v + ' LP', '#8fe08a'); addWut(e.wut);
+      } else addWut(e.alt);
+    },
+    txt: e => `Hat der Gegner prozentual mehr LP als du: Heile ${e.heal} LP und erhalte ${e.wut} Wut. Sonst: Erhalte ${e.alt} Wut.`,
+    short: e => `Im Rückstand:<br>+${e.heal} LP +${e.wut} Wut`
+  },
+  spalten: {
+    scale: [],
+    run: () => { const E = C.E, l = E.block - Math.floor(E.block / 2); E.block -= l; fl('e', l ? '-' + l + ' Block' : 'Kein Block', '#a5cdee'); },
+    txt: () => 'Halbiere den Block des Gegners.',
+    short: () => 'Gegner-Block<br>halbieren'
+  },
+  krieger: {
+    scale: [],
+    run: () => { C.P.krieger++; fl('p', 'Wahrer Krieger', '#ffd76a'); },
+    txt: () => 'Status bis zum Ende des Kampfes: Deine Angriffe kosten 1 Mana weniger (zuerst beliebiges Mana, nie unter 0). Mehrfach gespielt wirkt es mehrfach.',
+    short: () => 'Angriffe<br>−1 Mana'
   },
   trotz: {
     scale: [],

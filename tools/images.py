@@ -5,6 +5,8 @@ js/data/images.js neu. Danach kennt das Spiel die Bilder und der Offline-Speiche
 Aufruf im Projektordner:
   python3 tools/images.py               Liste neu schreiben + Bilder prüfen
   python3 tools/images.py --verkleinern zu große Bilder auf die Höchstgröße verkleinern (braucht Pillow)
+  python3 tools/images.py --freistellen weißen Hintergrund bei Figuren/Symbolen durchsichtig machen
+                                        und leeren Rand abschneiden (braucht Pillow)
   python3 tools/images.py --namen       alle erlaubten Dateinamen mit empfohlener Größe zeigen
   python3 tools/images.py --pruefen     nur prüfen, ob images.js aktuell ist (für check_files.py)
 """
@@ -78,6 +80,27 @@ def png_size(path):
     return int.from_bytes(head[16:20], 'big'), int.from_bytes(head[20:24], 'big')
 
 
+def freistellen(full):
+    """Macht zusammenhängendes Weiß vom Bildrand aus durchsichtig und schneidet leeren Rand ab.
+    Helle Stellen mitten in der Figur bleiben erhalten. True, wenn etwas geändert wurde."""
+    from PIL import Image, ImageDraw
+    im = Image.open(full).convert('RGBA')
+    w, h = im.size
+    changed = False
+    for xy in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]:
+        r, g, b, a = im.getpixel(xy)
+        if a > 200 and min(r, g, b) > 225:  # Ecke ist (fast) weiß und undurchsichtig
+            ImageDraw.floodfill(im, xy, (0, 0, 0, 0), thresh=40)
+            changed = True
+    box = im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()
+    if box and box != (0, 0, w, h):
+        im = im.crop(box)
+        changed = True
+    if changed:
+        im.save(full, optimize=True)
+    return changed
+
+
 def main():
     args = sys.argv[1:]
     sizes, cards = sprite_sizes(), card_ids()
@@ -104,6 +127,12 @@ def main():
             print(f'Unbekannter Name: {path} (erlaubte Namen: python3 tools/images.py --namen)'); ok = False
         if kind == 'karten' and name not in cards:
             print(f'Unbekannte Karte: {path} (Dateiname = Karten-ID aus js/data/cards.js)'); ok = False
+        if '--freistellen' in args and kind in ('figuren', 'symbole'):
+            try:
+                if freistellen(full):
+                    print(f'Freigestellt: {path}')
+            except ImportError:
+                print('Zum Freistellen fehlt Pillow:  pip install pillow'); return 1
         size = png_size(full)
         if not size:
             print(f'Keine echte PNG-Datei: {path}'); ok = False; continue

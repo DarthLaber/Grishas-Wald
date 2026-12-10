@@ -12,6 +12,8 @@ Fehlt eine Datei, zeichnet das Spiel die Figur wie bisher selbst. Du kannst also
 3. Wie bei jeder Veröffentlichung: `GAME_VERSION` erhöhen usw. (siehe CLAUDE.md).
 
 Zu große Bilder (z. B. 1024×1024 aus einem KI-Generator) verkleinert `python3 tools/images.py --verkleinern` automatisch.
+Weißen Hintergrund entfernt `python3 tools/images.py --freistellen` (nur Figuren und Symbole; schneidet auch leeren Rand ab).
+Beides zusammen:  `python3 tools/images.py --freistellen --verkleinern`
 
 ## Tipps zum Malen
 

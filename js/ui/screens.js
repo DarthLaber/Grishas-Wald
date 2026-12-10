@@ -160,7 +160,7 @@ function renderUpgrade() {
   const el = shuffle(run.deck.filter(c => !c.mod && CARDS[c.id].t !== 'mana')).slice(0, 3);
   if (!el.length) s.appendChild(h('div', 'info', 'Keine Karte kann hier verbessert werden.'));
   el.forEach(c => {
-    const mod = pick(Object.keys(MODS).filter(k => !(k === 'kombo' && isCombo(c)))), up = { ...c, mod }, box = h('div', 'upg');
+    const mod = pick(Object.keys(MODS).filter(k => modAllowed(c, k))), up = { ...c, mod }, box = h('div', 'upg');
     const side = h('div', 'side', `<b style="color:var(--gold)">${MODS[mod].n}</b><span>${MODS[mod].d}</span>`);
     const go = h('button', 'btn gold', 'Schmieden'); go.onclick = () => { run.deck.find(x => x.uid === c.uid).mod = mod; completeNode(); };
     side.appendChild(go);

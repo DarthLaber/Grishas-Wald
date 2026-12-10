@@ -62,6 +62,7 @@ function renderCombat() {
   if (P.burn) pst.push(stat('s-brn', `Brand: Zu Beginn deines Zuges verlierst du ${P.burn} LP, danach sinkt er um 1.`, 'Brand ' + P.burn));
   if (P.konz) pst.push(stat('s-wut', `Konzentrierte Wut: Zu Beginn jeder Runde +${P.konz} Wut. Endet, sobald dich ein Gegnerangriff verletzt (Schaden durch den Block).`, 'Konzentr. +' + P.konz));
   if (P.combo) pst.push(stat('s-kmb', `Kombo ${P.combo}: Deine nächste Kombokarte wirkt ×${fmtX(comboMultNext())}. ${comboText()}`, 'Kombo ' + P.combo));
+  if (P.krieger) pst.push(stat('s-wut', `Wahrer Krieger: Deine Angriffe kosten ${P.krieger} Mana weniger (zuerst beliebiges, nie unter 0). Bis zum Ende des Kampfes.`, 'Krieger −' + P.krieger));
   if (P.trotz) pst.push(stat('s-wut', `Trotz: Bis zu deinem nächsten Zug gibt dir je ${TROTZ_PER_WUT} abgefangener Schaden 1 Wut.`, 'Trotz'));
   pz.append(ps, h('div', 'pinfo', `<div class="bar"><i style="width:${Math.max(0, run.hp) / run.max * 100}%"></i><b>${Math.max(0, run.hp)} / ${run.max}</b></div><div class="stats">${pst.join('')}</div>`));
 

@@ -5,6 +5,7 @@
    fx    : Effekt-Bausteine aus effects.js (Reihenfolge = Ausführungsreihenfolge)
    basic : true = Grundkarte, erscheint nicht als Belohnung
    combo : true = Kombokarte von Haus aus (siehe COMBO_BONUS in combat.js)
+   status: true = Statuskarte: wirkt bis Kampfende und ist danach für diesen Kampf weg (nicht auf die Ablage)
    Mana-Karten (t:'mana') haben keine Kosten und keine fx: sie geben jede Runde 1 Mana ihrer Farbe. */
 const TYPE = { atk: 'Angriff', def: 'Verteidigung', skill: 'Fähigkeit', mana: 'Mana' };
 
@@ -32,6 +33,12 @@ const CARDS = {
   folgeangriff:{ n: 'Folge­angriff', c: 'R', t: 'atk', cost: { R: 1 }, combo: true, fx: [{ do: 'dmg', v: 4 }] },
   finte:       { n: 'Finte', c: 'R', t: 'def', cost: { R: 1 }, combo: true, fx: [{ do: 'block', v: 3 }] },
   endstoss:    { n: 'Endstoß', c: 'R', t: 'atk', cost: { R: 1, A: 1 }, combo: true, fx: [{ do: 'dmg', v: 7 }] },
+  faustschlag: { n: 'Faustschlag', c: 'R', t: 'atk', cost: {}, combo: true, fx: [{ do: 'dmg', v: 2 }, { do: 'enemyWeak', v: 1 }] },
+  fussfeger:   { n: 'Fußfeger', c: 'R', t: 'atk', cost: { R: 1 }, combo: true, fx: [{ do: 'dmg', v: 3 }, { do: 'enemyVul', v: 1 }] },
+  /* Rot: weitere */
+  blutgeleckt: { n: 'Blut geleckt', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'blutgeleckt', heal: 5, wut: 2, alt: 1 }] },
+  spalten:     { n: 'Spalten', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'spalten' }] },
+  wahrerkrieger:{ n: 'Wahrer Krieger', c: 'R', t: 'skill', cost: { R: 2, A: 2 }, status: true, fx: [{ do: 'krieger' }] },
 
   /* --- Grün: Verteidigung, Dornen --- */
   abwehr:      { n: 'Abwehr', c: 'G', t: 'def', cost: { G: 1 }, basic: true, fx: [{ do: 'block', v: 5 }] },
@@ -52,5 +59,17 @@ const MODS = {
   schwer: { n: 'Schwer', m: 1.5, d: 'Werte ×1,5, kostet aber 1 beliebiges Mana mehr.' },
   blut:   { n: 'Blutpreis', m: 1.5, d: 'Werte ×1,5, aber du verlierst beim Ausspielen 3 LP.' },
   einmal: { n: 'Einmalig', m: 2, d: 'Werte ×2, aber die Karte wird nach dem Ausspielen für den Rest des Kampfes verbannt.' },
-  kombo:  { n: 'Kombo', m: 0.4, d: 'Werte ×0,4, dafür wird die Karte zur Kombokarte.' }
+  kombo:  { n: 'Kombo', m: 0.4, d: 'Werte ×0,4, dafür wird die Karte zur Kombokarte.' },
+  leicht: { n: 'Leicht', m: 0.7, d: 'Werte ×0,7, kostet aber 1 Mana weniger (zuerst beliebiges).' },
+  heiss:  { n: 'Heißblütig', m: 1, d: 'Gibt beim Ausspielen zusätzlich 1 Wut. Bleibt nicht auf der Hand: Am Ende deiner Runde wird sie abgeworfen.' }
 };
+/* Welche Modifikatoren die Schmiede einer Karte anbieten darf. */
+function modAllowed(c, mod) {
+  const d = CARDS[c.id], k = costOf(c), total = Object.values(k).reduce((a, b) => a + b, 0);
+  const hasVals = d.fx.some(e => (EFFECTS[e.do].scale || []).some(x => e[x]));
+  if (mod === 'kombo' && isCombo(c)) return false;
+  if (mod === 'leicht' && total === 0) return false;
+  /* Karten ohne Zahlenwerte (z. B. Spalten): nur Modifikatoren, deren Vorteil nicht an Werten hängt */
+  if (!hasVals && ['schwer', 'blut', 'einmal', 'leicht'].includes(mod)) return false;
+  return true;
+}

@@ -50,7 +50,8 @@ function showRules() {
 <p><b>Rot</b> = schnelle Angriffe und <b>Wut</b>: Jeder Wutpunkt erhöht deinen Angriffsschaden um 10 % (max. ${WUT_MAX} Wut). Am Ende deines Zuges sinkt die Wut um ${WUT_DECAY}. <b>Grün</b> = Verteidigung und <b>Dornen</b>: Jeder gegnerische Treffer verletzt den Angreifer.</p>
 <p><b>Kombo:</b> Kombokarten werden stärker, wenn du sie direkt hintereinander spielst: Die 2. wirkt ×1,7, ab der 3. ×2,5. Eine andere Karte oder das Ende deiner Runde beendet die Kombo. In der Schmiede kann jede Karte zur Kombokarte werden (Werte ×0,4).</p>
 <p><b>Gegner</b> zeigen oben an, was sie als Nächstes tun. Tippe Symbole und Werte an, um sie erklärt zu bekommen. Elite-Gegner handeln 2-mal pro Runde und hinterlassen ein Relikt. Der Boss wird unter halben LP rasend.</p>
-<p><b>Rastplatz:</b> heilen, eine Karte entfernen oder eine neue Quelle entdecken. <b>Schmiede:</b> eine Karte stärker machen, aber mit Nachteil.</p>
+<p><b>Rastplatz:</b> heilen, eine Karte entfernen oder eine neue Quelle entdecken. <b>Schmiede:</b> eine Karte verändern – meist stärker, aber mit Nachteil (z. B. <b>Leicht</b>: 1 Mana billiger, aber schwächer; <b>Heißblütig</b>: +1 Wut, aber am Rundenende abgeworfen).</p>
+<p><b>Statuskarten</b> wirken bis zum Ende des Kampfes und sind danach für diesen Kampf aus dem Spiel.</p>
 <p><b>Als App installieren:</b> iPhone: Safari → Teilen → „Zum Home-Bildschirm“. Android: Chrome → Menü ⋮ → „App installieren“. Danach läuft das Spiel auch ohne Internet.</p>
 <p class="ver">Version ${GAME_VERSION}</p></div>`);
 }

@@ -8,7 +8,11 @@
 - Eigene Bilder werden mit in den Offline-Speicher geladen.
 - **Ziffern besser lesbar:** Zahlen nutzen jetzt die Pixelschrift Silkscreen, weil die 5 in der bisherigen Schrift wie ein S aussah. Buchstaben bleiben unverändert.
 - **Kartentexte passen immer:** Zu lange Kurztexte gekürzt (z. B. Hinrichtung „18 (+8) Schaden“, Konzentrierte Wut „+3 Wut pro Runde“). „Kombo“ steht jetzt in der untersten Zeile der Karte. Passt ein Name oder Text trotzdem nicht, wird nur dort die Schrift etwas kleiner – das Kartenbild bleibt immer gleich groß. Volle Beschreibung wie bisher beim Antippen.
-- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 14, 17 und 8.
+- **Erste eigene Bilder:** Ritter (KI-Bild als Heldenfigur) und Dornenherz (Lebenspunkte-Symbol).
+- `tools/images.py --freistellen`: macht weißen Hintergrund durchsichtig und schneidet leeren Rand ab.
+- **Neue rote Karten:** Faustschlag (Kombo, 0 Mana: 2 Schaden + Schwäche), Fußfeger (Kombo, 1 Rot: 3 Schaden + Verwundbar), Blut geleckt (1 Rot: im Rückstand +5 LP und +2 Wut, sonst +1 Wut), Spalten (1 Rot: Gegner-Block halbieren), Wahrer Krieger (Statuskarte, 2 Rot + 2 beliebig: Angriffe kosten bis Kampfende 1 Mana weniger, stapelbar).
+- **Neue Schmiede-Modifikatoren:** Leicht (−1 Mana, Werte ×0,7) und Heißblütig (+1 Wut beim Ausspielen, wird am Rundenende abgeworfen).
+- Test-Bot: 3 Läufe ohne Fehler, erreicht ein langer Lauf (Abbruch nach 1500 Schritten), Wurzelkönig und Station 7; Nachtest mit 4000 Schritten: Station 13, 7 und 12. Schrittgrenze des Bots auf 4000 erhöht.
 
 ## 0.6.1 – Updates kommen schneller aufs Handy (09.12.2026)
 - Die App sucht jetzt bei jedem Öffnen und bei jeder Rückkehr aus dem Hintergrund nach Updates (wichtig fürs iPhone, das Web-Apps oft nur fortsetzt).

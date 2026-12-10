@@ -49,7 +49,10 @@ Jede Klasse: zwei Farben, eigenes Startdeck, ein Start-Skill, der ihre Kampfweis
 - **Rastplatz:** wahlweise heilen (30 % max. LP), Karte entfernen oder Quelle entdecken (1 von 3 Mana-Karten in den Klassenfarben).
 - **Schmiede:** 3 Karten mit je einem zufälligen Modifikator zur Auswahl:
   Schwer (×1,5, +1 Mana; silberner Rahmen), Blutpreis (×1,5, −3 LP beim Ausspielen; Blutrand), Einmalig (×2, danach verbannt; Brandlöcher),
-  Kombo (×0,4, wird zur Kombokarte; goldener Rahmen – nicht für Karten, die schon Kombokarten sind).
+  Kombo (×0,4, wird zur Kombokarte; goldener Rahmen – nicht für Karten, die schon Kombokarten sind),
+  Leicht (×0,7, −1 Mana, zuerst beliebiges; heller Rahmen – nicht für Karten mit 0 Kosten),
+  Heißblütig (×1, +1 Wut beim Ausspielen, wird am Rundenende abgeworfen statt auf der Hand zu bleiben; glühender Rahmen).
+  Karten ohne Zahlenwerte (Spalten, Wahrer Krieger) bekommen nur Kombo oder Heißblütig angeboten.
   Soll später genauer ausgearbeitet werden.
 - **Belohnung nach Kampf:** 1 von 3 Karten (Klassenfarben), selten eine Quelle. Elite: zusätzlich 1 von 2 Relikten.
 
@@ -63,6 +66,16 @@ Jede Klasse: zwei Farben, eigenes Startdeck, ein Start-Skill, der ihre Kampfweis
 | Endstoß | Angriff, Kombo | 1 Rot + 1 beliebig | 7 Schaden |
 - **Fokusring** (Relikt): Kombo steigt bis 4; Faktoren 2./3./ab 4. Karte ×1,9 / ×2,7 / ×3.
 - **Eiserner Wille** (Relikt): Kombo verfällt nicht am Rundenende (nur noch durch Nicht-Kombokarten und Kampfende).
+
+## Weitere rote Karten (0.7.0)
+| Karte | Typ | Kosten | Wirkung |
+|---|---|---|---|
+| Faustschlag | Angriff, Kombo | 0 | 2 Schaden, 1 Runde Schwäche |
+| Fußfeger | Angriff, Kombo | 1 Rot | 3 Schaden, 1 Runde Verwundbar |
+| Blut geleckt | Fähigkeit | 1 Rot | Gegner prozentual mehr LP als du: +5 LP, +2 Wut; sonst +1 Wut |
+| Spalten | Fähigkeit | 1 Rot | Block des Gegners halbieren (aufgerundet weg) |
+| Wahrer Krieger | Status | 2 Rot + 2 beliebig | Bis Kampfende: Angriffe −1 Mana (zuerst beliebiges, nie unter 0), stapelbar |
+- **Statuskarten** (`status:true`): wirken bis Kampfende, landen danach nicht auf der Ablage, sondern sind für den Kampf aus dem Spiel.
 
 ## Balancing (Stand 0.5.0)
 - Gegner-LP: Faktor 0,72 an Station 1, +0,032 pro Station. Zusatzschaden: −1 bis Station 4, danach +1 alle 4 Stationen.

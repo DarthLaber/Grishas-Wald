@@ -20,7 +20,7 @@ def serve():
 def play(pg, seed):
     random.seed(seed)
     J = lambda e: e.evaluate('e=>e.click()')
-    for _ in range(1500):
+    for _ in range(4000):  # lange Läufe (bis zum Boss) brauchen über 1500 Schritte
         pg.wait_for_timeout(80)
         try:
             if pg.query_selector('.ov'): J(pg.query_selector('.ov .btn')); continue
