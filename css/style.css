@@ -35,7 +35,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .title{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
 .title h1{font-size:48px;line-height:1;margin:0;color:#ead9a6;text-shadow:3px 3px 0 #000,0 0 22px rgba(150,30,20,.7)}
 .title p{color:var(--dim);margin:0;max-width:300px}
-.title .duo{display:flex;align-items:flex-end;gap:26px;margin:10px 0}
 .title .btn{width:230px}
 .small{font-size:13px;color:var(--dim)}
 
