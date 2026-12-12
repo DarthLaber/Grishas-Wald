@@ -23,7 +23,7 @@ Beides zusammen:  `python3 tools/images.py --freistellen --verkleinern`
 - Pixel-Art bis zur doppelten Anzeigegröße bleibt scharf und pixelig; größere Bilder werden weich verkleinert.
 - Figur unten bündig malen (Füße auf der untersten Zeile), dann steht sie richtig im Kampf.
 - Licht von oben links, wie bei den vorhandenen Figuren.
-- Nicht quadratische Bilder gehen auch: Die Breite wird angepasst, die Höhe folgt dem Seitenverhältnis.
+- Nicht quadratische Bilder gehen auch: Das Bild wird in den Rahmen (z. B. 32×32) eingepasst – breite Bilder füllen die Breite, hohe die Höhe.
 
 ## Ordner `img/figuren/` – Held und Gegner
 
