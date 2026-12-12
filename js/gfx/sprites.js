@@ -178,7 +178,8 @@ function loadImages(){const L=typeof IMAGES==='undefined'?{}:IMAGES,jobs=[];
 /* Pixel-Art bleibt beim Vergrößern scharf; große Bilder werden beim Verkleinern weich gerechnet. */
 const pngMode=(i,dispW)=>i.naturalWidth<=dispW*2?'pixelated':'auto';
 function sprData(n,b){if(!SCACHE[n]){const S=SPRITES[n]||SPRITES[b]||{W:32,H:32},P=PNG[n];
- if(P)SCACHE[n]={u:P.src,w:S.W,h:Math.round(S.W*P.naturalHeight/P.naturalWidth),png:P};
+ if(P){/* in den Rahmen W×H einpassen: breite Bilder füllen die Breite, hohe die Höhe */
+  const r=P.naturalHeight/P.naturalWidth,w=r>S.H/S.W?Math.round(S.H/r):S.W;SCACHE[n]={u:P.src,w,h:Math.round(w*r),png:P}}
  else{const c=buildSprite(S);SCACHE[n]={u:c.toDataURL(),w:S.W,h:S.H}}}return SCACHE[n]}
 const scl=s=>Math.max(1,Math.round(s/2));
 function imgHTML(n,s,v){const d=sprData(typeof v==='string'?v:n),k=scl(s),W=d.w*k,mode=d.png?pngMode(d.png,W):'pixelated';

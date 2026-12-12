@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.8.1 – Erste eigene Gegnerbilder (12.12.2026)
+- **17 Gegnerbilder** eingebunden: Albtraumpilz, Aschenwolf, Bachwicht, Brennendes Herz, Dornenwicht, Flusslord, Frostobelisk, Glutwicht, Kieselwicht, Landhai, Leerenqualle, Nixe, Rankenwerk, Schädel-Imp, Sporenpilz, Verzehrer, Ätherblume.
+- Bilder freigestellt (leerer Rand abgeschnitten) und auf Spielgröße verkleinert: zusammen etwa 0,5 MB statt 28 MB.
+- Hohe, schmale Bilder werden jetzt in den Rahmen eingepasst und nicht mehr größer als die anderen angezeigt.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 9, 11 und 8.
+
 ## 0.8.0 – Neue Gegner (12.12.2026)
 - **Alle Gegner außer dem Boss ersetzt:** 20 normale Gegner (je 5 pro Element) und 12 Elites (je 3 pro Element) nach der neuen Liste. Gegner unter 20 LP ab Station 1, alle anderen ab Station 5.
 - **Aktionen:** Zu Kampfbeginn wird eine zufällige Aktion als Start gewählt, danach geht es der Reihe nach. Jeder Gegner handelt 1-mal pro Runde – auch Elites (vorher 2-mal).
