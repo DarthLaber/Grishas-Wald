@@ -35,7 +35,6 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .title{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
 .title h1{font-size:48px;line-height:1;margin:0;color:#ead9a6;text-shadow:3px 3px 0 #000,0 0 22px rgba(150,30,20,.7)}
 .title p{color:var(--dim);margin:0;max-width:300px}
-.title .duo{display:flex;align-items:flex-end;gap:26px;margin:10px 0}
 .title .btn{width:230px}
 .small{font-size:13px;color:var(--dim)}
 
@@ -68,7 +67,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .bar b{position:absolute;inset:0;display:grid;place-items:center;font:600 12px 'Silkscreen','Pixelify Sans',monospace;color:#fff;text-shadow:1px 1px 0 #000}
 .stats{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;font-size:13px;min-height:22px}
 .stat{background:rgba(10,10,8,.9);border:2px solid #000;padding:1px 6px;cursor:pointer}
-.s-blk{color:#a5cdee}.s-wut{color:#ff8a5a}.s-thr{color:#9fd66d}.s-str{color:#f1c75b}.s-deb{color:#d0a6f4}.s-brn{color:#ff9a3a}.s-kmb{color:#ffd76a}
+.s-ill{color:#d8c8ff}.s-poi{color:#b6e05a}.s-ice{color:#bfe8ff}.s-chm{color:#ff9ad8}.s-blk{color:#a5cdee}.s-wut{color:#ff8a5a}.s-thr{color:#9fd66d}.s-str{color:#f1c75b}.s-deb{color:#d0a6f4}.s-brn{color:#ff9a3a}.s-kmb{color:#ffd76a}
 .esprite{filter:drop-shadow(0 6px 0 rgba(0,0,0,.55));animation:idle 1.4s steps(2) infinite}
 @keyframes idle{50%{transform:translateY(-3px)}}
 .hit{animation:hit .32s steps(3)}
@@ -78,6 +77,14 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .pinfo .bar{width:100%}.pinfo .stats{justify-content:flex-start}
 .mana{display:flex;align-items:center;gap:5px;padding:5px 10px;background:rgba(8,9,7,.9);border-top:2px solid #000;font-size:13px}
 .slot{width:26px;height:26px;border:2px solid #000;background:#0f0f0c;display:grid;place-items:center}
+/* Eingefrorene Quelle: Eisschicht mit Glitzern */
+.slot.frozen{position:relative;border-color:#dff4ff;background:linear-gradient(135deg,#d8f2ff,#7cb8e0 55%,#3f78a8);box-shadow:0 0 6px 1px rgba(150,215,255,.8),inset 0 0 0 1px #fff;animation:frost 1.6s ease-in-out infinite}
+.slot.frozen img{filter:grayscale(.8) brightness(1.3) sepia(.2) hue-rotate(170deg);opacity:.7}
+.slot.frozen::after{content:'';position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(#fff,#fff) 4px 4px/2px 2px no-repeat,linear-gradient(#fff,#fff) 15px 3px/2px 2px no-repeat,
+ linear-gradient(#fff,#fff) 17px 15px/2px 2px no-repeat,linear-gradient(#fff,#fff) 6px 16px/2px 2px no-repeat,
+ linear-gradient(135deg,transparent 45%,rgba(255,255,255,.55) 50%,transparent 55%)}
+@keyframes frost{50%{box-shadow:0 0 10px 3px rgba(190,235,255,.95),inset 0 0 0 1px #fff}}
 .pool{margin-left:auto;display:flex;gap:5px;align-items:center}
 .chip{padding:2px 7px;border:2px solid #000;font-weight:700;font-size:14px}
 .chip.R{background:#5a1712;color:#ffb39e}.chip.G{background:#1e3a14;color:#c5f0a0}
@@ -104,6 +111,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .card .kombo{color:#9a2a10;letter-spacing:.5px}
 .card .ctype .kombo{color:#ffd870;text-shadow:1px 1px 0 #000}
 .card.off{filter:brightness(.5) saturate(.5)}
+/* Verdeckte Karte (Verwirrt) */
+.card.hid{background:repeating-linear-gradient(45deg,#2a2418 0 6px,#1c1810 6px 12px);justify-content:center}
+.card.hid b{font-size:40px;color:#e8c45a;text-shadow:3px 3px 0 #000}
 .card.sel{z-index:40!important}
 .card.ready{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(214,171,79,.7)}
 .card.dsel{outline:3px solid #ff5a3c;outline-offset:-3px}

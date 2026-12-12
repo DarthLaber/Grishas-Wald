@@ -23,7 +23,9 @@ const RP={
  bark:['#140e08','#2e2214','#4a3820','#6a5030'],gemr:['#5a0e08','#b8302a','#e8604a','#ffb8a0'],
  gemg:['#0e2a08','#2e6a1c','#5ea83a','#b6ec8a'],gemb:['#0a1e3a','#1e4a80','#3f86c0','#b6dcf6'],gemy:['#4a3410','#a8801e','#e0b840','#fff0a0'],
  heart:['#4a0808','#9a1c18','#d0463a','#ff9a8a'],hearto:['#5a2004','#b0500e','#ff8a2a','#ffd08a'],
- hearts:['#262b33','#4a5360','#8a96a3','#d0d9e2'],wood:['#24160c','#4a2e1a','#6e4628','#916240']
+ hearts:['#262b33','#4a5360','#8a96a3','#d0d9e2'],wood:['#24160c','#4a2e1a','#6e4628','#916240'],
+ ice:['#2a4a66','#5e8eb4','#a4cfe8','#eaf8ff'],violet:['#20102e','#40205a','#683a8a','#9a68b8'],sand:['#3a2c14','#6a5226','#9a7c40','#c8a868'],
+ pale:['#3a3e48','#6e7684','#a8b0bc','#e4e8f0'],ember:['#3a0a06','#7a1a0c','#b8341a','#f06a2a']
 };
 const hex=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
 const nz=(x,y)=>((Math.imul(x,374761393)+Math.imul(y,668265263))>>>13)%100;
@@ -137,6 +139,32 @@ const SPRITES={
  gem:gemS('gemr'),gemR:gemS('gemr'),gemG:gemS('gemg'),gemB:gemS('gemb'),gemGold:gemS('gemy'),
  heart:heartS('heart'),heartOrange:heartS('hearto'),heartSteel:heartS('hearts')
 };
+/* Ersatzfiguren für Gegner ohne eigenes Bild: vorhandene Figur mit anderen Materialien (Farben). */
+const recol=(b,map)=>{const B=SPRITES[b];return{...B,m:Object.fromEntries(Object.entries(B.m).map(([k,v])=>[k,map[k]==null?v:map[k][0]==='#'?{c:map[k]}:{...v,r:map[k]}]))}};
+Object.assign(SPRITES,{
+ shroomViolet:recol('shroom',{cap:'violet',glow:'#ff7ae0'}),
+ plantDark:recol('plant',{bulb:'moss',leaf:'root',eye:'#ff5a3a'}),
+ plantAether:recol('plant',{bulb:'violet',leaf:'ice',eye:'#e0f8ff'}),
+ blobFire:recol('blob',{body:'ember',belly:'fire',weed:'ash',eye:'#ffe07a'}),
+ flameHeart:recol('flameFire',{f:'gemr',core:'heart'}),
+ beetleFire:recol('beetle',{shell:'ember',spot:'bone',horn:'bone',eye:'#ff3a1a'}),
+ blobVoid:recol('blob',{body:'violet',belly:'pale',weed:'violet',eye:'#f0d0ff'}),
+ beetleIce:recol('beetle',{shell:'ice',chitin:'water',spot:'wcore',horn:'ice',eye:'#e0f8ff'}),
+ wolfWater:recol('wolf',{body:'water',head:'water',snout:'ice',eye:'#e0f8ff',ember:'#9ad2f0'}),
+ wolfEarth:recol('wolf',{body:'sand',head:'sand',snout:'rock',eye:'#ffe066',ember:'#c8a868'}),
+ wolfGnoll:recol('wolf',{body:'shell',head:'shell',snout:'sand',eye:'#ff3a1a',ember:'#e0b840'}),
+ beetleRock:recol('beetle',{shell:'rock',chitin:'moss',spot:'moss',horn:'stem'}),
+ blobEarth:recol('blob',{body:'thorn',belly:'sand',weed:'root',eye:'#ffe066'}),
+ golemFire:recol('golem',{leg:'ember',body:'ember',arm:'ember',fist:'ember',head:'ember',crack:'#ffd06a',moss:'fire'}),
+ stagFire:recol('stag',{sh:'ember',neck:'ember',head:'ember',ant:'fire',eye:'#ffe07a',moss:'fcore'}),
+ witchGreen:recol('witch',{robe:'leaf',sl:'leaf',sr:'leaf',hood:'moss',fl:'leaf',flc:'gemg',eye:'#c8ff6a'}),
+ witchDruid:recol('witch',{robe:'bark',sl:'bark',sr:'bark',hood:'hide',fl:'gemg',flc:'leaf',eye:'#9cff5a'}),
+ stagIce:recol('stag',{sh:'ice',neck:'ice',head:'ice',ant:'wcore',eye:'#3f86c0',moss:'water'}),
+ witchBanshee:recol('witch',{robe:'pale',sl:'pale',sr:'pale',hood:'dsteel',fl:'water',flc:'wcore',eye:'#bfe8ff'}),
+ witchIce:recol('witch',{robe:'ice',sl:'ice',sr:'ice',hood:'water',fl:'water',flc:'wcore',eye:'#e0f8ff'}),
+ golemMaw:recol('golem',{body:'chitin',head:'chitin',arm:'rock',crack:'#ff5a3a',eye:'#ff3a1a'}),
+ golemSteel:recol('golem',{leg:'dsteel',body:'steel',arm:'steel',fist:'dsteel',head:'steel',crack:'#e0b840',moss:'gold'})
+});
 const GEMR='gemR',GEMG='gemG',FIRE='flameFire',WATER='flameWater';
 /* ANZEIGE. Gibt es für einen Namen eine eigene PNG (siehe img/LIESMICH.md und js/data/images.js), wird sie benutzt,
    sonst die gezeichnete Figur. Die Anzeigegröße richtet sich immer nach der Grundgröße der Figur (W×H), damit
@@ -149,12 +177,15 @@ function loadImages(){const L=typeof IMAGES==='undefined'?{}:IMAGES,jobs=[];
  return Promise.all(jobs)}
 /* Pixel-Art bleibt beim Vergrößern scharf; große Bilder werden beim Verkleinern weich gerechnet. */
 const pngMode=(i,dispW)=>i.naturalWidth<=dispW*2?'pixelated':'auto';
-function sprData(n){if(!SCACHE[n]){const S=SPRITES[n]||{W:32,H:32},P=PNG[n];
+function sprData(n,b){if(!SCACHE[n]){const S=SPRITES[n]||SPRITES[b]||{W:32,H:32},P=PNG[n];
  if(P)SCACHE[n]={u:P.src,w:S.W,h:Math.round(S.W*P.naturalHeight/P.naturalWidth),png:P};
  else{const c=buildSprite(S);SCACHE[n]={u:c.toDataURL(),w:S.W,h:S.H}}}return SCACHE[n]}
 const scl=s=>Math.max(1,Math.round(s/2));
 function imgHTML(n,s,v){const d=sprData(typeof v==='string'?v:n),k=scl(s),W=d.w*k,mode=d.png?pngMode(d.png,W):'pixelated';
  return `<img class="px" alt="" src="${d.u}" style="width:${W}px;height:${d.h*k}px;image-rendering:${mode}">`}
 function sprImg(n,s,v){const t=h('div',null,imgHTML(n,s,v));return t.firstChild}
+/* Gegnerbild: eigene PNG unter dem Gegnernamen (img/figuren/<Name>.png), sonst die Ersatzfigur D.spr. */
+function enemyImg(D,s){if(!PNG[D.n])return sprImg(D.spr,s);const d=sprData(D.n,D.spr),k=scl(s),W=d.w*k;
+ return h('div',null,`<img class="px" alt="" src="${d.u}" style="width:${W}px;height:${d.h*k}px;image-rendering:${pngMode(d.png,W)}">`).firstChild}
 /* Kartenbild: eigene PNG für die Karte (img/karten/<id>.png) oder null. */
 function cardPicHTML(id){const P=PNG['karte:'+id];return P?`<img class="cpic" alt="" src="${P.src}" style="image-rendering:${pngMode(P,72)}">`:null}

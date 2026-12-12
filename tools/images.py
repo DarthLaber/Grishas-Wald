@@ -10,7 +10,7 @@ Aufruf im Projektordner:
   python3 tools/images.py --namen       alle erlaubten Dateinamen mit empfohlener Größe zeigen
   python3 tools/images.py --pruefen     nur prüfen, ob images.js aktuell ist (für check_files.py)
 """
-import os, re, sys
+import os, re, sys, unicodedata
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG = os.path.join(root, 'img')
@@ -25,7 +25,23 @@ def sprite_sizes():
     sizes = {k: (int(w), int(h)) for k, w, h in re.findall(r'(\w+):\{W:(\d+),H:(\d+)', s)}
     sizes.update({k: (32, 32) for k in re.findall(r'(\w+):flameS\(', s)})
     sizes.update({k: (16, 16) for k in re.findall(r'(\w+):(?:gemS|heartS)\(', s)})
+    for k, base in re.findall(r"(\w+):recol\('(\w+)'", s):
+        if base in sizes:
+            sizes[k] = sizes[base]
     return sizes
+
+
+def enemy_sizes(sizes):
+    """Gegnername -> Größe der Ersatzfigur. Eigene Gegnerbilder heißen wie der Gegner, z. B. „Kleiner Drache.png“."""
+    s = open(os.path.join(root, 'js', 'data', 'enemies.js'), encoding='utf-8').read()
+    out = {}
+    for name, spr in re.findall(r"n: '([^']+)'[^\n]*?spr: '(\w+)'", s):
+        if spr in sizes:
+            out[name] = sizes[spr]
+    return out
+
+
+nfc = lambda t: unicodedata.normalize('NFC', t)  # Umlaute vom Mac (zerlegt) wie normale behandeln
 
 
 def card_ids():
@@ -52,7 +68,7 @@ def scan():
         if os.path.isdir(d):
             for f in sorted(os.listdir(d)):
                 if f.lower().endswith('.png'):
-                    found.append((kind, f[:-4], f'img/{kind}/{f}'))
+                    found.append((kind, nfc(f[:-4]), f'img/{kind}/{f}'))
     if os.path.isfile(os.path.join(IMG, 'hintergrund.png')):
         found.append(('hintergrund', 'hintergrund', 'img/hintergrund.png'))
     return found
@@ -62,7 +78,7 @@ def render(found):
     fig = {n: p for k, n, p in found if k in ('figuren', 'symbole')}
     cards = {n: p for k, n, p in found if k == 'karten'}
     bg = next((p for k, n, p in found if k == 'hintergrund'), None)
-    js = lambda d: '{' + ', '.join(f"{n}: '{p}'" for n, p in sorted(d.items())) + '}'
+    js = lambda d: '{' + ', '.join(f"'{n}': '{p}'" for n, p in sorted(d.items())) + '}'
     files = ', '.join(f"'./{p}'" for _, _, p in found)
     return ('/* EIGENE BILDER. Diese Datei wird von tools/images.py geschrieben – nicht von Hand ändern.\n'
             '   Anleitung: img/LIESMICH.md */\n'
@@ -104,6 +120,7 @@ def freistellen(full):
 def main():
     args = sys.argv[1:]
     sizes, cards = sprite_sizes(), card_ids()
+    sizes.update(enemy_sizes(sizes))
     if '--namen' in args:
         print('Figuren und Symbole (img/figuren/ bzw. img/symbole/), empfohlene Größe:')
         for n, (w, h) in sorted(sizes.items(), key=lambda x: (-x[1][0], x[0])):

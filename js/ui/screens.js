@@ -7,7 +7,7 @@ const isStandalone = () => window.matchMedia('(display-mode: standalone)').match
 function renderTitle() {
   const saved = load(); app.innerHTML = '';
   const t = h('div', 'title');
-  t.innerHTML = `<div class="duo">${imgHTML('hero', 6)}${imgHTML('boss', 5)}</div><h1>Grishas Wald</h1><p>Ein Held. Ein verfluchter Wald. Zwanzig Stationen bis zum Wurzelkönig.</p>`;
+  t.innerHTML = `<h1>Grishas Wald</h1><p>Kannst du den tiefen Wald erreichen?</p>`;
   if (saved) {
     const b = h('button', 'btn gold', 'Weiterspielen');
     b.onclick = () => { run = saved; if (run.pending != null) enterNode(run.pending); else renderMap(); };

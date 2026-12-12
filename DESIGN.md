@@ -16,7 +16,9 @@ Stirbt man, beginnt alles von vorn.
 - **Mana:** Mana-Karten (Quellen) kosten nichts, max. 1 pro Runde, max. 5 im Spiel. Jede gibt pro Runde 1 Mana ihrer Farbe.
   Kosten sind „teils farbig“: farbige Steine = genau diese Farbe, graue = beliebig. Restmana verfällt.
 - **Block** bleibt über Runden erhalten. Gegner-Gegenmittel: „Zerschmettern“ halbiert den Block. Gegner-Block verfällt jede Runde.
-- Gegner zeigen ihre nächste Aktion an. Elites: 2 Aktionen pro Runde. Boss: 1, ab halben LP 2.
+- Gegner zeigen ihre nächste Aktion an. Jeder Gegner (auch Elites) handelt 1-mal pro Runde. Boss: 1, ab halben LP 2. Mit „Schnell“ 2.
+- Aktionsmuster: Zu Kampfbeginn wird eine zufällige Aktion als Start gewählt, danach der Reihe nach (Boss immer ab der 1.).
+- Gegnerliste: `js/data/enemies.js` (Aktionen als lesbarer Text, z. B. `2x3 Schaden, 4 Block`). 20 normale Gegner (5 je Element), 12 Elites (3 je Element), 1 Boss.
 
 ## Farben (Kartenfarben und Gegnerelemente)
 | Farbe | Fokus | Gegner-Element |
@@ -37,7 +39,24 @@ Jede Farbe hat auch „fremde“ Kartentypen, diese haben aber immer eine Kombo 
   Eine Nicht-Kombokarte setzt die Kombo auf 0, ebenso das Ende der eigenen Runde. Mana-Karten unterbrechen nicht.
   Kombokarten: von Haus aus (Eröffnung, Folgeangriff, Finte, Endstoß) oder per Schmiede-Modifikator „Kombo“.
 - **Dornen** (Grün): Jeder gegnerische Treffer verletzt den Angreifer. Hält den ganzen Kampf.
-- **Kraft**: +1 Schaden pro Treffer. **Schwäche**: −25 % Schaden. **Verwundbar**: +50 % erlittener Schaden. **Brand**: LP-Verlust zu Zugbeginn.
+- **Kraft**: +1 Schaden pro Treffer. **Schwäche**: −25 % Schaden. **Verwundbar**: +50 % erlittener Schaden. **Brand** (= Verbrennen): LP-Verlust zu Zugbeginn, danach −1.
+
+### Gegner-Statuswerte (seit 0.8.0)
+Auf den Spieler (alle sinken am Ende des Spielerzugs):
+- **Ranken**: Jede gespielte Karte (außer Mana) kostet 2 Schaden pro Ranke (Block fängt ab). −1 pro Runde.
+- **Eingefroren**: In der nächsten Spielerrunde geben so viele zufällige Quellen kein Mana (eisig markiert).
+- **Gift**: LP-Verlust in Höhe der Stapel zu Beginn des Spielerzugs (ignoriert Block), −1 am Ende des Zugs.
+- **Kraftlos**: Block, den du aufbaust, ×0,5 (abgerundet). −1 pro Runde.
+- **Verwirrt**: Hand wird gemischt, x Karten liegen verdeckt (raten; passt die Karte nicht, wird sie nur aufgedeckt). −1 pro Runde.
+- **Bezirzt** (Bezirzen): eine Runde keine Angriffe. **Erzürnt** (Erzürnen): eine Runde nur Angriffe. Mana-Karten sind immer erlaubt. Stapeln nicht.
+Auf den Gegner:
+- **Dornen**: Jeder Spielertreffer verletzt den Spieler. Hält den ganzen Kampf.
+- **Wut**: wie beim Spieler (+10 % Schaden/Punkt, −2 nach jedem Gegnerzug).
+- **Illusorisch**: Die nächsten x Treffer gehen ins Leere (1 Punkt pro Treffer). Verfällt zu Beginn des nächsten Gegnerzugs.
+- **Schnell**: nächster Gegnerzug mit 2 Aktionen, verbraucht 1 Punkt.
+- **Verwirrt** (vorbereitet, noch keine Quelle): 25 % Chance, dass ein Treffer den Gegner selbst trifft.
+- Spieler-**Schnell** (vorbereitet, noch keine Quelle): die nächsten x Karten kosten 1 Mana weniger.
+Besondere Aktionen: **Brandfressen** (nimmt dein Verbrennen, heilt sich um den Wert), **Schwachfressen** (nimmt dein Schwach, macht so viel Schaden), **Selbstschaden**, **Erholen** (nichts).
 
 ## Klassen
 Jede Klasse: zwei Farben, eigenes Startdeck, ein Start-Skill, der ihre Kampfweise unterstützt.
@@ -77,9 +96,9 @@ Jede Klasse: zwei Farben, eigenes Startdeck, ein Start-Skill, der ihre Kampfweis
 | Wahrer Krieger | Status | 2 Rot + 2 beliebig | Bis Kampfende: Angriffe −1 Mana (zuerst beliebiges, nie unter 0), stapelbar |
 - **Statuskarten** (`status:true`): wirken bis Kampfende, landen danach nicht auf der Ablage, sondern sind für den Kampf aus dem Spiel.
 
-## Balancing (Stand 0.5.0)
-- Gegner-LP: Faktor 0,72 an Station 1, +0,032 pro Station. Zusatzschaden: −1 bis Station 4, danach +1 alle 4 Stationen.
-- Leichte Gegner bis Station 4; Aschewolf, Faulpilz, Steinkäfer ab Station 5.
+## Balancing (Stand 0.8.0)
+- Gegner-LP: Werte aus enemies.js gelten an Station 1, +3 % pro Station. Zusatz auf Schaden, Block und Heilung: +1 alle 4 Stationen (ab Station 5). Statuswerte wachsen nicht mit.
+- Gegner unter 20 LP ab Station 1, alle anderen ab Station 5. Elites ab Station 6.
 
 ## Ideen-Speicher (noch nicht umgesetzt)
 - Weitere Klassen mit eigenen Farbpaaren und Skills.

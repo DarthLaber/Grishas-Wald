@@ -38,15 +38,20 @@ function renderCombat() {
   /* Gegner */
   const ez = h('div', 'ezone'), it = h('div', 'intents');
   E.intents.flat().forEach(e => { const [cl, ic, txt, info] = intentInfo(e); const d = h('div', 'intent ' + cl, imgHTML(ic, 2) + txt); d.dataset.i = info; it.appendChild(d); });
-  const sp = h('div', 'esprite'); sp.id = 'esp'; sp.appendChild(sprImg(E.D.spr, E.kind === 'boss' ? 8 : E.kind === 'elite' ? 8 : 10));
+  const sp = h('div', 'esprite'); sp.id = 'esp'; sp.appendChild(enemyImg(E.D, E.kind === 'boss' ? 8 : E.kind === 'elite' ? 8 : 10));
   const [el, ec] = ELEM[E.D.col];
   const est = [];
   if (E.block) est.push(stat('s-blk', 'Block: fängt Schaden ab. Verfällt beim Gegner zu Beginn seines Zuges.', 'Block ' + E.block));
   if (E.str) est.push(stat('s-str', `Kraft: +${E.str} Schaden pro Treffer.`, 'Kraft ' + E.str));
   if (E.weak) est.push(stat('s-deb', 'Geschwächt: macht 25 % weniger Schaden.', 'Schwach ' + E.weak));
   if (E.vul) est.push(stat('s-deb', 'Verwundbar: erleidet 50 % mehr Schaden.', 'Verwundbar ' + E.vul));
+  if (E.thorns) est.push(stat('s-thr', `Dornen: Jeder deiner Treffer verletzt dich um ${E.thorns}.`, 'Dornen ' + E.thorns));
+  if (E.wut) est.push(stat('s-wut', `Wut ${E.wut}: Seine Angriffe machen +${E.wut * 10} % Schaden. Sinkt nach jedem Gegnerzug um ${WUT_DECAY}.`, 'Wut ' + E.wut));
+  if (E.illu) est.push(stat('s-ill', `Illusorisch: Deine nächsten ${E.illu} Treffer gehen ins Leere. Verfällt zu Beginn seines Zuges.`, 'Illusion ' + E.illu));
+  if (E.fast) est.push(stat('s-str', 'Schnell: Handelt im nächsten Zug 2-mal.', 'Schnell ' + E.fast));
+  if (E.confuse) est.push(stat('s-deb', 'Verwirrt: Jeder seiner Treffer kann ihn mit 25 % Chance selbst treffen.', 'Verwirrt ' + E.confuse));
   ez.append(it, sp);
-  const tag = E.kind === 'elite' ? ' · Elite – 2 Aktionen' : E.kind === 'boss' ? (E.phase2 ? ' · Boss – rasend, 2 Aktionen' : ' · Boss') : '';
+  const tag = (E.kind === 'elite' ? ' · Elite' : E.kind === 'boss' ? (E.phase2 ? ' · Boss – rasend' : ' · Boss') : '') + (E.intents.length > 1 ? ' – 2 Aktionen' : '');
   ez.insertAdjacentHTML('beforeend', `<div class="ename" style="color:${ec}">${E.D.n}</div><div class="etag">${el}${tag}</div>
     <div class="bar"><i style="width:${Math.max(0, E.hp) / E.max * 100}%"></i><b>${Math.max(0, E.hp)} / ${E.max}</b></div><div class="stats">${est.join('')}</div>`);
 
@@ -59,6 +64,15 @@ function renderCombat() {
   if (P.str) pst.push(stat('s-str', `Kraft: +${P.str} Schaden pro Treffer.`, 'Kraft ' + P.str));
   if (P.weak) pst.push(stat('s-deb', 'Geschwächt: Deine Angriffe machen 25 % weniger Schaden.', 'Schwach ' + P.weak));
   if (P.vul) pst.push(stat('s-deb', 'Verwundbar: Du erleidest 50 % mehr Schaden.', 'Verwundbar ' + P.vul));
+  if (P.poison) pst.push(stat('s-poi', `Gift: Zu Beginn deines Zuges verlierst du ${P.poison} LP. Sinkt am Ende deines Zuges um 1.`, 'Gift ' + P.poison));
+  if (P.ranken) pst.push(stat('s-thr', `Ranken: Jede Karte, die du spielst (außer Mana), kostet dich ${P.ranken * RANKEN_DMG} Schaden (Block fängt ab). Sinkt am Ende deines Zuges um 1.`, 'Ranken ' + P.ranken));
+  if (P.kraftlos) pst.push(stat('s-deb', 'Kraftlos: Dein Block wird halbiert. Sinkt am Ende deines Zuges um 1.', 'Kraftlos ' + P.kraftlos));
+  if (P.confuse) pst.push(stat('s-deb', `Verwirrt: Deine Hand ist gemischt, ${P.confuse} Karte(n) liegen verdeckt. Sinkt am Ende deines Zuges um 1.`, 'Verwirrt ' + P.confuse));
+  if (C.frozen.length) pst.push(stat('s-ice', `Eingefroren: ${C.frozen.length} Quelle(n) geben in dieser Runde kein Mana.`, 'Gefroren ' + C.frozen.length));
+  if (P.frost) pst.push(stat('s-ice', `Eingefroren: In deiner nächsten Runde geben ${P.frost} zufällige Quelle(n) kein Mana.`, 'Frost ' + P.frost));
+  if (P.charm) pst.push(stat('s-chm', 'Bezirzt: Du kannst in dieser Runde keine Angriffe spielen.', 'Bezirzt'));
+  if (P.enrage) pst.push(stat('s-brn', 'Erzürnt: Du kannst in dieser Runde nur Angriffe (und Mana) spielen.', 'Erzürnt'));
+  if (P.fast) pst.push(stat('s-str', `Schnell: Deine nächsten ${P.fast} Karte(n) kosten 1 Mana weniger.`, 'Schnell ' + P.fast));
   if (P.burn) pst.push(stat('s-brn', `Brand: Zu Beginn deines Zuges verlierst du ${P.burn} LP, danach sinkt er um 1.`, 'Brand ' + P.burn));
   if (P.konz) pst.push(stat('s-wut', `Konzentrierte Wut: Zu Beginn jeder Runde +${P.konz} Wut. Endet, sobald dich ein Gegnerangriff verletzt (Schaden durch den Block).`, 'Konzentr. +' + P.konz));
   if (P.combo) pst.push(stat('s-kmb', `Kombo ${P.combo}: Deine nächste Kombokarte wirkt ×${fmtX(comboMultNext())}. ${comboText()}`, 'Kombo ' + P.combo));
@@ -68,18 +82,23 @@ function renderCombat() {
 
   /* Mana */
   const mr = h('div', 'mana'); let sl = '<span style="color:var(--dim)">Mana</span>';
-  for (let i = 0; i < FIELD_MAX; i++) { const m = C.field[i]; sl += `<span class="slot">${m ? imgHTML('gem', 2, COLORS[CARDS[m.id].c].gem) : ''}</span>`; }
+  for (let i = 0; i < FIELD_MAX; i++) { const m = C.field[i], fz = C.frozen.includes(i); sl += `<span class="slot${fz ? ' frozen' : ''}"${fz ? ' data-i="Eingefroren: Diese Quelle gibt in dieser Runde kein Mana."' : ''}>${m ? imgHTML('gem', 2, COLORS[CARDS[m.id].c].gem) : ''}</span>`; }
   const shown = Object.keys(COLORS).filter(k => H.colors.includes(k) || C.pool[k] > 0);
   mr.innerHTML = sl + `<div class="pool"><span class="land">Quelle<br>${C.land ? 'gelegt' : 'frei'}</span>`
     + shown.map(k => `<span class="chip ${k}" data-i="${COLORS[k].n}es Mana in diesem Zug">${C.pool[k]}</span>`).join('') + '</div>';
 
   /* Hand + Erklärung */
   const ha = h('div', 'handarea'), hand = h('div', 'hand'); ha.appendChild(hand);
-  if (C.sel != null && C.hand[C.sel] && !C.discN) {
+  if (C.sel != null && C.hand[C.sel] && C.hand[C.sel].hid && !C.discN) {
+    const dt = h('div', 'detail', '<h3>Verdeckte Karte</h3><div>Du bist verwirrt und weißt nicht, welche Karte das ist. Beim Ausspielen wird sie aufgedeckt. Passt sie gerade nicht, bleibt sie offen auf deiner Hand.</div>');
+    const row = h('div', 'row'), pb = h('button', 'btn gold', 'Ausspielen'), back = h('button', 'btn', 'Zurück');
+    pb.onclick = () => playCard(C.sel); back.onclick = () => { C.sel = null; renderCombat(); };
+    row.append(back, pb); dt.appendChild(row); ha.appendChild(dt);
+  } else if (C.sel != null && C.hand[C.sel] && !C.discN) {
     const c = C.hand[C.sel], ok = playable(c), d = CARDS[c.id];
     const dt = h('div', 'detail', `<h3>${cname(c)}</h3><div class="meta">${TYPE[d.t]} · ${costText(c)} · Tipp: Karte nach oben ziehen spielt sie sofort aus.</div><div>${fullDesc(c)}</div>${dmgLine(c)}`);
     const row = h('div', 'row');
-    const pb = h('button', 'btn gold', ok ? 'Ausspielen' : (d.t === 'mana' ? (C.land ? 'Schon gelegt' : 'Kein Platz') : 'Zu wenig Mana'));
+    const pb = h('button', 'btn gold', ok ? 'Ausspielen' : (d.t === 'mana' ? (C.land ? 'Schon gelegt' : 'Kein Platz') : C.P.enrage && d.t !== 'atk' ? 'Erzürnt' : C.P.charm && d.t === 'atk' ? 'Bezirzt' : 'Zu wenig Mana'));
     pb.disabled = !ok; pb.onclick = () => playCard(C.sel);
     const back = h('button', 'btn', 'Zurück'); back.onclick = () => { C.sel = null; renderCombat(); };
     row.append(back, pb); dt.appendChild(row); ha.appendChild(dt);
@@ -100,12 +119,12 @@ function renderCombat() {
   const W = hand.clientWidth || 360, n = C.hand.length, cw = 86;
   const step = n > 1 ? Math.min(cw + 4, (W - 12 - cw) / (n - 1)) : 0, x0 = (W - (cw + step * (n - 1))) / 2, mid = (n - 1) / 2;
   C.hand.forEach((c, i) => {
-    const e = cardEl(c);
+    const e = c.hid ? h('div', 'card hid', '<b>?</b>') : cardEl(c);
     e.style.left = (x0 + i * step) + 'px'; e.style.top = (18 + Math.abs(i - mid) * 3) + 'px';
     e.style.transform = `rotate(${(i - mid) * 2.5}deg)`; e.style.zIndex = i + 1;
     if (C.sel === i && !C.discN) { e.classList.add('sel'); e.style.top = '4px'; e.style.transform = 'none'; }
     if (C.discN && C.discSel.has(i)) { e.classList.add('dsel'); e.style.top = '6px'; }
-    if (!C.discN && !playable(c)) e.classList.add('off');
+    if (!C.discN && !c.hid && !playable(c)) e.classList.add('off');
     e.style.touchAction = 'none'; e.onpointerdown = ev => dragCard(ev, e, i);
     hand.appendChild(e);
   });

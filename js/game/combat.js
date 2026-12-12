@@ -3,6 +3,11 @@
 const HAND_START = 5, DRAW_PER_TURN = 2, HAND_MAX = 7, FIELD_MAX = 5;
 const WUT_MAX = 25, WUT_PER_POINT = 0.10, WUT_DECAY = 2, TROTZ_PER_WUT = 3;
 const BLOOD_COST = 3;
+/* Gegner-Statuswerte */
+const RANKEN_DMG = 2;          /* Schaden pro gespielter Karte je Ranken-Punkt */
+const KRAFTLOS_MULT = 0.5;     /* Block-Faktor bei Kraftlos */
+const CONFUSE_SELF = 0.25;     /* Chance, dass ein verwirrter Gegner sich selbst trifft */
+const HP_GROWTH = 0.03;        /* Gegner-LP: +3 % pro Station (Station 1 = Werte aus enemies.js) */
 /* KOMBO: Faktor für die 1., 2., 3. (… und jede weitere) Kombokarte in Folge. Mit Relikt Fokusring: COMBO_BONUS_RING. */
 const COMBO_BONUS = [1, 1.7, 2.5], COMBO_BONUS_RING = [1, 1.9, 2.7, 3];
 const comboTable = () => hasR('fokusring') ? COMBO_BONUS_RING : COMBO_BONUS;
@@ -23,21 +28,27 @@ function mkEnemy(kind, row) {
     key = pick(ks); D = pool[key];
   }
   run.lastE = key;
-  const mul = kind === 'boss' ? 1 : 0.72 + (row - 1) * 0.032;
-  const add = kind === 'boss' ? 0 : Math.floor((row - 1) / 4) - 1;
+  const mul = kind === 'boss' ? 1 : 1 + (row - 1) * HP_GROWTH;
+  const add = kind === 'boss' ? 0 : Math.floor((row - 1) / 4);
   const hp = Math.round(D.hp * mul);
-  return { key, D, kind, hp, max: hp, block: 0, str: 0, weak: 0, vul: 0, idx: kind === 'boss' ? 0 : rnd(D.pat.length),
-           add, addB: Math.max(0, add), intents: [], phase2: false };
+  /* Startpunkt im Aktionsmuster: zufällig (Boss: immer die 1. Aktion), danach der Reihe nach */
+  return { key, D, kind, hp, max: hp, block: 0, str: 0, weak: 0, vul: 0, thorns: 0, wut: 0, illu: 0, fast: 0, confuse: 0,
+           idx: kind === 'boss' ? 0 : rnd(D.pat.length), add, addB: add, intents: [], phase2: false };
 }
+/* Nächste Aktion(en): 1 pro Runde, Boss ab halben LP 2. „Schnell“ gibt eine zusätzliche Aktion und verbraucht 1 Punkt. */
 function nextIntents(E) {
-  const n = (E.kind === 'elite' || E.phase2) ? 2 : 1; E.intents = [];
+  let n = E.phase2 ? 2 : 1;
+  if (E.fast > 0) { n++; E.fast--; }
+  E.intents = [];
   for (let i = 0; i < n; i++) { E.intents.push(E.D.pat[E.idx % E.D.pat.length]); E.idx++; }
 }
 const emptyPool = () => Object.fromEntries(Object.keys(COLORS).map(k => [k, 0]));
 
 function startCombat(kind, row) {
   const E = mkEnemy(kind, row);
-  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0, krieger: 0 },
+  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0, krieger: 0,
+             ranken: 0, frost: 0, poison: 0, kraftlos: 0, confuse: 0, charm: false, enrage: false, fast: 0 },
+        frozen: [],
         draw: shuffle(run.deck.map(c => ({ ...c }))), hand: [], disc: [], exile: [], field: [], pool: emptyPool(),
         land: false, turn: 0, sel: null, busy: false, discN: 0, discSel: new Set(), over: false, floats: [], shake: null };
   relicHook('combatStart');
@@ -60,10 +71,26 @@ function startTurn() {
     run.hp -= P.burn; fl('p', '-' + P.burn + ' Brand', '#ff9a3a'); C.shake = 'p'; P.burn--;
     if (run.hp <= 0) { renderCombat(); return lose(); }
   }
+  if (P.poison > 0) {
+    run.hp -= P.poison; fl('p', '-' + P.poison + ' Gift', '#b6e05a'); C.shake = 'p';
+    if (run.hp <= 0) { renderCombat(); return lose(); }
+  }
   if (P.konz > 0) addWut(P.konz);
-  C.pool = emptyPool(); C.field.forEach(m => C.pool[CARDS[m.id].c]++); C.land = false;
+  /* Eingefroren: so viele zufällige Quellen geben in dieser Runde kein Mana */
+  C.frozen = shuffle(C.field.map((_, i) => i)).slice(0, P.frost); P.frost = 0;
+  if (C.frozen.length) fl('p', C.frozen.length + ' Quelle' + (C.frozen.length > 1 ? 'n' : '') + ' gefroren', '#bfe8ff');
+  C.pool = emptyPool(); C.field.forEach((m, i) => { if (!C.frozen.includes(i)) C.pool[CARDS[m.id].c]++; }); C.land = false;
   drawCards(C.turn === 1 ? HAND_START + relicSum('firstTurnDraw') : DRAW_PER_TURN);
+  /* Verwirrt: Hand wird gemischt, so viele Karten liegen verdeckt */
+  if (P.confuse > 0) { shuffle(C.hand); shuffle(C.hand.map((_, i) => i)).slice(0, P.confuse).forEach(i => { C.hand[i].hid = true; }); }
   C.sel = null; renderCombat();
+}
+/* Darf diese Kartenart gerade gespielt werden? (Erzürnt: nur Angriffe, Bezirzt: keine Angriffe; Mana immer) */
+function typeBlocked(d) {
+  if (d.t === 'mana') return '';
+  if (C.P.enrage && d.t !== 'atk') return 'Du bist erzürnt: nur Angriffe erlaubt.';
+  if (C.P.charm && d.t === 'atk') return 'Du bist bezirzt: keine Angriffe erlaubt.';
+  return '';
 }
 
 /* Mana: farbige Kosten zuerst, beliebige (A) aus der Farbe mit dem meisten Rest. */
@@ -79,7 +106,7 @@ function pay(k) {
 function playable(c) {
   const d = CARDS[c.id];
   if (d.t === 'mana') return !C.land && C.field.length < FIELD_MAX;
-  return canPay(costOf(c));
+  return !typeBlocked(d) && canPay(costOf(c));
 }
 
 /* Kampf-API für Effekt-Bausteine */
@@ -90,17 +117,19 @@ const G = {
     const mult = relicMult('attackMult', run.atk);
     if (mult > 1) fl('p', 'Relikt ×' + mult, '#ff5a5a');
     for (let i = 0; i < hits; i++) {
-      if (E.hp <= 0) break;
+      if (E.hp <= 0 || run.hp <= 0) break;
+      if (E.illu > 0) { E.illu--; fl('e', 'Illusion!', '#d8c8ff'); continue; }
       let d = Math.floor((dmg + P.str) * (1 + P.wut * WUT_PER_POINT));
       if (P.weak) d = Math.floor(d * .75);
       if (E.vul) d = Math.floor(d * 1.5);
       d = Math.max(0, d * mult);
       const ab = Math.min(E.block, d); E.block -= ab; E.hp -= d - ab;
       fl('e', d - ab > 0 ? '-' + (d - ab) : 'Block', '#ffd6c8');
+      if (E.thorns > 0) { run.hp -= E.thorns; fl('p', '-' + E.thorns + ' Dornen', '#9fd66d'); }
     }
     C.shake = 'e';
   },
-  addBlock(n) { C.P.block += n; fl('p', '+' + n + ' Block', '#a5cdee'); }
+  addBlock(n) { if (C.P.kraftlos) n = Math.floor(n * KRAFTLOS_MULT); C.P.block += n; fl('p', '+' + n + ' Block', '#a5cdee'); }
 };
 function addWut(n) { const P = C.P, o = P.wut; P.wut = Math.min(WUT_MAX, P.wut + n); if (P.wut > o) fl('p', '+' + (P.wut - o) + ' Wut', '#ff8a5a'); }
 function previewDmg(base) {
@@ -111,13 +140,24 @@ function previewDmg(base) {
 function playCard(i) {
   if (C.busy || C.over) return;
   const c = C.hand[i], d = CARDS[c.id];
+  /* Verdeckte Karte (Verwirrt): wird beim Ausspielen aufgedeckt – passt sie nicht, bleibt sie offen auf der Hand */
+  if (c.hid) {
+    c.hid = false; C.sel = null;
+    if (!playable(c)) { toast('Aufgedeckt: ' + cname(c) + ' – ' + (typeBlocked(d) || (d.t === 'mana' ? 'gerade nicht legbar.' : 'nicht genug Mana.'))); renderCombat(); return; }
+  }
   if (d.t === 'mana') {
     if (C.land) return toast('Du hast diese Runde schon eine Mana-Karte gelegt.');
     if (C.field.length >= FIELD_MAX) return toast('Es liegen schon ' + FIELD_MAX + ' Mana-Karten.');
     C.hand.splice(i, 1); C.field.push(c); C.pool[d.c]++; C.land = true; C.sel = null; renderCombat(); return;
   }
+  if (typeBlocked(d)) return toast(typeBlocked(d));
   const k = costOf(c); if (!canPay(k)) return toast('Nicht genug Mana.');
   pay(k); C.hand.splice(i, 1); C.sel = null;
+  if (C.P.fast > 0) C.P.fast--;
+  if (C.P.ranken > 0) {
+    const r = C.P.ranken * RANKEN_DMG, ab = Math.min(C.P.block, r); C.P.block -= ab; run.hp -= r - ab;
+    fl('p', r - ab > 0 ? '-' + (r - ab) + ' Ranken' : 'Ranken geblockt', '#7fc04a'); C.shake = 'p';
+  }
   if (c.mod === 'blut') { run.hp -= BLOOD_COST; fl('p', '-' + BLOOD_COST + ' Blutpreis', '#ff6a5a'); }
   let cm = 1;
   if (isCombo(c)) {
@@ -145,7 +185,11 @@ function confirmDiscard() {
 }
 async function enemyPhase() {
   C.busy = true; const P = C.P, E = C.E;
-  P.weak = Math.max(0, P.weak - 1); E.vul = Math.max(0, E.vul - 1); E.block = 0;
+  /* Ende deines Zuges: deine Statuswerte sinken, Gegner-Block und Illusion verfallen */
+  P.weak = Math.max(0, P.weak - 1); E.vul = Math.max(0, E.vul - 1); E.block = 0; E.illu = 0;
+  P.ranken = Math.max(0, P.ranken - 1); P.poison = Math.max(0, P.poison - 1); P.kraftlos = Math.max(0, P.kraftlos - 1);
+  P.confuse = Math.max(0, P.confuse - 1); P.charm = false; P.enrage = false; C.frozen = [];
+  C.hand.forEach(c => { delete c.hid; });
   if (P.wut > 0) { const l = Math.min(WUT_DECAY, P.wut); P.wut -= l; fl('p', '-' + l + ' Wut', '#b07a5a'); }
   if (P.combo && !hasR('eisernerwille')) P.combo = 0;
   renderCombat(); await sleep(400);
@@ -159,24 +203,48 @@ async function enemyPhase() {
     await sleep(200);
   }
   P.vul = Math.max(0, P.vul - 1); E.weak = Math.max(0, E.weak - 1);
+  E.wut = Math.max(0, E.wut - WUT_DECAY); E.confuse = Math.max(0, E.confuse - 1);
   if (E.kind === 'boss' && !E.phase2 && E.hp < E.max / 2) { E.phase2 = true; banner(E.D.rage); }
   nextIntents(E); C.busy = false; startTurn();
 }
-function enemyAtk(e) { const E = C.E; let d = Math.max(1, e.v + E.add) + E.str; if (E.weak) d = Math.floor(d * .75); if (C.P.vul) d = Math.floor(d * 1.5); return d; }
+function enemyAtk(e) {
+  const E = C.E; let d = Math.floor((Math.max(1, e.v + E.add) + E.str) * (1 + E.wut * WUT_PER_POINT));
+  if (E.weak) d = Math.floor(d * .75); if (C.P.vul) d = Math.floor(d * 1.5); return d;
+}
+/* Ein Treffer auf den Spieler (Block fängt ab, Dornen schlagen zurück). raw = fester Schaden ohne Gegner-Boni. */
+async function hitPlayer(d) {
+  const E = C.E, P = C.P, ab = Math.min(P.block, d); P.block -= ab;
+  if (P.trotz && ab > 0) { P.tacc += ab; const w = Math.floor(P.tacc / TROTZ_PER_WUT); if (w) { P.tacc -= w * TROTZ_PER_WUT; addWut(w); } }
+  if (d - ab > 0 && P.konz) { P.konz = 0; fl('p', 'Konzentration verloren', '#b07a5a'); }
+  run.hp -= d - ab; fl('p', d - ab > 0 ? '-' + (d - ab) : 'Geblockt', '#ffd6c8'); C.shake = 'p';
+  if (P.thorns > 0) { E.hp -= P.thorns; fl('e', '-' + P.thorns + ' Dornen', '#9fd66d'); }
+  renderCombat(); await sleep(280);
+}
 async function doEnemyEffect(e) {
   const E = C.E, P = C.P;
   switch (e.t) {
     case 'atk':
       for (let i = 0; i < (e.n || 1); i++) {
         if (run.hp <= 0 || E.hp <= 0) break;
-        const d = enemyAtk(e), ab = Math.min(P.block, d); P.block -= ab;
-        if (P.trotz && ab > 0) { P.tacc += ab; const w = Math.floor(P.tacc / TROTZ_PER_WUT); if (w) { P.tacc -= w * TROTZ_PER_WUT; addWut(w); } }
-        if (d - ab > 0 && P.konz) { P.konz = 0; fl('p', 'Konzentration verloren', '#b07a5a'); }
-        run.hp -= d - ab; fl('p', d - ab > 0 ? '-' + (d - ab) : 'Geblockt', '#ffd6c8'); C.shake = 'p';
-        if (P.thorns > 0) { E.hp -= P.thorns; fl('e', '-' + P.thorns + ' Dornen', '#9fd66d'); }
-        renderCombat(); await sleep(280);
+        if (E.confuse > 0 && Math.random() < CONFUSE_SELF) { const d = enemyAtk(e); E.hp -= d; fl('e', 'Verwirrt! -' + d, '#e8c45a'); C.shake = 'e'; renderCombat(); await sleep(280); continue; }
+        await hitPlayer(enemyAtk(e));
       }
       break;
+    case 'eatweak': { const v = P.weak; P.weak = 0; if (v > 0) { fl('p', 'Schwäche frisst', '#d0a6f4'); await hitPlayer(v); } else fl('e', 'Nichts zu fressen', '#b0a080'); break; }
+    case 'eatburn': { const v = P.burn; P.burn = 0; E.hp = Math.min(E.max, E.hp + v); fl('e', v ? '+' + v + ' LP (Brand)' : 'Kein Brand', '#8fe08a'); break; }
+    case 'self': E.hp -= e.v; fl('e', '-' + e.v + ' selbst', '#ff9a3a'); C.shake = 'e'; break;
+    case 'rest': fl('e', 'Erholt sich', '#b0a080'); break;
+    case 'ethorns': E.thorns += e.v; fl('e', '+' + e.v + ' Dornen', '#9fd66d'); break;
+    case 'ewut': E.wut = Math.min(WUT_MAX, E.wut + e.v); fl('e', '+' + e.v + ' Wut', '#ff8a5a'); break;
+    case 'illu': E.illu += e.v; fl('e', 'Illusorisch', '#d8c8ff'); break;
+    case 'fast': E.fast += e.v; fl('e', 'Schnell', '#f1c75b'); break;
+    case 'ranken': P.ranken += e.v; fl('p', '+' + e.v + ' Ranken', '#7fc04a'); break;
+    case 'frost': P.frost += e.v; fl('p', '+' + e.v + ' Eingefroren', '#bfe8ff'); break;
+    case 'poison': P.poison += e.v; fl('p', '+' + e.v + ' Gift', '#b6e05a'); break;
+    case 'kraftlos': P.kraftlos += e.v; fl('p', 'Kraftlos', '#d0a6f4'); break;
+    case 'confuse': P.confuse += e.v; fl('p', 'Verwirrt', '#e8c45a'); break;
+    case 'charm': P.charm = true; fl('p', 'Bezirzt', '#ff9ad8'); break;
+    case 'enrage': P.enrage = true; fl('p', 'Erzürnt', '#ff6a5a'); break;
     case 'blk': E.block += e.v + E.addB; fl('e', '+' + (e.v + E.addB) + ' Block', '#a5cdee'); break;
     case 'str': E.str += e.v; fl('e', '+' + e.v + ' Kraft', '#f1c75b'); break;
     case 'weak': P.weak += e.v; fl('p', 'Schwäche', '#d0a6f4'); break;
@@ -198,6 +266,21 @@ function intentInfo(e) {
     case 'burn': return ['i-atk', 'fire', '' + e.v, `Brand ${e.v}: Zu Beginn deines Zuges verlierst du so viele LP, danach sinkt der Brand um 1.`];
     case 'heal': return ['i-heal', 'heart', '+' + (e.v + E.addB), `Heilt sich um ${e.v + E.addB} LP.`];
     case 'brk': return ['i-atk', 'anvil', '½', 'Zerschmettern: halbiert deinen Block.'];
+    case 'eatweak': { const v = Math.max(0, C.P.weak - 1); return ['i-atk', 'sword', 'Schw→' + v, `Frisst deine Schwäche und verursacht so viel Schaden (gerade ${v}).`]; }
+    case 'eatburn': return ['i-heal', 'heart', 'Brand→LP', 'Nimmt dir alles Verbrennen (Brand) weg und heilt sich um denselben Wert.'];
+    case 'self': return ['i-deb', 'fire', 'selbst −' + e.v, `Verletzt sich selbst um ${e.v} LP.`];
+    case 'rest': return ['i-blk', 'spark', 'ruht', 'Erholt sich und tut nichts.'];
+    case 'ethorns': return ['i-buf', 'spark', 'Dornen +' + e.v, `Erhält ${e.v} Dornen: Jeder deiner Treffer verletzt dich um so viel. Hält den ganzen Kampf.`];
+    case 'ewut': return ['i-buf', 'spark', 'Wut +' + e.v, `Erhält ${e.v} Wut: +10 % Schaden pro Punkt. Sinkt nach jedem Gegnerzug um ${WUT_DECAY}.`];
+    case 'illu': return ['i-buf', 'spark', 'Illusion ' + e.v, `Illusorisch ${e.v}: Die nächsten ${e.v} Treffer gehen ins Leere. Verfällt zu Beginn des nächsten Gegnerzugs.`];
+    case 'fast': return ['i-buf', 'spark', 'Schnell', `Schnell ${e.v}: Handelt im nächsten Zug 2-mal.`];
+    case 'ranken': return ['i-deb', 'skull', 'Ranken ' + e.v, `Ranken ${e.v}: Jede Karte, die du spielst (außer Mana), kostet dich ${RANKEN_DMG} Schaden pro Ranke. Sinkt am Ende deines Zuges um 1.`];
+    case 'frost': return ['i-deb', 'gemB', 'Frost ' + e.v, `Eingefroren ${e.v}: In deiner nächsten Runde geben ${e.v} zufällige Quellen kein Mana.`];
+    case 'poison': return ['i-deb', 'skull', 'Gift ' + e.v, `Gift ${e.v}: Zu Beginn deines Zuges verlierst du so viele LP. Sinkt am Ende deines Zuges um 1.`];
+    case 'kraftlos': return ['i-deb', 'skull', 'Kraftlos ' + e.v, `Kraftlos ${e.v} Runde(n): Dein Block wird halbiert.`];
+    case 'confuse': return ['i-deb', 'skull', 'Verwirrt ' + e.v, `Verwirrt ${e.v}: Deine Hand wird gemischt und ${e.v} Karte(n) liegen verdeckt – du musst raten. Sinkt am Ende deines Zuges um 1.`];
+    case 'charm': return ['i-deb', 'skull', 'Bezirzen', 'Bezirzt dich: In deiner nächsten Runde kannst du keine Angriffe spielen.'];
+    case 'enrage': return ['i-deb', 'skull', 'Erzürnen', 'Erzürnt dich: In deiner nächsten Runde kannst du nur Angriffe (und Mana) spielen.'];
   }
 }
 async function win() {
