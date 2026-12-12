@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.8.0 – Neue Gegner (12.12.2026)
+- **Alle Gegner außer dem Boss ersetzt:** 20 normale Gegner (je 5 pro Element) und 12 Elites (je 3 pro Element) nach der neuen Liste. Gegner unter 20 LP ab Station 1, alle anderen ab Station 5.
+- **Aktionen:** Zu Kampfbeginn wird eine zufällige Aktion als Start gewählt, danach geht es der Reihe nach. Jeder Gegner handelt 1-mal pro Runde – auch Elites (vorher 2-mal).
+- **Neue Statuswerte gegen dich:** Ranken, Eingefroren (Quellen sind eisig markiert und geben kein Mana), Gift, Kraftlos, Verwirrt (Karten liegen verdeckt), Bezirzt, Erzürnt.
+- **Neue Gegner-Fähigkeiten:** Dornen, Wut, Illusorisch, Schnell, Brandfressen, Schwachfressen, Selbstschaden, Erholen. Verwirrt für Gegner und Schnell für dich sind vorbereitet (noch keine Karte dafür).
+- **Zahlen:** Die Werte aus der Liste gelten an Station 1, die LP wachsen um 3 % pro Station; Schaden, Block und Heilung +1 alle 4 Stationen.
+- **Eigene Gegnerbilder** heißen jetzt wie der Gegner, z. B. `img/figuren/Kleiner Drache.png`. Bis dahin zeigen umgefärbte Ersatzfiguren die Gegner. Anleitung: `img/LIESMICH.md`.
+- Gegner-Aktionen stehen in `js/data/enemies.js` als lesbarer Text (z. B. `2x3 Schaden, 4 Block`) und lassen sich dort leicht ändern.
+- Spielregeln um die Gegner-Tricks ergänzt.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 9, 8 und 7.
+
 ## 0.7.1 – Neues App-Symbol und schlichter Startbildschirm (12.12.2026)
 - **App-Symbol** zeigt jetzt denselben Ritter wie im Spiel (Brustbild auf dunkelrotem Grund), auch fürs iPhone.
 - **Startbildschirm:** nur noch Titel, Untertitel und Knöpfe – Ritter und Wurzelkönig sind weg. Neuer Untertitel: „Kannst du den tiefen Wald erreichen?“
