@@ -3,7 +3,7 @@
 ## 0.7.1 – Neues App-Symbol und schlichter Startbildschirm (12.12.2026)
 - **App-Symbol** zeigt jetzt denselben Ritter wie im Spiel (Brustbild auf dunkelrotem Grund), auch fürs iPhone.
 - **Startbildschirm:** nur noch Titel, Untertitel und Knöpfe – Ritter und Wurzelkönig sind weg. Neuer Untertitel: „Kannst du den tiefen Wald erreichen?“
-- Test-Bot: (läuft)
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 6, 8 und 7.
 
 ## 0.7.0 – Feinere Grafik und eigene Bilder (10.12.2026)
 - **Feinere Grafik („32-Bit“):** Alle Figuren und Symbole werden in doppelter Auflösung gezeichnet: glattere Rundungen und Linien, 7 statt 4 Schattenstufen, weiche Übergänge. Gleiche Anzeigegröße, kein Ruckeln (die Bilder werden einmal beim Start erzeugt).
