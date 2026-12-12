@@ -27,20 +27,23 @@ Beides zusammen:  `python3 tools/images.py --freistellen --verkleinern`
 
 ## Ordner `img/figuren/` – Held und Gegner
 
+**Gegner: Dateiname = Name des Gegners**, genau wie im Spiel geschrieben, mit Leerzeichen, Bindestrich und Umlauten
+(z. B. `Dornenwicht.png`, `Kleiner Drache.png`, `Schädel-Imp.png`). Fehlt das Bild, zeigt das Spiel eine gezeichnete Ersatzfigur.
+
 | Datei | Wer | Empfohlen |
 |---|---|---|
 | `hero.png` | Ritter (Held) | 64×64 |
-| `flameFire.png` | Glutwicht | 64×64 |
-| `flameWater.png` | Irrlicht | 64×64 |
-| `wolf.png` | Aschewolf | 64×64 |
-| `plant.png` | Dornling | 64×64 |
-| `shroom.png` | Faulpilz | 64×64 |
-| `beetle.png` | Steinkäfer | 64×64 |
-| `blob.png` | Sumpfnix | 64×64 |
-| `witch.png` | Flammenhexe (Elite) | 80×80 |
-| `stag.png` | Verderbter Hirsch (Elite) | 80×80 |
-| `golem.png` | Felsgolem (Elite) | 80×80 |
-| `boss.png` | Der Wurzelkönig (Boss) | 96×96 |
+| `Dornenwicht.png`, `Albtraumpilz.png`, `Rankenwerk.png`, `Sporenpilz.png`, `Ätherblume.png` | Gegner Pflanze | 64×64 |
+| `Glutwicht.png`, `Aschenwolf.png`, `Verzehrer.png`, `Brennendes Herz.png`, `Schädel-Imp.png` | Gegner Feuer | 64×64 |
+| `Bachwicht.png`, `Nixe.png`, `Leerenqualle.png`, `Frostobelisk.png`, `Flusslord.png` | Gegner Wasser | 64×64 |
+| `Kieselwicht.png`, `Landhai.png`, `Alter Troll.png`, `Erdwurm.png`, `Gnoll.png` | Gegner Erde | 64×64 |
+| `Feuerhexe.png`, `Kleiner Drache.png`, `Salaman.png` | Elite Feuer | 80×80 |
+| `Verderbter Hirsch.png`, `Rankia.png`, `Verdorbener Druide.png` | Elite Pflanze | 80×80 |
+| `Eisschlange.png`, `Banshee.png`, `Gefrorene Nea.png` | Elite Wasser | 80×80 |
+| `Lebendiger Erdrutsch.png`, `Nimmersatter Schlund.png`, `Gefallener Erz-Paladin.png` | Elite Erde | 80×80 |
+| `boss.png` (oder `Der Wurzelkönig.png`) | Der Wurzelkönig (Boss) | 96×96 |
+
+Alle erlaubten Namen zeigt:  `python3 tools/images.py --namen`
 
 ## Ordner `img/symbole/` – kleine Symbole (empfohlen 32×32)
 

@@ -23,6 +23,7 @@ function costOf(c) {
   if (c.mod === 'schwer') k.A++;
   if (c.mod === 'leicht') cheaper(k, 1, d);
   if (C && C.P.krieger && d.t === 'atk') cheaper(k, C.P.krieger, d);
+  if (C && C.P.fast > 0 && d.t !== 'mana') cheaper(k, 1, d); /* Schnell (Spieler) */
   return k;
 }
 /* Kosten um n Mana senken: zuerst beliebiges (grau), dann Kartenfarben – nie unter 0. */
