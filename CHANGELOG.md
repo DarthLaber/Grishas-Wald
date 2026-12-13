@@ -6,7 +6,7 @@
 - **Block schützt mehr:** Dornen und Brand treffen jetzt zuerst den Block, erst der Rest geht auf die LP – für dich und für Gegner gleich. Nur **Gift** geht am Block vorbei.
 - **Alle Karten +2:** Schaden und Block jeder Karte +2 (Mehrfachtreffer +2 pro Treffer, z. B. Doppelhieb 6×2, Schlag 8, Abwehr 7).
 - Sicherheitsabfragen nutzen jetzt einen allgemeinen Dialog (auch für „Neuer Lauf?“).
-- Test-Bot: Ergebnis folgt.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 12, 14 und 9 (vorher in 0.8.1: 9, 11 und 8).
 
 ## 0.8.1 – Erste eigene Gegnerbilder (12.12.2026)
 - **17 Gegnerbilder** eingebunden: Albtraumpilz, Aschenwolf, Bachwicht, Brennendes Herz, Dornenwicht, Flusslord, Frostobelisk, Glutwicht, Kieselwicht, Landhai, Leerenqualle, Nixe, Rankenwerk, Schädel-Imp, Sporenpilz, Verzehrer, Ätherblume.
