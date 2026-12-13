@@ -45,7 +45,7 @@ function renderCombat() {
   if (E.str) est.push(stat('s-str', `Kraft: +${E.str} Schaden pro Treffer.`, 'Kraft ' + E.str));
   if (E.weak) est.push(stat('s-deb', 'Geschwächt: macht 25 % weniger Schaden.', 'Schwach ' + E.weak));
   if (E.vul) est.push(stat('s-deb', 'Verwundbar: erleidet 50 % mehr Schaden.', 'Verwundbar ' + E.vul));
-  if (E.thorns) est.push(stat('s-thr', `Dornen: Jeder deiner Treffer verletzt dich um ${E.thorns}.`, 'Dornen ' + E.thorns));
+  if (E.thorns) est.push(stat('s-thr', `Dornen: Jeder deiner Treffer verletzt dich um ${E.thorns} (dein Block fängt zuerst ab).`, 'Dornen ' + E.thorns));
   if (E.wut) est.push(stat('s-wut', `Wut ${E.wut}: Seine Angriffe machen +${E.wut * 10} % Schaden. Sinkt nach jedem Gegnerzug um ${WUT_DECAY}.`, 'Wut ' + E.wut));
   if (E.illu) est.push(stat('s-ill', `Illusorisch: Deine nächsten ${E.illu} Treffer gehen ins Leere. Verfällt zu Beginn seines Zuges.`, 'Illusion ' + E.illu));
   if (E.fast) est.push(stat('s-str', 'Schnell: Handelt im nächsten Zug 2-mal.', 'Schnell ' + E.fast));
@@ -60,11 +60,11 @@ function renderCombat() {
   const pst = [stat('s-blk', 'Block fängt Schaden ab und bleibt über Runden erhalten. Zerschmettern halbiert ihn.', 'Block ' + P.block),
     stat('s-wut', `Wut ${P.wut}/${WUT_MAX}: Deine Angriffe machen +${P.wut * 10} % Schaden. Am Ende deines Zuges sinkt die Wut um ${WUT_DECAY}.`, `Wut ${P.wut} · +${P.wut * 10}%`),
     stat('s-skl', `<b>${H.n} – ${H.skill.n}</b><br>${H.skill.d}`, H.skill.n)];
-  if (P.thorns) pst.push(stat('s-thr', `Dornen: Jeder gegnerische Treffer fügt dem Angreifer ${P.thorns} Schaden zu.`, 'Dornen ' + P.thorns));
+  if (P.thorns) pst.push(stat('s-thr', `Dornen: Jeder gegnerische Treffer fügt dem Angreifer ${P.thorns} Schaden zu (sein Block fängt zuerst ab).`, 'Dornen ' + P.thorns));
   if (P.str) pst.push(stat('s-str', `Kraft: +${P.str} Schaden pro Treffer.`, 'Kraft ' + P.str));
   if (P.weak) pst.push(stat('s-deb', 'Geschwächt: Deine Angriffe machen 25 % weniger Schaden.', 'Schwach ' + P.weak));
   if (P.vul) pst.push(stat('s-deb', 'Verwundbar: Du erleidest 50 % mehr Schaden.', 'Verwundbar ' + P.vul));
-  if (P.poison) pst.push(stat('s-poi', `Gift: Zu Beginn deines Zuges verlierst du ${P.poison} LP. Sinkt am Ende deines Zuges um 1.`, 'Gift ' + P.poison));
+  if (P.poison) pst.push(stat('s-poi', `Gift: Zu Beginn deines Zuges verlierst du ${P.poison} LP – geht am Block vorbei. Sinkt am Ende deines Zuges um 1.`, 'Gift ' + P.poison));
   if (P.ranken) pst.push(stat('s-thr', `Ranken: Jede Karte, die du spielst (außer Mana), kostet dich ${P.ranken * RANKEN_DMG} Schaden (Block fängt ab). Sinkt am Ende deines Zuges um 1.`, 'Ranken ' + P.ranken));
   if (P.kraftlos) pst.push(stat('s-deb', 'Kraftlos: Dein Block wird halbiert. Sinkt am Ende deines Zuges um 1.', 'Kraftlos ' + P.kraftlos));
   if (P.confuse) pst.push(stat('s-deb', `Verwirrt: Deine Hand ist gemischt, ${P.confuse} Karte(n) liegen verdeckt. Sinkt am Ende deines Zuges um 1.`, 'Verwirrt ' + P.confuse));
@@ -73,7 +73,7 @@ function renderCombat() {
   if (P.charm) pst.push(stat('s-chm', 'Bezirzt: Du kannst in dieser Runde keine Angriffe spielen.', 'Bezirzt'));
   if (P.enrage) pst.push(stat('s-brn', 'Erzürnt: Du kannst in dieser Runde nur Angriffe (und Mana) spielen.', 'Erzürnt'));
   if (P.fast) pst.push(stat('s-str', `Schnell: Deine nächsten ${P.fast} Karte(n) kosten 1 Mana weniger.`, 'Schnell ' + P.fast));
-  if (P.burn) pst.push(stat('s-brn', `Brand: Zu Beginn deines Zuges verlierst du ${P.burn} LP, danach sinkt er um 1.`, 'Brand ' + P.burn));
+  if (P.burn) pst.push(stat('s-brn', `Brand: Zu Beginn deines Zuges ${P.burn} Schaden (Block fängt zuerst ab), danach sinkt er um 1.`, 'Brand ' + P.burn));
   if (P.konz) pst.push(stat('s-wut', `Konzentrierte Wut: Zu Beginn jeder Runde +${P.konz} Wut. Endet, sobald dich ein Gegnerangriff verletzt (Schaden durch den Block).`, 'Konzentr. +' + P.konz));
   if (P.combo) pst.push(stat('s-kmb', `Kombo ${P.combo}: Deine nächste Kombokarte wirkt ×${fmtX(comboMultNext())}. ${comboText()}`, 'Kombo ' + P.combo));
   if (P.krieger) pst.push(stat('s-wut', `Wahrer Krieger: Deine Angriffe kosten ${P.krieger} Mana weniger (zuerst beliebiges, nie unter 0). Bis zum Ende des Kampfes.`, 'Krieger −' + P.krieger));
@@ -82,10 +82,18 @@ function renderCombat() {
 
   /* Mana */
   const mr = h('div', 'mana'); let sl = '<span style="color:var(--dim)">Mana</span>';
-  for (let i = 0; i < FIELD_MAX; i++) { const m = C.field[i], fz = C.frozen.includes(i); sl += `<span class="slot${fz ? ' frozen' : ''}"${fz ? ' data-i="Eingefroren: Diese Quelle gibt in dieser Runde kein Mana."' : ''}>${m ? imgHTML('gem', 2, COLORS[CARDS[m.id].c].gem) : ''}</span>`; }
+  for (let i = 0; i < FIELD_MAX; i++) { const m = C.field[i], fz = C.frozen.includes(i); sl += `<span class="slot${fz ? ' frozen' : ''}${m ? ' full' : ''}" data-s="${i}">${m ? imgHTML('gem', 2, COLORS[CARDS[m.id].c].gem) : ''}</span>`; }
   const shown = Object.keys(COLORS).filter(k => H.colors.includes(k) || C.pool[k] > 0);
   mr.innerHTML = sl + `<div class="pool"><span class="land">Quelle<br>${C.land ? 'gelegt' : 'frei'}</span>`
     + shown.map(k => `<span class="chip ${k}" data-i="${COLORS[k].n}es Mana in diesem Zug">${C.pool[k]}</span>`).join('') + '</div>';
+
+  /* Gelegte Quelle antippen = abwählen (mit Sicherheitsabfrage) */
+  mr.querySelectorAll('.slot.full').forEach(s => s.onclick = e => {
+    e.stopPropagation(); const i = +s.dataset.s, m = C.field[i]; if (!m || C.busy || C.over || C.discN) return;
+    confirmBox('Quelle entfernen?', `<b>${CARDS[m.id].n}</b> wird für den Rest dieses Kampfes entfernt${C.frozen.includes(i) ? ' (sie ist gerade eingefroren)' : ''}. `
+      + 'Ihr Mana fehlt dir dann. Der Platz wird frei, du darfst wie gewohnt eine Quelle pro Runde legen. Nach dem Kampf ist sie wieder in deinem Deck.',
+      () => removeSource(i), 'Ja, entfernen');
+  });
 
   /* Hand + Erklärung */
   const ha = h('div', 'handarea'), hand = h('div', 'hand'); ha.appendChild(hand);

@@ -14,7 +14,7 @@ function renderTitle() {
     t.appendChild(b);
   }
   const n = h('button', 'btn' + (saved ? '' : ' gold'), 'Neuer Lauf');
-  n.onclick = () => { if (saved) { const o = confirmBox('Neuer Lauf?', 'Dein gespeicherter Lauf geht dabei verloren.', renderHeroSelect); } else renderHeroSelect(); };
+  n.onclick = () => { if (saved) { const o = confirmBox('Neuer Lauf?', 'Dein gespeicherter Lauf geht dabei verloren.', () => { clearSave(); renderHeroSelect(); }, 'Ja, neu beginnen'); } else renderHeroSelect(); };
   const r = h('button', 'btn', 'Spielregeln'); r.onclick = showRules;
   t.append(n, r);
   if (!isStandalone()) {
@@ -27,10 +27,11 @@ function renderTitle() {
   app.appendChild(t);
 }
 /* Kleiner Bestätigungsdialog (alert/confirm sind auf Handys unschön) */
-function confirmBox(title, text, onYes) {
+/* Sicherheitsabfrage mit Ja/Abbrechen. yes = Beschriftung des Ja-Knopfes. */
+function confirmBox(title, text, onYes, yes = 'Ja') {
   const o = h('div', 'ov'); o.innerHTML = `<div class="scr" style="justify-content:center"><h2>${title}</h2><p>${text}</p></div>`;
-  const s = o.firstChild, y = h('button', 'btn red', 'Ja, neu beginnen'), n = h('button', 'btn', 'Abbrechen');
-  y.onclick = () => { o.remove(); clearSave(); onYes(); }; n.onclick = () => o.remove();
+  const s = o.firstChild, y = h('button', 'btn red', yes), n = h('button', 'btn', 'Abbrechen');
+  y.onclick = () => { o.remove(); onYes(); }; n.onclick = () => o.remove();
   s.append(y, n); document.body.appendChild(o); return o;
 }
 function renderHeroSelect() {
