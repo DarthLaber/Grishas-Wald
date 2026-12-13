@@ -44,7 +44,7 @@ const EFFECTS = {
   thorns: {
     scale: ['v'],
     run: e => { C.P.thorns += e.v; fl('p', '+' + e.v + ' Dornen', '#9fd66d'); },
-    txt: e => `Erhalte ${e.v} Dornen: Jeder gegnerische Treffer fügt dem Angreifer so viel Schaden zu.`,
+    txt: e => `Erhalte ${e.v} Dornen: Jeder gegnerische Treffer fügt dem Angreifer so viel Schaden zu (sein Block fängt zuerst ab).`,
     short: e => `+${e.v} Dornen`
   },
   str: {

@@ -17,41 +17,41 @@ const CARDS = {
   manaY: { n: 'Bernsteinquelle', c: 'Y', t: 'mana', cost: {}, fx: [] },
 
   /* --- Rot: schnelle Angriffe, Wut --- */
-  schlag:      { n: 'Schlag', c: 'R', t: 'atk', cost: { R: 1 }, basic: true, fx: [{ do: 'dmg', v: 6 }] },
-  doppelhieb:  { n: 'Doppelhieb', c: 'R', t: 'atk', cost: { R: 1 }, fx: [{ do: 'dmg', v: 4, hits: 2 }] },
-  stoss:       { n: 'Rasender Stoß', c: 'R', t: 'atk', cost: {}, fx: [{ do: 'dmg', v: 4 }, { do: 'wut', v: 1 }] },
-  blutrausch:  { n: 'Blutrausch', c: 'R', t: 'atk', cost: { R: 1, A: 1 }, fx: [{ do: 'dmg', v: 13 }] },
+  schlag:      { n: 'Schlag', c: 'R', t: 'atk', cost: { R: 1 }, basic: true, fx: [{ do: 'dmg', v: 8 }] },
+  doppelhieb:  { n: 'Doppelhieb', c: 'R', t: 'atk', cost: { R: 1 }, fx: [{ do: 'dmg', v: 6, hits: 2 }] },
+  stoss:       { n: 'Rasender Stoß', c: 'R', t: 'atk', cost: {}, fx: [{ do: 'dmg', v: 6 }, { do: 'wut', v: 1 }] },
+  blutrausch:  { n: 'Blutrausch', c: 'R', t: 'atk', cost: { R: 1, A: 1 }, fx: [{ do: 'dmg', v: 15 }] },
   wutschrei:   { n: 'Wutschrei', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'wut', v: 3 }, { do: 'draw', v: 1 }] },
-  wirbel:      { n: 'Klingen­wirbel', c: 'R', t: 'atk', cost: { R: 2 }, fx: [{ do: 'dmg', v: 3, hits: 4 }] },
-  schlitzen:   { n: 'Aufschlitzen', c: 'R', t: 'atk', cost: { R: 1 }, fx: [{ do: 'dmg', v: 5 }, { do: 'enemyVul', v: 2 }] },
+  wirbel:      { n: 'Klingen­wirbel', c: 'R', t: 'atk', cost: { R: 2 }, fx: [{ do: 'dmg', v: 5, hits: 4 }] },
+  schlitzen:   { n: 'Aufschlitzen', c: 'R', t: 'atk', cost: { R: 1 }, fx: [{ do: 'dmg', v: 7 }, { do: 'enemyVul', v: 2 }] },
   raserei:     { n: 'Raserei', c: 'R', t: 'skill', cost: { R: 1, A: 1 }, fx: [{ do: 'str', v: 2 }] },
-  hinrichtung: { n: 'Hinrichtung', c: 'R', t: 'atk', cost: { R: 2, A: 1 }, fx: [{ do: 'dmgLowHp', v: 18, bonus: 8 }] },
-  trotz:       { n: 'Trotziger Schild', c: 'R', t: 'def', cost: { R: 1 }, fx: [{ do: 'block', v: 4 }, { do: 'trotz' }] },
+  hinrichtung: { n: 'Hinrichtung', c: 'R', t: 'atk', cost: { R: 2, A: 1 }, fx: [{ do: 'dmgLowHp', v: 20, bonus: 8 }] },
+  trotz:       { n: 'Trotziger Schild', c: 'R', t: 'def', cost: { R: 1 }, fx: [{ do: 'block', v: 6 }, { do: 'trotz' }] },
   konzwut:     { n: 'Konzen­trierte Wut', c: 'R', t: 'skill', cost: { R: 2 }, fx: [{ do: 'konz', v: 3 }] },
   /* Rot: Kombokarten */
-  eroeffnung:  { n: 'Eröffnung', c: 'R', t: 'atk', cost: {}, combo: true, fx: [{ do: 'dmg', v: 2 }] },
-  folgeangriff:{ n: 'Folge­angriff', c: 'R', t: 'atk', cost: { R: 1 }, combo: true, fx: [{ do: 'dmg', v: 4 }] },
-  finte:       { n: 'Finte', c: 'R', t: 'def', cost: { R: 1 }, combo: true, fx: [{ do: 'block', v: 3 }] },
-  endstoss:    { n: 'Endstoß', c: 'R', t: 'atk', cost: { R: 1, A: 1 }, combo: true, fx: [{ do: 'dmg', v: 7 }] },
-  faustschlag: { n: 'Faustschlag', c: 'R', t: 'atk', cost: {}, combo: true, fx: [{ do: 'dmg', v: 2 }, { do: 'enemyWeak', v: 1 }] },
-  fussfeger:   { n: 'Fußfeger', c: 'R', t: 'atk', cost: { R: 1 }, combo: true, fx: [{ do: 'dmg', v: 3 }, { do: 'enemyVul', v: 1 }] },
+  eroeffnung:  { n: 'Eröffnung', c: 'R', t: 'atk', cost: {}, combo: true, fx: [{ do: 'dmg', v: 4 }] },
+  folgeangriff:{ n: 'Folge­angriff', c: 'R', t: 'atk', cost: { R: 1 }, combo: true, fx: [{ do: 'dmg', v: 6 }] },
+  finte:       { n: 'Finte', c: 'R', t: 'def', cost: { R: 1 }, combo: true, fx: [{ do: 'block', v: 5 }] },
+  endstoss:    { n: 'Endstoß', c: 'R', t: 'atk', cost: { R: 1, A: 1 }, combo: true, fx: [{ do: 'dmg', v: 9 }] },
+  faustschlag: { n: 'Faustschlag', c: 'R', t: 'atk', cost: {}, combo: true, fx: [{ do: 'dmg', v: 4 }, { do: 'enemyWeak', v: 1 }] },
+  fussfeger:   { n: 'Fußfeger', c: 'R', t: 'atk', cost: { R: 1 }, combo: true, fx: [{ do: 'dmg', v: 5 }, { do: 'enemyVul', v: 1 }] },
   /* Rot: weitere */
   blutgeleckt: { n: 'Blut geleckt', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'blutgeleckt', heal: 5, wut: 2, alt: 1 }] },
   spalten:     { n: 'Spalten', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'spalten' }] },
   wahrerkrieger:{ n: 'Wahrer Krieger', c: 'R', t: 'skill', cost: { R: 2, A: 2 }, status: true, fx: [{ do: 'krieger' }] },
 
   /* --- Grün: Verteidigung, Dornen --- */
-  abwehr:      { n: 'Abwehr', c: 'G', t: 'def', cost: { G: 1 }, basic: true, fx: [{ do: 'block', v: 5 }] },
-  rinde:       { n: 'Rindenhaut', c: 'G', t: 'def', cost: { G: 1, A: 1 }, fx: [{ do: 'block', v: 11 }] },
+  abwehr:      { n: 'Abwehr', c: 'G', t: 'def', cost: { G: 1 }, basic: true, fx: [{ do: 'block', v: 7 }] },
+  rinde:       { n: 'Rindenhaut', c: 'G', t: 'def', cost: { G: 1, A: 1 }, fx: [{ do: 'block', v: 13 }] },
   dornenkleid: { n: 'Dornenkleid', c: 'G', t: 'skill', cost: { G: 1 }, fx: [{ do: 'thorns', v: 3 }] },
-  wurzelgriff: { n: 'Wurzelgriff', c: 'G', t: 'def', cost: { G: 1 }, fx: [{ do: 'block', v: 6 }, { do: 'enemyWeak', v: 1 }] },
-  waldruhe:    { n: 'Waldruhe', c: 'G', t: 'def', cost: { G: 2 }, fx: [{ do: 'block', v: 16 }] },
-  moos:        { n: 'Moos­geflecht', c: 'G', t: 'def', cost: {}, fx: [{ do: 'block', v: 3 }, { do: 'draw', v: 1 }] },
+  wurzelgriff: { n: 'Wurzelgriff', c: 'G', t: 'def', cost: { G: 1 }, fx: [{ do: 'block', v: 8 }, { do: 'enemyWeak', v: 1 }] },
+  waldruhe:    { n: 'Waldruhe', c: 'G', t: 'def', cost: { G: 2 }, fx: [{ do: 'block', v: 18 }] },
+  moos:        { n: 'Moos­geflecht', c: 'G', t: 'def', cost: {}, fx: [{ do: 'block', v: 5 }, { do: 'draw', v: 1 }] },
   schildramme: { n: 'Schildramme', c: 'G', t: 'atk', cost: { G: 1, A: 1 }, fx: [{ do: 'dmgFromBlock', pct: 50 }] },
-  dornenhieb:  { n: 'Dornenhieb', c: 'G', t: 'atk', cost: { G: 1 }, fx: [{ do: 'dmg', v: 4 }, { do: 'thorns', v: 2 }] },
+  dornenhieb:  { n: 'Dornenhieb', c: 'G', t: 'atk', cost: { G: 1 }, fx: [{ do: 'dmg', v: 6 }, { do: 'thorns', v: 2 }] },
 
   /* --- Mischkarten --- */
-  wildwurzel:  { n: 'Wilde Wurzel', c: 'RG', t: 'atk', cost: { R: 1, G: 1 }, fx: [{ do: 'dmg', v: 8 }, { do: 'block', v: 8 }] }
+  wildwurzel:  { n: 'Wilde Wurzel', c: 'RG', t: 'atk', cost: { R: 1, G: 1 }, fx: [{ do: 'dmg', v: 10 }, { do: 'block', v: 10 }] }
 };
 
 /* SCHMIEDE-MODIFIKATOREN: Karte wird stärker, hat aber einen Nachteil. Optik: CSS-Klasse .m-<id> */

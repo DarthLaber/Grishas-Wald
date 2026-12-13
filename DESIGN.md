@@ -13,7 +13,8 @@ Stirbt man, beginnt alles von vorn.
 ## Kampf
 - Start: 5 Karten. Jede weitere Runde: +2 Karten. Am Rundenende höchstens 7 auf der Hand (Rest wählt man zum Abwerfen).
 - Ausspielen: Karte nach oben ziehen. Antippen öffnet die Erklärung (mit Ausspielen-Knopf).
-- **Mana:** Mana-Karten (Quellen) kosten nichts, max. 1 pro Runde, max. 5 im Spiel. Jede gibt pro Runde 1 Mana ihrer Farbe.
+- **Mana:** Mana-Karten (Quellen) kosten nichts, max. 1 pro Runde, max. 8 im Spiel. Jede gibt pro Runde 1 Mana ihrer Farbe.
+  Gelegte Quelle antippen = nach Sicherheitsabfrage für den Rest des Kampfes entfernen (danach wieder im Deck). Ihr unverbrauchtes Mana dieser Runde verfällt; der Platz wird frei, das Legen (1 pro Runde) bleibt erlaubt.
   Kosten sind „teils farbig“: farbige Steine = genau diese Farbe, graue = beliebig. Restmana verfällt.
 - **Block** bleibt über Runden erhalten. Gegner-Gegenmittel: „Zerschmettern“ halbiert den Block. Gegner-Block verfällt jede Runde.
 - Gegner zeigen ihre nächste Aktion an. Jeder Gegner (auch Elites) handelt 1-mal pro Runde. Boss: 1, ab halben LP 2. Mit „Schnell“ 2.
@@ -38,8 +39,9 @@ Jede Farbe hat auch „fremde“ Kartentypen, diese haben aber immer eine Kombo 
   1. Karte ×1, 2. Karte ×1,7, ab der 3. Karte ×2,5 (aufgerundet, zusätzlich zu Wut/Kraft). Kombo-Zähler bis 3.
   Eine Nicht-Kombokarte setzt die Kombo auf 0, ebenso das Ende der eigenen Runde. Mana-Karten unterbrechen nicht.
   Kombokarten: von Haus aus (Eröffnung, Folgeangriff, Finte, Endstoß) oder per Schmiede-Modifikator „Kombo“.
-- **Dornen** (Grün): Jeder gegnerische Treffer verletzt den Angreifer. Hält den ganzen Kampf.
-- **Kraft**: +1 Schaden pro Treffer. **Schwäche**: −25 % Schaden. **Verwundbar**: +50 % erlittener Schaden. **Brand** (= Verbrennen): LP-Verlust zu Zugbeginn, danach −1.
+- **Dornen** (Grün): Jeder gegnerische Treffer verletzt den Angreifer (dessen Block fängt zuerst ab). Hält den ganzen Kampf.
+- **Block-Regel:** Dornen und Brand treffen immer zuerst den Block (beide Seiten), nur der Rest geht auf die LP. **Gift** ist der einzige Status, der am Block vorbeigeht.
+- **Kraft**: +1 Schaden pro Treffer. **Schwäche**: −25 % Schaden. **Verwundbar**: +50 % erlittener Schaden. **Brand** (= Verbrennen): Schaden zu Zugbeginn (Block fängt zuerst ab), danach −1.
 
 ### Gegner-Statuswerte (seit 0.8.0)
 Auf den Spieler (alle sinken am Ende des Spielerzugs):
@@ -50,7 +52,7 @@ Auf den Spieler (alle sinken am Ende des Spielerzugs):
 - **Verwirrt**: Hand wird gemischt, x Karten liegen verdeckt (raten; passt die Karte nicht, wird sie nur aufgedeckt). −1 pro Runde.
 - **Bezirzt** (Bezirzen): eine Runde keine Angriffe. **Erzürnt** (Erzürnen): eine Runde nur Angriffe. Mana-Karten sind immer erlaubt. Stapeln nicht.
 Auf den Gegner:
-- **Dornen**: Jeder Spielertreffer verletzt den Spieler. Hält den ganzen Kampf.
+- **Dornen**: Jeder Spielertreffer verletzt den Spieler (Spieler-Block fängt zuerst ab). Hält den ganzen Kampf.
 - **Wut**: wie beim Spieler (+10 % Schaden/Punkt, −2 nach jedem Gegnerzug).
 - **Illusorisch**: Die nächsten x Treffer gehen ins Leere (1 Punkt pro Treffer). Verfällt zu Beginn des nächsten Gegnerzugs.
 - **Schnell**: nächster Gegnerzug mit 2 Aktionen, verbraucht 1 Punkt.
@@ -85,6 +87,9 @@ Jede Klasse: zwei Farben, eigenes Startdeck, ein Start-Skill, der ihre Kampfweis
 | Endstoß | Angriff, Kombo | 1 Rot + 1 beliebig | 7 Schaden |
 - **Fokusring** (Relikt): Kombo steigt bis 4; Faktoren 2./3./ab 4. Karte ×1,9 / ×2,7 / ×3.
 - **Eiserner Wille** (Relikt): Kombo verfällt nicht am Rundenende (nur noch durch Nicht-Kombokarten und Kampfende).
+
+## Spieler-Buff (0.8.2)
+Alle Karten: Schaden und Block +2 gegenüber den ursprünglichen Werten (bei Mehrfachtreffern +2 pro Treffer; Hinrichtungs-Bonus, Schildramme-%, Dornen unverändert). Die Zahlen in den Tabellen unten sind die Werte vor diesem Buff – maßgeblich ist `js/data/cards.js`.
 
 ## Weitere rote Karten (0.7.0)
 | Karte | Typ | Kosten | Wirkung |

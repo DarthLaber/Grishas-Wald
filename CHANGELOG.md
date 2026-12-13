@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.8.2 – Stärkerer Held (13.12.2026)
+- **Mehr Quellen:** Bis zu 8 Quellen statt 5 können ausliegen (Mana-Felder etwas kleiner, damit alles in eine Zeile passt).
+- **Quelle abwählen:** Gelegte Quelle antippen → Sicherheitsabfrage → sie ist für den Rest des Kampfes weg (danach wieder im Deck). Ihr Platz wird frei, du darfst wie gewohnt eine Quelle pro Runde legen.
+- **Block schützt mehr:** Dornen und Brand treffen jetzt zuerst den Block, erst der Rest geht auf die LP – für dich und für Gegner gleich. Nur **Gift** geht am Block vorbei.
+- **Alle Karten +2:** Schaden und Block jeder Karte +2 (Mehrfachtreffer +2 pro Treffer, z. B. Doppelhieb 6×2, Schlag 8, Abwehr 7).
+- Sicherheitsabfragen nutzen jetzt einen allgemeinen Dialog (auch für „Neuer Lauf?“).
+- Test-Bot: Ergebnis folgt.
+
 ## 0.8.1 – Erste eigene Gegnerbilder (12.12.2026)
 - **17 Gegnerbilder** eingebunden: Albtraumpilz, Aschenwolf, Bachwicht, Brennendes Herz, Dornenwicht, Flusslord, Frostobelisk, Glutwicht, Kieselwicht, Landhai, Leerenqualle, Nixe, Rankenwerk, Schädel-Imp, Sporenpilz, Verzehrer, Ätherblume.
 - Bilder freigestellt (leerer Rand abgeschnitten) und auf Spielgröße verkleinert: zusammen etwa 0,5 MB statt 28 MB.

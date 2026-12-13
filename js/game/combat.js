@@ -1,6 +1,6 @@
 /* KAMPF-LOGIK (ohne Darstellung – die steckt in ui/combat-view.js).
    Wichtige Zahlen stehen oben als Konstanten. */
-const HAND_START = 5, DRAW_PER_TURN = 2, HAND_MAX = 7, FIELD_MAX = 5;
+const HAND_START = 5, DRAW_PER_TURN = 2, HAND_MAX = 7, FIELD_MAX = 8;  /* FIELD_MAX: höchstens so viele Quellen liegen aus */
 const WUT_MAX = 25, WUT_PER_POINT = 0.10, WUT_DECAY = 2, TROTZ_PER_WUT = 3;
 const BLOOD_COST = 3;
 /* Gegner-Statuswerte */
@@ -64,11 +64,19 @@ function drawCards(n) {
   }
 }
 function fl(t, txt, col) { C.floats.push([t, txt, col]); }
+/* Dornen und Brand treffen zuerst den Block, erst der Rest geht auf die LP (für beide Seiten gleich).
+   Nur Gift geht am Block vorbei. who: 'p' (Spieler) oder 'e' (Gegner). Gibt den Schaden auf die LP zurück. */
+function blockFirst(who, d, name, col) {
+  const T = who === 'p' ? C.P : C.E, ab = Math.min(T.block, d), rest = d - ab; T.block -= ab;
+  if (who === 'p') run.hp -= rest; else T.hp -= rest;
+  fl(who, rest > 0 ? '-' + rest + ' ' + name : name + ' geblockt', col);
+  return rest;
+}
 
 function startTurn() {
   C.turn++; const P = C.P; P.trotz = false;
   if (P.burn > 0) {
-    run.hp -= P.burn; fl('p', '-' + P.burn + ' Brand', '#ff9a3a'); C.shake = 'p'; P.burn--;
+    blockFirst('p', P.burn, 'Brand', '#ff9a3a'); C.shake = 'p'; P.burn--;
     if (run.hp <= 0) { renderCombat(); return lose(); }
   }
   if (P.poison > 0) {
@@ -125,7 +133,7 @@ const G = {
       d = Math.max(0, d * mult);
       const ab = Math.min(E.block, d); E.block -= ab; E.hp -= d - ab;
       fl('e', d - ab > 0 ? '-' + (d - ab) : 'Block', '#ffd6c8');
-      if (E.thorns > 0) { run.hp -= E.thorns; fl('p', '-' + E.thorns + ' Dornen', '#9fd66d'); }
+      if (E.thorns > 0) blockFirst('p', E.thorns, 'Dornen', '#9fd66d');
     }
     C.shake = 'e';
   },
@@ -170,6 +178,16 @@ function playCard(i) {
   (c.mod === 'einmal' || d.status ? C.exile : C.disc).push(c);
   renderCombat();
   if (run.hp <= 0) lose(); else if (C.E.hp <= 0) win();
+}
+/* Quelle abwählen: Sie ist für den Rest des Kampfes weg (danach wieder im Deck). Ihr noch nicht
+   ausgegebenes Mana dieser Runde verfällt. Der Platz wird frei; das Legen einer Quelle pro Runde bleibt erlaubt. */
+function removeSource(i) {
+  if (C.busy || C.over || C.discN) return;
+  const m = C.field[i]; if (!m) return;
+  C.field.splice(i, 1); C.exile.push(m);
+  if (!C.frozen.includes(i)) { const col = CARDS[m.id].c; C.pool[col] = Math.max(0, C.pool[col] - 1); }
+  C.frozen = C.frozen.filter(x => x !== i).map(x => x > i ? x - 1 : x);
+  fl('p', CARDS[m.id].n + ' entfernt', '#b0a080'); renderCombat();
 }
 function endTurn() {
   if (C.busy || C.over) return; C.sel = null;
@@ -217,7 +235,7 @@ async function hitPlayer(d) {
   if (P.trotz && ab > 0) { P.tacc += ab; const w = Math.floor(P.tacc / TROTZ_PER_WUT); if (w) { P.tacc -= w * TROTZ_PER_WUT; addWut(w); } }
   if (d - ab > 0 && P.konz) { P.konz = 0; fl('p', 'Konzentration verloren', '#b07a5a'); }
   run.hp -= d - ab; fl('p', d - ab > 0 ? '-' + (d - ab) : 'Geblockt', '#ffd6c8'); C.shake = 'p';
-  if (P.thorns > 0) { E.hp -= P.thorns; fl('e', '-' + P.thorns + ' Dornen', '#9fd66d'); }
+  if (P.thorns > 0) blockFirst('e', P.thorns, 'Dornen', '#9fd66d');
   renderCombat(); await sleep(280);
 }
 async function doEnemyEffect(e) {
@@ -263,20 +281,20 @@ function intentInfo(e) {
     case 'str': return ['i-buf', 'spark', '+' + e.v, `Stärkt sich: +${e.v} Kraft (mehr Schaden pro Treffer).`];
     case 'weak': return ['i-deb', 'skull', 'Schw ' + e.v, `Schwächt dich ${e.v} Runde(n): Deine Angriffe machen 25 % weniger Schaden.`];
     case 'vul': return ['i-deb', 'skull', 'Verw ' + e.v, `Macht dich ${e.v} Runde(n) verwundbar: Du erleidest 50 % mehr Schaden.`];
-    case 'burn': return ['i-atk', 'fire', '' + e.v, `Brand ${e.v}: Zu Beginn deines Zuges verlierst du so viele LP, danach sinkt der Brand um 1.`];
+    case 'burn': return ['i-atk', 'fire', '' + e.v, `Brand ${e.v}: Zu Beginn deines Zuges so viel Schaden (dein Block fängt zuerst ab), danach sinkt der Brand um 1.`];
     case 'heal': return ['i-heal', 'heart', '+' + (e.v + E.addB), `Heilt sich um ${e.v + E.addB} LP.`];
     case 'brk': return ['i-atk', 'anvil', '½', 'Zerschmettern: halbiert deinen Block.'];
     case 'eatweak': { const v = Math.max(0, C.P.weak - 1); return ['i-atk', 'sword', 'Schw→' + v, `Frisst deine Schwäche und verursacht so viel Schaden (gerade ${v}).`]; }
     case 'eatburn': return ['i-heal', 'heart', 'Brand→LP', 'Nimmt dir alles Verbrennen (Brand) weg und heilt sich um denselben Wert.'];
     case 'self': return ['i-deb', 'fire', 'selbst −' + e.v, `Verletzt sich selbst um ${e.v} LP.`];
     case 'rest': return ['i-blk', 'spark', 'ruht', 'Erholt sich und tut nichts.'];
-    case 'ethorns': return ['i-buf', 'spark', 'Dornen +' + e.v, `Erhält ${e.v} Dornen: Jeder deiner Treffer verletzt dich um so viel. Hält den ganzen Kampf.`];
+    case 'ethorns': return ['i-buf', 'spark', 'Dornen +' + e.v, `Erhält ${e.v} Dornen: Jeder deiner Treffer verletzt dich um so viel (dein Block fängt zuerst ab). Hält den ganzen Kampf.`];
     case 'ewut': return ['i-buf', 'spark', 'Wut +' + e.v, `Erhält ${e.v} Wut: +10 % Schaden pro Punkt. Sinkt nach jedem Gegnerzug um ${WUT_DECAY}.`];
     case 'illu': return ['i-buf', 'spark', 'Illusion ' + e.v, `Illusorisch ${e.v}: Die nächsten ${e.v} Treffer gehen ins Leere. Verfällt zu Beginn des nächsten Gegnerzugs.`];
     case 'fast': return ['i-buf', 'spark', 'Schnell', `Schnell ${e.v}: Handelt im nächsten Zug 2-mal.`];
     case 'ranken': return ['i-deb', 'skull', 'Ranken ' + e.v, `Ranken ${e.v}: Jede Karte, die du spielst (außer Mana), kostet dich ${RANKEN_DMG} Schaden pro Ranke. Sinkt am Ende deines Zuges um 1.`];
     case 'frost': return ['i-deb', 'gemB', 'Frost ' + e.v, `Eingefroren ${e.v}: In deiner nächsten Runde geben ${e.v} zufällige Quellen kein Mana.`];
-    case 'poison': return ['i-deb', 'skull', 'Gift ' + e.v, `Gift ${e.v}: Zu Beginn deines Zuges verlierst du so viele LP. Sinkt am Ende deines Zuges um 1.`];
+    case 'poison': return ['i-deb', 'skull', 'Gift ' + e.v, `Gift ${e.v}: Zu Beginn deines Zuges verlierst du so viele LP – geht am Block vorbei. Sinkt am Ende deines Zuges um 1.`];
     case 'kraftlos': return ['i-deb', 'skull', 'Kraftlos ' + e.v, `Kraftlos ${e.v} Runde(n): Dein Block wird halbiert.`];
     case 'confuse': return ['i-deb', 'skull', 'Verwirrt ' + e.v, `Verwirrt ${e.v}: Deine Hand wird gemischt und ${e.v} Karte(n) liegen verdeckt – du musst raten. Sinkt am Ende deines Zuges um 1.`];
     case 'charm': return ['i-deb', 'skull', 'Bezirzen', 'Bezirzt dich: In deiner nächsten Runde kannst du keine Angriffe spielen.'];
