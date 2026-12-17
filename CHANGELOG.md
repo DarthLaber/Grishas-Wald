@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.12.1 – Fünf neue Gegnerbilder (17.12.2026)
+- **Neue Bilder:** Alter Troll, Erdwurm, Gnoll, Feuerhexe (Elite) und Kleiner Drache (Elite).
+- Weißer Hintergrund entfernt, auf Spielgröße verkleinert (zusammen etwa 170 KB).
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 11, 7 und 5.
+
 ## 0.12.0 – Rot/Grüne Mischkarten (17.12.2026)
 Fünf neue Karten verbinden Wut (Rot) und Verteidigung (Grün):
 - **Stachelfaust** (Kombo): 5 Schaden, +1 Dornen – die Kombo verstärkt beides.
