@@ -38,6 +38,7 @@ function costHTML(c) {
   if (d.t === 'mana') return '<span class="gem Z">◆</span>';
   const k = costOf(c); let s = '';
   for (const col of [...Object.keys(COLORS), 'A']) for (let i = 0; i < k[col]; i++) s += `<span class="gem ${col}"></span>`;
+  if (d.wut) s += `<span class="gem W">${d.wut}</span>`;
   return s || '<span class="gem Z">0</span>';
 }
 function costText(c) {
@@ -45,6 +46,7 @@ function costText(c) {
   const k = costOf(c), p = [];
   for (const col of Object.keys(COLORS)) if (k[col]) p.push(k[col] + ' ' + COLORS[col].n);
   if (k.A) p.push(k.A + ' beliebig');
+  if (CARDS[c.id].wut) p.push(CARDS[c.id].wut + ' Wut');
   return 'Kosten: ' + (p.join(' + ') || 'keine');
 }
 function shortTxt(c) {
@@ -69,7 +71,7 @@ function dmgLine(c) {
   if (!C) return '';
   const e = cardFx(c, comboMultFor(c)).find(x => EFFECTS[x.do].dmg);
   if (!e) return '';
-  const d = previewDmg(EFFECTS[e.do].dmg(e));
+  const d = previewDmg(EFFECTS[e.do].dmg(e), EFFECTS[e.do].noWutBonus);
   return `<div class="modt">Mit Wut, Kraft, Kombo und Effekten gerade: ${d}${e.hits > 1 ? ' × ' + e.hits : ''} Schaden</div>`;
 }
 /* Unterste Zeile der Karte: Kombo (mit aktuellem Faktor) > Schmiede-Modifikator > Kartentyp.

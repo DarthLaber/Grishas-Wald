@@ -58,7 +58,7 @@ function renderCombat() {
   /* Held */
   const pz = h('div', 'pzone'), ps = h('div'); ps.id = 'psp'; ps.appendChild(sprImg(H.spr, 4));
   const pst = [stat('s-blk', 'Block fängt Schaden ab und bleibt über Runden erhalten. Zerschmettern halbiert ihn.', 'Block ' + P.block),
-    stat('s-wut', `Wut ${P.wut}/${WUT_MAX}: Deine Angriffe machen +${P.wut * 10} % Schaden. Am Ende deines Zuges sinkt die Wut um ${WUT_DECAY}.`, `Wut ${P.wut} · +${P.wut * 10}%`),
+    stat('s-wut', `Wut ${P.wut}/${wutMax()}: Deine Angriffe machen +${P.wut * 10} % Schaden. Am Ende deines Zuges sinkt die Wut um ${wutDecay()}.`, `Wut ${P.wut} · +${P.wut * 10}%`),
     stat('s-skl', `<b>${H.n} – ${H.skill.n}</b><br>${H.skill.d}`, H.skill.n)];
   if (P.thorns) pst.push(stat('s-thr', `Dornen: Jeder gegnerische Treffer fügt dem Angreifer ${P.thorns} Schaden zu (sein Block fängt zuerst ab).`, 'Dornen ' + P.thorns));
   if (P.str) pst.push(stat('s-str', `Kraft: +${P.str} Schaden pro Treffer.`, 'Kraft ' + P.str));
@@ -85,6 +85,8 @@ function renderCombat() {
   if (P.borke) pst.push(stat('s-blk', 'Borkenschutz: Dein Block fängt auch Gift ab.', 'Borke'));
   if (P.eiche) pst.push(stat('s-blk', `Uralte Eiche: Kraftlos wirkt nicht. Jede grüne Karte gibt +${P.eiche} Block.`, 'Eiche +' + P.eiche));
   if (P.absolut) pst.push(stat('s-blk', 'Absolute Verteidigung: Nach dem nächsten Gegnerzug werden alle deine Dornen zu Block (1 Dorn = 1 Block).', 'Dornen → Block'));
+  if (P.zorn) pst.push(stat('s-wut', 'Unbändiger Zorn: Deine Wut sinkt am Ende deines Zuges nur um 1.', 'Zorn'));
+  if (P.berserk) pst.push(stat('s-deb', `Berserker: Wut bis ${WUT_MAX_BERSERK}, aber jeder gegnerische Angriffstreffer macht ${BERSERK_DMG} Schaden mehr.`, 'Berserker'));
   if (P.trotz) pst.push(stat('s-wut', `Trotz: Bis zu deinem nächsten Zug gibt dir je ${TROTZ_PER_WUT} abgefangener Schaden 1 Wut.`, 'Trotz'));
   pz.append(ps, h('div', 'pinfo', `<div class="bar"><i style="width:${Math.max(0, run.hp) / run.max * 100}%"></i><b>${Math.max(0, run.hp)} / ${run.max}</b></div><div class="stats">${pst.join('')}</div>`));
 

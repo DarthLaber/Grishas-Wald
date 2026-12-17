@@ -57,7 +57,7 @@ const EFFECTS = {
     scale: [],
     run: e => drawCards(e.v),
     txt: e => `Ziehe ${e.v} Karte${e.v > 1 ? 'n' : ''}.`,
-    short: e => `+${e.v} Karte`
+    short: e => `+${e.v} Karte${e.v > 1 ? "n" : ""}`
   },
   enemyWeak: {
     scale: [],
@@ -194,6 +194,52 @@ const EFFECTS = {
     run: e => { C.P.eiche += e.v; fl('p', 'Uralte Eiche', '#9fd66d'); },
     txt: e => `Status bis zum Ende des Kampfes: Kraftlos wirkt nicht mehr auf dich, und jede grüne Karte, die du spielst, gibt dir ${e.v} Block.`,
     short: e => `Grüne Karte:<br>+${e.v} Block`
+  },
+  anlauf: {
+    scale: [],
+    run: () => { C.P.combo = Math.max(C.P.combo, 2); fl('p', 'Anlauf', '#ffd76a'); },
+    txt: () => 'Deine nächste Kombokarte in dieser Runde wirkt, als wäre sie schon die 3. Karte einer Kombo. Spielst du vorher eine andere Karte, ist der Anlauf weg.',
+    short: () => 'Nächste Kombo<br>sofort stark'
+  },
+  finale: {
+    scale: ['v', 'per'],
+    run: (e, g) => { g.attack(e.v + e.per * C.chainBefore, 1); C.P.combo = 0; C.P.chain = 0; fl('p', 'Kombo beendet', '#ffd76a'); },
+    txt: e => `Verursache ${e.v} Schaden, +${e.per} Schaden für jede Kombokarte, die du direkt davor in Folge gespielt hast. Beendet danach die Kombo.`
+      + (C ? ` Gerade: ${C.P.chain} Kombokarte${C.P.chain === 1 ? '' : 'n'} in Folge.` : ''),
+    short: e => `${e.v} Schaden<br>+${e.per} je Kombo`,
+    dmg: e => e.v + e.per * (C ? C.P.chain : 0)
+  },
+  entladung: {
+    scale: ['v'],
+    noWutBonus: true,
+    run: (e, g) => { const w = C.P.wut; C.P.wut = 0; fl('p', w ? '-' + w + ' Wut' : 'Keine Wut', '#ff8a5a'); g.attack(e.v * w, 1); },
+    txt: e => `Verbrauche deine ganze Wut: ${e.v} Schaden je Wutpunkt (der Wut-Bonus zählt hier nicht). Kampfeslust gibt für diese Karte keine Wut.`,
+    short: e => `Alle Wut<br>×${e.v} Schaden`,
+    dmg: e => C ? e.v * C.P.wut : 0
+  },
+  manaGain: {
+    scale: [],
+    run: e => { C.pool[e.col] += e.v; fl('p', '+' + e.v + ' Mana', '#ffb09a'); },
+    txt: e => `Erhalte ${e.v} ${COLORS[e.col].n.toLowerCase()}es Mana für diese Runde.`,
+    short: e => `+${e.v} Mana`
+  },
+  zorn: {
+    scale: [],
+    run: () => { C.P.zorn = true; fl('p', 'Unbändiger Zorn', '#ff8a5a'); },
+    txt: () => `Status bis zum Ende des Kampfes: Deine Wut sinkt am Ende deines Zuges nur noch um 1 statt um ${WUT_DECAY}.`,
+    short: () => 'Wut sinkt<br>langsamer'
+  },
+  berserk: {
+    scale: [],
+    run: () => { C.P.berserk = true; fl('p', 'Berserker', '#ff6a5a'); },
+    txt: () => `Status bis zum Ende des Kampfes: Deine Wut kann bis ${WUT_MAX_BERSERK} steigen (statt ${WUT_MAX}). Aber jeder gegnerische Angriffstreffer macht 1 Schaden mehr.`,
+    short: () => `Wut bis ${WUT_MAX_BERSERK}<br>+1 Schaden erl.`
+  },
+  siede: {
+    scale: ['alt'],
+    run: e => { const w = C.P.wut; if (w >= e.min) addWut(w); else addWut(e.alt); },
+    txt: e => `Hast du ${e.min} Wut oder mehr: Verdopple deine Wut (bis zum Höchstwert). Sonst: Erhalte ${e.alt} Wut.`,
+    short: e => `Ab ${e.min} Wut:<br>Wut ×2`
   },
   trotz: {
     scale: [],

@@ -1,6 +1,7 @@
 /* KAMPF-LOGIK (ohne Darstellung – die steckt in ui/combat-view.js).
    Wichtige Zahlen stehen oben als Konstanten. */
 const HAND_START = 5, DRAW_PER_TURN = 2, HAND_MAX = 7, FIELD_MAX = 8;  /* FIELD_MAX: höchstens so viele Quellen liegen aus */
+const WUT_MAX_BERSERK = 35, BERSERK_DMG = 1;   /* Berserker: höherer Wut-Höchstwert, +1 erlittener Schaden pro Treffer */
 const WUT_MAX = 25, WUT_PER_POINT = 0.10, WUT_DECAY = 2, TROTZ_PER_WUT = 3;
 const BLOOD_COST = 3;
 /* Gegner-Statuswerte */
@@ -16,6 +17,8 @@ function oakDmg(d, fire) { if (!C.P.oak) return d; return fire ? d * OAK_FIRE_MU
 const enemyIsFire = () => C.E.D.col === 'R';        /* Gegner-LP: +3 % pro Station (Station 1 = Werte aus enemies.js) */
 /* KOMBO: Faktor für die 1., 2., 3. (… und jede weitere) Kombokarte in Folge. Mit Relikt Fokusring: COMBO_BONUS_RING. */
 const COMBO_BONUS = [1, 1.7, 2.5], COMBO_BONUS_RING = [1, 1.9, 2.7, 3];
+const wutMax = () => C && C.P.berserk ? WUT_MAX_BERSERK : WUT_MAX;
+const wutDecay = () => C.P.zorn ? 1 : WUT_DECAY;
 const comboTable = () => hasR('fokusring') ? COMBO_BONUS_RING : COMBO_BONUS;
 const comboMultNext = () => { const t = comboTable(); return t[Math.min(C.P.combo, t.length - 1)]; };
 function comboText() {
@@ -52,7 +55,7 @@ const emptyPool = () => Object.fromEntries(Object.keys(COLORS).map(k => [k, 0]))
 
 function startCombat(kind, row) {
   const E = mkEnemy(kind, row);
-  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0, krieger: 0, festig: 0, oak: 0, absolut: false, ringe: 0, wurzel: 0, tiefwurzel: false, borke: false, eiche: 0,
+  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, chain: 0, zorn: false, berserk: false, konz: 0, krieger: 0, festig: 0, oak: 0, absolut: false, ringe: 0, wurzel: 0, tiefwurzel: false, borke: false, eiche: 0,
              ranken: 0, frost: 0, poison: 0, kraftlos: 0, confuse: 0, charm: false, enrage: false, fast: 0 },
         frozen: [],
         draw: shuffle(run.deck.map(c => ({ ...c }))), hand: [], disc: [], exile: [], field: [], pool: emptyPool(),
@@ -124,7 +127,7 @@ function pay(k) {
 function playable(c) {
   const d = CARDS[c.id];
   if (d.t === 'mana') return !C.land && C.field.length < FIELD_MAX;
-  return !typeBlocked(d) && canPay(costOf(c));
+  return !typeBlocked(d) && canPay(costOf(c)) && C.P.wut >= (d.wut || 0);
 }
 
 /* Kampf-API für Effekt-Bausteine */
@@ -150,9 +153,9 @@ const G = {
   addBlock(n) { if (C.P.kraftlos && !C.P.eiche) n = Math.floor(n * KRAFTLOS_MULT); C.P.block += n; fl('p', '+' + n + ' Block', '#a5cdee'); }
 };
 function addThorns(n) { const P = C.P, o = P.thorns; P.thorns = Math.min(THORNS_MAX, P.thorns + n); fl('p', P.thorns > o ? '+' + (P.thorns - o) + ' Dornen' : 'Dornen voll', '#9fd66d'); }
-function addWut(n) { const P = C.P, o = P.wut; P.wut = Math.min(WUT_MAX, P.wut + n); if (P.wut > o) fl('p', '+' + (P.wut - o) + ' Wut', '#ff8a5a'); }
-function previewDmg(base) {
-  const P = C.P, E = C.E; let d = Math.floor((base + P.str) * (1 + P.wut * WUT_PER_POINT));
+function addWut(n) { const P = C.P, o = P.wut; P.wut = Math.min(wutMax(), P.wut + n); if (P.wut > o) fl('p', '+' + (P.wut - o) + ' Wut', '#ff8a5a'); }
+function previewDmg(base, noWut = false) {
+  const P = C.P, E = C.E; let d = Math.floor((base + P.str) * (1 + (noWut ? 0 : P.wut) * WUT_PER_POINT));
   if (P.weak) d = Math.floor(d * .75); if (E.vul) d = Math.floor(d * 1.5); return d;
 }
 
@@ -171,7 +174,8 @@ function playCard(i) {
   }
   if (typeBlocked(d)) return toast(typeBlocked(d));
   const k = costOf(c); if (!canPay(k)) return toast('Nicht genug Mana.');
-  pay(k); C.hand.splice(i, 1); C.sel = null;
+  if (C.P.wut < (d.wut || 0)) return toast('Nicht genug Wut (' + d.wut + ' nötig).');
+  pay(k); if (d.wut) { C.P.wut -= d.wut; fl('p', '-' + d.wut + ' Wut', '#ff8a5a'); } C.hand.splice(i, 1); C.sel = null;
   if (C.P.fast > 0) C.P.fast--;
   if (C.P.ranken > 0) {
     const r = oakDmg(C.P.ranken * RANKEN_DMG, false), ab = Math.min(C.P.block, r); C.P.block -= ab; run.hp -= r - ab;
@@ -180,9 +184,9 @@ function playCard(i) {
   if (c.mod === 'blut') { const bc = oakDmg(BLOOD_COST, false); run.hp -= bc; fl('p', '-' + bc + ' Blutpreis', '#ff6a5a'); }
   let cm = 1;
   if (isCombo(c)) {
-    cm = comboMultNext(); C.P.combo = Math.min(comboTable().length, C.P.combo + 1);
+    cm = comboMultNext(); C.P.combo = Math.min(comboTable().length, C.P.combo + 1); C.chainBefore = C.P.chain; C.P.chain++;
     if (cm > 1) fl('p', 'Kombo ×' + fmtX(cm), '#ffd76a');
-  } else if (C.P.combo) { C.P.combo = 0; fl('p', 'Kombo vorbei', '#b0a080'); }
+  } else { C.P.chain = 0; if (C.P.combo) { C.P.combo = 0; fl('p', 'Kombo vorbei', '#b0a080'); } }
   for (const e of cardFx(c, cm)) { EFFECTS[e.do].run(e, G); if (C.E.hp <= 0) break; }
   if (c.mod === 'heiss') addWut(1);
   if (C.P.eiche && cardColors(d).includes(EICHE_COLOR) && C.E.hp > 0) G.addBlock(C.P.eiche);
@@ -220,8 +224,8 @@ async function enemyPhase() {
   P.ranken = Math.max(0, P.ranken - 1); P.poison = Math.max(0, P.poison - 1); P.kraftlos = Math.max(0, P.kraftlos - 1);
   P.confuse = Math.max(0, P.confuse - 1); P.charm = false; P.enrage = false; C.frozen = [];
   C.hand.forEach(c => { delete c.hid; });
-  if (P.wut > 0) { const l = Math.min(WUT_DECAY, P.wut); P.wut -= l; fl('p', '-' + l + ' Wut', '#b07a5a'); }
-  if (P.combo && !hasR('eisernerwille')) P.combo = 0;
+  if (P.wut > 0) { const l = Math.min(wutDecay(), P.wut); P.wut -= l; fl('p', '-' + l + ' Wut', '#b07a5a'); }
+  if (!hasR('eisernerwille')) { P.combo = 0; P.chain = 0; }
   renderCombat(); await sleep(400);
   for (const act of E.intents) {
     for (const e of act) {
@@ -245,7 +249,7 @@ async function enemyPhase() {
 function enemyAtk(e, self = false) {
   const E = C.E; let d = Math.floor((Math.max(1, e.v + E.add) + E.str) * (1 + E.wut * WUT_PER_POINT));
   if (E.weak) d = Math.floor(d * .75); if (self) return d;
-  if (C.P.vul) d = Math.floor(d * 1.5); return oakDmg(d, enemyIsFire());
+  if (C.P.vul) d = Math.floor(d * 1.5); if (C.P.berserk) d += BERSERK_DMG; return oakDmg(d, enemyIsFire());
 }
 /* Ein Treffer auf den Spieler (Block fängt ab, Dornen schlagen zurück). raw = fester Schaden ohne Gegner-Boni. */
 async function hitPlayer(d) {

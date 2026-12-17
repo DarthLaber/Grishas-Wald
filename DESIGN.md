@@ -131,21 +131,24 @@ Thema: lange Kämpfe durch starke Verteidigung gewinnen. Werte mit +2-Buff.
 | Lebenssaft | Fähigkeit | 2 Grün | Heile 1 LP je 5 Block (Block bleibt). Verschwindet nach dem Ausspielen für den Kampf (`once:true`) |
 | Uralte Eiche | Status | 3 Grün + 1 beliebig | Kraftlos wirkt nicht mehr; jede gespielte Karte mit Grün gibt +2 Block |
 
-## Geplant (abgesprochen, noch nicht eingebaut)
-**0.11.0 – Rote Wut-/Kombo-Karten.** Neue Regel: **Wut als Kosten** (rote Flamme bei den Kosten; ohne genug Wut nicht spielbar).
+## Rote Wut- und Kombo-Karten (0.11.0)
+Thema: Kombos lohnender machen, Wut aufbauen und gezielt ausgeben. 
+Neue Regel: **Wut als Kosten** (Feld `wut` in cards.js; Flammenstein mit Zahl bei den Kosten; ohne genug Wut nicht spielbar; Wut wird beim Ausspielen abgezogen).
+**Kombo-Kette** (`chain`): zählt Kombokarten direkt hintereinander ohne Obergrenze (für Schlussakkord); endet wie die Kombo.
 | Karte | Typ | Kosten | Wirkung |
 |---|---|---|---|
 | Kettenhieb | Angriff, Kombo | 0 | 4 Schaden, +1 Wut |
 | Zornige Parade | Verteidigung, Kombo | 0 | 4 Block, +2 Wut |
-| Anlauf | Fähigkeit | 1 Rot | Nächste Kombokarte zählt als 3. Karte (×2,5) |
+| Anlauf | Fähigkeit | 1 Rot | Setzt den Kombo-Zähler auf 2: nächste Kombokarte wirkt wie die 3. (×2,5). Eine andere Karte dazwischen beendet das |
 | Schlussakkord | Angriff, Kombo | 1 Rot + 1 beliebig | 8 Schaden, +4 je Kombokarte direkt davor in Folge; beendet die Kombo |
 | Zornesentladung | Angriff | 1 Rot + 1 beliebig | Verbraucht alle Wut: 3 Schaden je Wut (ohne Wut-Bonus). Wut bleibt danach 0 (keine Kampfeslust) |
 | Blutiger Schild | Verteidigung | 5 Wut | 18 Block |
 | Wutopfer | Fähigkeit | 4 Wut | Ziehe 2 Karten, +1 rotes Mana diese Runde |
-| Unbändiger Zorn | Status | 2 Rot + 1 beliebig | Wut sinkt am Rundenende nur um 1 statt 2 |
-| Berserker | Status | 2 Rot | Wut-Höchstwert 35, aber +1 Schaden pro gegnerischem Treffer |
+| Unbändiger Zorn | Status | 2 Rot + 1 beliebig | Wut sinkt am Rundenende nur um 1 statt 2 (mehrfach gespielt: kein Zusatzeffekt) |
+| Berserker | Status | 2 Rot | Wut-Höchstwert 35, aber +1 Schaden pro gegnerischem Angriffstreffer (mehrfach: kein Zusatzeffekt) |
 | Siedepunkt | Fähigkeit | 1 Rot | Ab 10 Wut: Wut verdoppeln (bis Höchstwert), sonst +3 Wut |
 
+## Geplant (abgesprochen, noch nicht eingebaut)
 **0.12.0 – Rot/Grüne Mischkarten.**
 | Karte | Typ | Kosten | Wirkung |
 |---|---|---|---|

@@ -6,6 +6,8 @@
    basic : true = Grundkarte, erscheint nicht als Belohnung
    combo : true = Kombokarte von Haus aus (siehe COMBO_BONUS in combat.js)
    status: true = Statuskarte: wirkt bis Kampfende und ist danach für diesen Kampf weg (nicht auf die Ablage)
+   wut   : Zahl = kostet zusätzlich so viel Wut (ohne genug Wut nicht spielbar)
+   noWut : true = gibt keine Wut über Kampfeslust (Zornesentladung)
    once  : true = verschwindet nach dem Ausspielen für den Rest des Kampfes (wie Statuskarte, aber kein Dauer-Effekt)
    Mana-Karten (t:'mana') haben keine Kosten und keine fx: sie geben jede Runde 1 Mana ihrer Farbe. */
 const TYPE = { atk: 'Angriff', def: 'Verteidigung', skill: 'Fähigkeit', mana: 'Mana' };
@@ -39,6 +41,17 @@ const CARDS = {
   /* Rot: weitere */
   blutgeleckt: { n: 'Blut geleckt', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'blutgeleckt', heal: 5, wut: 2, alt: 1 }] },
   spalten:     { n: 'Spalten', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'spalten' }] },
+  /* Rot: Wut-Build und Kombo (0.11.0) */
+  kettenhieb:  { n: 'Kettenhieb', c: 'R', t: 'atk', cost: {}, combo: true, fx: [{ do: 'dmg', v: 4 }, { do: 'wut', v: 1 }] },
+  zornparade:  { n: 'Zornige Parade', c: 'R', t: 'def', cost: {}, combo: true, fx: [{ do: 'block', v: 4 }, { do: 'wut', v: 2 }] },
+  anlauf:      { n: 'Anlauf', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'anlauf' }] },
+  schlussakkord:{ n: 'Schluss­akkord', c: 'R', t: 'atk', cost: { R: 1, A: 1 }, combo: true, fx: [{ do: 'finale', v: 8, per: 4 }] },
+  entladung:   { n: 'Zornes­entladung', c: 'R', t: 'atk', cost: { R: 1, A: 1 }, noWut: true, fx: [{ do: 'entladung', v: 3 }] },
+  blutschild:  { n: 'Blutiger Schild', c: 'R', t: 'def', cost: {}, wut: 5, fx: [{ do: 'block', v: 18 }] },
+  wutopfer:    { n: 'Wutopfer', c: 'R', t: 'skill', cost: {}, wut: 4, fx: [{ do: 'draw', v: 2 }, { do: 'manaGain', col: 'R', v: 1 }] },
+  zorn:        { n: 'Unbändiger Zorn', c: 'R', t: 'skill', cost: { R: 2, A: 1 }, status: true, fx: [{ do: 'zorn' }] },
+  berserker:   { n: 'Berserker', c: 'R', t: 'skill', cost: { R: 2 }, status: true, fx: [{ do: 'berserk' }] },
+  siedepunkt:  { n: 'Siedepunkt', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'siede', min: 10, alt: 3 }] },
   wahrerkrieger:{ n: 'Wahrer Krieger', c: 'R', t: 'skill', cost: { R: 2, A: 2 }, status: true, fx: [{ do: 'krieger' }] },
 
   /* --- Grün: Verteidigung, Dornen --- */

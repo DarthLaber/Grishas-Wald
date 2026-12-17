@@ -1,5 +1,21 @@
 # Änderungen
 
+## 0.11.0 – Rote Wut- und Kombo-Karten (17.12.2026)
+Kombos lohnen sich mehr, und Wut kann man jetzt gezielt ausgeben. 10 neue rote Karten:
+- **Neu: Karten, die Wut kosten.** Ein Flammenstein mit Zahl zeigt die Wutkosten. Ohne genug Wut ist die Karte nicht spielbar.
+- **Kettenhieb** (Kombo, 0 Mana): 4 Schaden, +1 Wut.
+- **Zornige Parade** (Kombo, 0 Mana): 4 Block, +2 Wut.
+- **Anlauf**: Die nächste Kombokarte wirkt sofort wie die 3. einer Kombo.
+- **Schlussakkord** (Kombo): 8 Schaden, +4 je Kombokarte direkt davor, beendet die Kombo.
+- **Zornesentladung**: verbraucht alle Wut, 3 Schaden je Wutpunkt.
+- **Blutiger Schild** (5 Wut): 18 Block.
+- **Wutopfer** (4 Wut): 2 Karten ziehen, +1 rotes Mana.
+- **Unbändiger Zorn** (Status): Wut sinkt nur noch um 1 pro Runde.
+- **Berserker** (Status): Wut bis 35, aber jeder gegnerische Treffer macht 1 Schaden mehr.
+- **Siedepunkt**: Ab 10 Wut wird die Wut verdoppelt, sonst +3 Wut.
+- Kleinigkeit: „+2 Karten“ statt „+2 Karte“ auf Karten, die mehrere Karten ziehen.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 6, 8 und 7.
+
 ## 0.10.0 – Grüne Ausdauer-Karten (17.12.2026)
 Grün wird stärker, je länger ein Kampf dauert. 10 neue Karten:
 - **Jahresringe** (Status): jede Runde +1 Dornen.
