@@ -55,7 +55,7 @@ const emptyPool = () => Object.fromEntries(Object.keys(COLORS).map(k => [k, 0]))
 
 function startCombat(kind, row) {
   const E = mkEnemy(kind, row);
-  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, chain: 0, zorn: false, berserk: false, konz: 0, krieger: 0, festig: 0, oak: 0, absolut: false, ringe: 0, wurzel: 0, tiefwurzel: false, borke: false, eiche: 0,
+  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, chain: 0, zorn: false, berserk: false, rueck: 0, eisernzorn: 0, konz: 0, krieger: 0, festig: 0, oak: 0, absolut: false, ringe: 0, wurzel: 0, tiefwurzel: false, borke: false, eiche: 0,
              ranken: 0, frost: 0, poison: 0, kraftlos: 0, confuse: 0, charm: false, enrage: false, fast: 0 },
         frozen: [],
         draw: shuffle(run.deck.map(c => ({ ...c }))), hand: [], disc: [], exile: [], field: [], pool: emptyPool(),
@@ -224,7 +224,8 @@ async function enemyPhase() {
   P.ranken = Math.max(0, P.ranken - 1); P.poison = Math.max(0, P.poison - 1); P.kraftlos = Math.max(0, P.kraftlos - 1);
   P.confuse = Math.max(0, P.confuse - 1); P.charm = false; P.enrage = false; C.frozen = [];
   C.hand.forEach(c => { delete c.hid; });
-  if (P.wut > 0) { const l = Math.min(wutDecay(), P.wut); P.wut -= l; fl('p', '-' + l + ' Wut', '#b07a5a'); }
+  if (P.eisernzorn && P.block >= P.eisernzorn) { if (P.wut > 0) fl('p', 'Wut bleibt', '#ff8a5a'); }
+  else if (P.wut > 0) { const l = Math.min(wutDecay(), P.wut); P.wut -= l; fl('p', '-' + l + ' Wut', '#b07a5a'); }
   if (!hasR('eisernerwille')) { P.combo = 0; P.chain = 0; }
   renderCombat(); await sleep(400);
   for (const act of E.intents) {
@@ -257,7 +258,7 @@ async function hitPlayer(d) {
   if (P.trotz && ab > 0) { P.tacc += ab; const w = Math.floor(P.tacc / TROTZ_PER_WUT); if (w) { P.tacc -= w * TROTZ_PER_WUT; addWut(w); } }
   if (d - ab > 0 && P.konz) { P.konz = 0; fl('p', 'Konzentration verloren', '#b07a5a'); }
   run.hp -= d - ab; fl('p', d - ab > 0 ? '-' + (d - ab) : 'Geblockt', '#ffd6c8'); C.shake = 'p';
-  if (P.thorns > 0) blockFirst('e', P.thorns, 'Dornen', '#9fd66d');
+  if (P.thorns > 0) { blockFirst('e', P.thorns, 'Dornen', '#9fd66d'); if (P.rueck) addWut(P.rueck); }
   renderCombat(); await sleep(280);
 }
 async function doEnemyEffect(e) {

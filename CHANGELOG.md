@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.12.0 – Rot/Grüne Mischkarten (17.12.2026)
+Fünf neue Karten verbinden Wut (Rot) und Verteidigung (Grün):
+- **Stachelfaust** (Kombo): 5 Schaden, +1 Dornen – die Kombo verstärkt beides.
+- **Wutpanzer**: 6 Block plus so viel Block, wie du Wut hast. Die Wut bleibt.
+- **Zorniger Wall** (1 Grün + 5 Wut): 14 Block, 3 Dornen.
+- **Rückschlag** (Status): Jeder Dornentreffer auf den Gegner gibt dir 1 Wut.
+- **Eiserner Zorn** (Status): Hast du am Ende deines Zuges mindestens 10 Block, sinkt deine Wut nicht.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 16, 9 und 9.
+
 ## 0.11.0 – Rote Wut- und Kombo-Karten (17.12.2026)
 Kombos lohnen sich mehr, und Wut kann man jetzt gezielt ausgeben. 10 neue rote Karten:
 - **Neu: Karten, die Wut kosten.** Ein Flammenstein mit Zahl zeigt die Wutkosten. Ohne genug Wut ist die Karte nicht spielbar.

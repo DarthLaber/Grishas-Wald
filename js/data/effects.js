@@ -241,6 +241,24 @@ const EFFECTS = {
     txt: e => `Hast du ${e.min} Wut oder mehr: Verdopple deine Wut (bis zum Höchstwert). Sonst: Erhalte ${e.alt} Wut.`,
     short: e => `Ab ${e.min} Wut:<br>Wut ×2`
   },
+  blockPlusWut: {
+    scale: ['v'],
+    run: (e, g) => g.addBlock(e.v + C.P.wut),
+    txt: e => `Erhalte ${e.v} Block plus so viel Block, wie du Wut hast. Die Wut bleibt.` + (C ? ` Gerade: ${e.v + C.P.wut} Block.` : ''),
+    short: e => `${e.v} Block<br>+ deine Wut`
+  },
+  rueck: {
+    scale: ['v'],
+    run: e => { C.P.rueck += e.v; fl('p', 'Rückschlag', '#ff8a5a'); },
+    txt: e => `Status bis zum Ende des Kampfes: Jedes Mal, wenn deine Dornen einen Gegner treffen, erhältst du ${e.v} Wut. Mehrfach gespielt wirkt es mehrfach.`,
+    short: e => `Dornentreffer:<br>+${e.v} Wut`
+  },
+  eisernzorn: {
+    scale: [],
+    run: e => { C.P.eisernzorn = e.min; fl('p', 'Eiserner Zorn', '#ff8a5a'); },
+    txt: e => `Status bis zum Ende des Kampfes: Hast du am Ende deines Zuges mindestens ${e.min} Block, sinkt deine Wut nicht.`,
+    short: e => `Ab ${e.min} Block:<br>Wut bleibt`
+  },
   trotz: {
     scale: [],
     run: () => { C.P.trotz = true; },

@@ -87,6 +87,8 @@ function renderCombat() {
   if (P.absolut) pst.push(stat('s-blk', 'Absolute Verteidigung: Nach dem nächsten Gegnerzug werden alle deine Dornen zu Block (1 Dorn = 1 Block).', 'Dornen → Block'));
   if (P.zorn) pst.push(stat('s-wut', 'Unbändiger Zorn: Deine Wut sinkt am Ende deines Zuges nur um 1.', 'Zorn'));
   if (P.berserk) pst.push(stat('s-deb', `Berserker: Wut bis ${WUT_MAX_BERSERK}, aber jeder gegnerische Angriffstreffer macht ${BERSERK_DMG} Schaden mehr.`, 'Berserker'));
+  if (P.rueck) pst.push(stat('s-wut', `Rückschlag: Jeder Dornentreffer auf den Gegner gibt dir ${P.rueck} Wut.`, 'Rückschlag +' + P.rueck));
+  if (P.eisernzorn) pst.push(stat('s-wut', `Eiserner Zorn: Hast du am Ende deines Zuges mindestens ${P.eisernzorn} Block, sinkt deine Wut nicht.`, 'Eiserner Zorn'));
   if (P.trotz) pst.push(stat('s-wut', `Trotz: Bis zu deinem nächsten Zug gibt dir je ${TROTZ_PER_WUT} abgefangener Schaden 1 Wut.`, 'Trotz'));
   pz.append(ps, h('div', 'pinfo', `<div class="bar"><i style="width:${Math.max(0, run.hp) / run.max * 100}%"></i><b>${Math.max(0, run.hp)} / ${run.max}</b></div><div class="stats">${pst.join('')}</div>`));
 

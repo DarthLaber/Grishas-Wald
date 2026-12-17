@@ -84,7 +84,13 @@ const CARDS = {
   absolut:     { n: 'Absolute Vertei­digung', c: 'G', t: 'def', cost: { G: 2, A: 2 }, fx: [{ do: 'block', v: 52 }, { do: 'thorns', v: 5 }, { do: 'absolut' }] },
 
   /* --- Mischkarten --- */
-  wildwurzel:  { n: 'Wilde Wurzel', c: 'RG', t: 'atk', cost: { R: 1, G: 1 }, fx: [{ do: 'dmg', v: 10 }, { do: 'block', v: 10 }] }
+  wildwurzel:  { n: 'Wilde Wurzel', c: 'RG', t: 'atk', cost: { R: 1, G: 1 }, fx: [{ do: 'dmg', v: 10 }, { do: 'block', v: 10 }] },
+  /* Mischkarten: Wut trifft Verteidigung (0.12.0) */
+  stachelfaust:{ n: 'Stachel­faust', c: 'RG', t: 'atk', cost: { R: 1, G: 1 }, combo: true, fx: [{ do: 'dmg', v: 5 }, { do: 'thorns', v: 1 }] },
+  wutpanzer:   { n: 'Wutpanzer', c: 'RG', t: 'def', cost: { R: 1, G: 1 }, fx: [{ do: 'blockPlusWut', v: 6 }] },
+  zornwall:    { n: 'Zorniger Wall', c: 'RG', t: 'def', cost: { G: 1 }, wut: 5, fx: [{ do: 'block', v: 14 }, { do: 'thorns', v: 3 }] },
+  rueckschlag: { n: 'Rück­schlag', c: 'RG', t: 'skill', cost: { R: 1, G: 1 }, status: true, fx: [{ do: 'rueck', v: 1 }] },
+  eisernzorn:  { n: 'Eiserner Zorn', c: 'RG', t: 'skill', cost: { R: 2, G: 2 }, status: true, fx: [{ do: 'eisernzorn', min: 10 }] }
 };
 
 /* SCHMIEDE-MODIFIKATOREN: Karte wird stärker, hat aber einen Nachteil. Optik: CSS-Klasse .m-<id> */

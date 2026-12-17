@@ -148,15 +148,15 @@ Neue Regel: **Wut als Kosten** (Feld `wut` in cards.js; Flammenstein mit Zahl be
 | Berserker | Status | 2 Rot | Wut-Höchstwert 35, aber +1 Schaden pro gegnerischem Angriffstreffer (mehrfach: kein Zusatzeffekt) |
 | Siedepunkt | Fähigkeit | 1 Rot | Ab 10 Wut: Wut verdoppeln (bis Höchstwert), sonst +3 Wut |
 
-## Geplant (abgesprochen, noch nicht eingebaut)
-**0.12.0 – Rot/Grüne Mischkarten.**
+## Rot/Grüne Mischkarten (0.12.0)
+Verbinden den Wut-Kombo-Stil (Rot) mit dem Verteidigungsstil (Grün).
 | Karte | Typ | Kosten | Wirkung |
 |---|---|---|---|
 | Stachelfaust | Angriff, Kombo | 1 Rot + 1 Grün | 5 Schaden, +1 Dornen (Kombo-Faktor auf beides) |
 | Wutpanzer | Verteidigung | 1 Rot + 1 Grün | Block = 6 + Wut |
 | Zorniger Wall | Verteidigung | 1 Grün + 5 Wut | 14 Block, 3 Dornen |
-| Rückschlag | Status | 1 Rot + 1 Grün | Jeder Dornentreffer auf den Gegner: +1 Wut |
-| Eiserner Zorn | Status | 2 Rot + 2 Grün | Wut sinkt am Rundenende nicht, solange du mindestens 10 Block hast |
+| Rückschlag | Status | 1 Rot + 1 Grün | Jeder Dornentreffer auf den Gegner: +1 Wut (mehrfach gespielt addiert) |
+| Eiserner Zorn | Status | 2 Rot + 2 Grün | Wut sinkt am Ende deines Zuges nicht, wenn du dann mindestens 10 Block hast |
 
 ## Balancing (Stand 0.8.0)
 - Gegner-LP: Werte aus enemies.js gelten an Station 1, +3 % pro Station. Zusatz auf Schaden, Block und Heilung: +1 alle 4 Stationen (ab Station 5). Statuswerte wachsen nicht mit.
