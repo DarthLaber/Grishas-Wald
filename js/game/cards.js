@@ -38,6 +38,7 @@ function costHTML(c) {
   if (d.t === 'mana') return '<span class="gem Z">◆</span>';
   const k = costOf(c); let s = '';
   for (const col of [...Object.keys(COLORS), 'A']) for (let i = 0; i < k[col]; i++) s += `<span class="gem ${col}"></span>`;
+  if (d.wut) s += `<span class="gem W">${d.wut}</span>`;
   return s || '<span class="gem Z">0</span>';
 }
 function costText(c) {
@@ -45,12 +46,13 @@ function costText(c) {
   const k = costOf(c), p = [];
   for (const col of Object.keys(COLORS)) if (k[col]) p.push(k[col] + ' ' + COLORS[col].n);
   if (k.A) p.push(k.A + ' beliebig');
+  if (CARDS[c.id].wut) p.push(CARDS[c.id].wut + ' Wut');
   return 'Kosten: ' + (p.join(' + ') || 'keine');
 }
 function shortTxt(c) {
   const d = CARDS[c.id];
   if (d.t === 'mana') return '+1 Mana<br>pro Runde';
-  const cm = comboMultFor(c), fx = cardFx(c, cm).map(e => EFFECTS[e.do].short(e)).slice(0, 3);
+  const cm = comboMultFor(c), fx = cardFx(c, cm).map(e => EFFECTS[e.do].short(e)).filter(Boolean).slice(0, 3);
   return `<span>${fx.join('<br>')}</span>`;
 }
 function fullDesc(c) {
@@ -59,6 +61,7 @@ function fullDesc(c) {
     ? `Mana-Karte. Bleibt liegen und gibt ab sofort jede Runde 1 ${COLORS[d.c].n.toLowerCase()}es Mana.`
     : cardFx(c, comboMultFor(c)).map(e => EFFECTS[e.do].txt(e)).join(' ');
   if (d.status) s += '<div class="modt">Statuskarte: wirkt bis zum Ende des Kampfes und ist danach für diesen Kampf aus dem Spiel.</div>';
+  if (d.once) s += '<div class="modt">Verschwindet nach dem Ausspielen für den Rest des Kampfes.</div>';
   if (isCombo(c)) s += `<div class="modt">${comboText()}${C && comboMultFor(c) > 1 ? ' Gerade: ×' + fmtX(comboMultFor(c)) + '.' : ''}</div>`;
   if (c.mod) s += `<div class="modt">${MODS[c.mod].n}: ${MODS[c.mod].d}</div>`;
   return s;
@@ -68,7 +71,7 @@ function dmgLine(c) {
   if (!C) return '';
   const e = cardFx(c, comboMultFor(c)).find(x => EFFECTS[x.do].dmg);
   if (!e) return '';
-  const d = previewDmg(EFFECTS[e.do].dmg(e));
+  const d = previewDmg(EFFECTS[e.do].dmg(e), EFFECTS[e.do].noWutBonus);
   return `<div class="modt">Mit Wut, Kraft, Kombo und Effekten gerade: ${d}${e.hits > 1 ? ' × ' + e.hits : ''} Schaden</div>`;
 }
 /* Unterste Zeile der Karte: Kombo (mit aktuellem Faktor) > Schmiede-Modifikator > Kartentyp.

@@ -43,8 +43,8 @@ const EFFECTS = {
   },
   thorns: {
     scale: ['v'],
-    run: e => { C.P.thorns += e.v; fl('p', '+' + e.v + ' Dornen', '#9fd66d'); },
-    txt: e => `Erhalte ${e.v} Dornen: Jeder gegnerische Treffer fügt dem Angreifer so viel Schaden zu (sein Block fängt zuerst ab).`,
+    run: e => addThorns(e.v),
+    txt: e => `Erhalte ${e.v} Dornen (höchstens ${THORNS_MAX}): Jeder gegnerische Treffer fügt dem Angreifer so viel Schaden zu (sein Block fängt zuerst ab).`,
     short: e => `+${e.v} Dornen`
   },
   str: {
@@ -57,7 +57,7 @@ const EFFECTS = {
     scale: [],
     run: e => drawCards(e.v),
     txt: e => `Ziehe ${e.v} Karte${e.v > 1 ? 'n' : ''}.`,
-    short: e => `+${e.v} Karte`
+    short: e => `+${e.v} Karte${e.v > 1 ? "n" : ""}`
   },
   enemyWeak: {
     scale: [],
@@ -98,6 +98,166 @@ const EFFECTS = {
     run: () => { C.P.krieger++; fl('p', 'Wahrer Krieger', '#ffd76a'); },
     txt: () => 'Status bis zum Ende des Kampfes: Deine Angriffe kosten 1 Mana weniger (zuerst beliebiges Mana, nie unter 0). Mehrfach gespielt wirkt es mehrfach.',
     short: () => 'Angriffe<br>−1 Mana'
+  },
+  festig: {
+    scale: ['v'],
+    run: e => { C.P.festig += e.v; fl('p', 'Verfestigt', '#9fd66d'); },
+    txt: e => `Status bis zum Ende des Kampfes: Ab deiner nächsten Runde erhältst du zu Beginn jeder Runde ${e.v} Block. Mehrfach gespielt wirkt es mehrfach.`,
+    short: e => `+${e.v} Block<br>pro Runde`
+  },
+  blockDouble: {
+    scale: [],
+    run: (e, g) => { if (C.P.block > 0) g.addBlock(C.P.block); else fl('p', 'Kein Block', '#a5cdee'); },
+    txt: () => 'Verdopple deinen aktuellen Block.',
+    short: () => 'Block<br>verdoppeln'
+  },
+  cleanse: {
+    scale: [],
+    run: () => {
+      const P = C.P;
+      ['weak', 'vul', 'burn', 'poison', 'ranken', 'kraftlos', 'confuse', 'frost'].forEach(k => { P[k] = Math.floor(P[k] / 2); });
+      P.charm = false; P.enrage = false; fl('p', 'Gereinigt', '#bfe8ff');
+    },
+    txt: () => 'Halbiere alle schlechten Statuswerte (abgerundet): Schwäche, Verwundbar, Brand, Gift, Ranken, Kraftlos, Verwirrt, Eingefroren. Bezirzt und Erzürnt verschwinden ganz.',
+    short: () => 'Schlechtes<br>halbieren'
+  },
+  oak: {
+    scale: ['v'],
+    run: e => { C.P.oak += e.v; fl('p', '+' + e.v + ' Eichenhaut', '#c9a46a'); },
+    txt: e => `Erhalte ${e.v} Eichenhaut: Aller Schaden gegen dich wird halbiert – aber Feuerschaden (Brand und Angriffe von Feuer-Gegnern) wird verdoppelt. Sinkt zu Beginn deiner Runde um 1.`,
+    short: e => `+${e.v} Eichen-<br>haut`
+  },
+  blockToThorns: {
+    scale: ['pct'],
+    run: e => { const P = C.P, t = Math.floor(P.block * e.pct / 100); P.block = 0; fl('p', 'Block → Dornen', '#9fd66d'); addThorns(t); },
+    txt: e => `Wandle deinen ganzen Block in Dornen um: Du erhältst ${e.pct === 50 ? 'die Hälfte' : e.pct + ' %'} deines Blocks als Dornen (abgerundet). Danach hast du keinen Block mehr.`,
+    short: e => `Block → Dornen<br>(×${fmtX(e.pct / 100)})`
+  },
+  absolut: {
+    scale: [],
+    run: () => { C.P.absolut = true; },
+    txt: () => 'Nach dem nächsten Gegnerzug werden alle deine Dornen in Block umgewandelt (1 Dorn = 1 Block).',
+    short: () => ''  /* passt nicht mehr auf die Karte – steht in der Erklärung */
+  },
+  ringe: {
+    scale: ['v'],
+    run: e => { C.P.ringe += e.v; fl('p', 'Jahresringe', '#9fd66d'); },
+    txt: e => `Status bis zum Ende des Kampfes: Ab deiner nächsten Runde erhältst du zu Beginn jeder Runde ${e.v} Dornen (höchstens ${THORNS_MAX}). Mehrfach gespielt wirkt es mehrfach.`,
+    short: e => `+${e.v} Dornen<br>pro Runde`
+  },
+  blockPerTurn: {
+    scale: ['v'],
+    run: (e, g) => g.addBlock(e.v + Math.min(e.max, C.turn)),
+    txt: e => `Erhalte ${e.v} Block, dazu +1 Block für jede Runde dieses Kampfes (Runde 3: +3, höchstens +${e.max}).`
+      + (C ? ` Gerade: ${e.v + Math.min(e.max, C.turn)} Block.` : ''),
+    short: e => `${e.v} Block<br>+1 pro Runde`
+  },
+  geduld: {
+    scale: [],
+    run: () => { const n = 1 + (C.turn >= 4) + (C.turn >= 7); drawCards(n); fl('p', '+' + n + ' Karte' + (n > 1 ? 'n' : ''), '#9fd66d'); },
+    txt: () => 'Ziehe 1 Karte. Ab Runde 4 des Kampfes 2 Karten, ab Runde 7 3 Karten.',
+    short: () => 'Karten ziehen<br>(mehr später)'
+  },
+  wurzel: {
+    scale: ['v'],
+    run: e => { C.P.wurzel += e.v; fl('p', 'Verwurzelt', '#9fd66d'); },
+    txt: e => `Status bis zum Ende des Kampfes: Hast du nach dem Gegnerzug noch Block, erhältst du ${e.v} Dornen (höchstens ${THORNS_MAX}).`,
+    short: e => `Block hält:<br>+${e.v} Dornen`
+  },
+  tiefwurzel: {
+    scale: [],
+    run: () => { C.P.tiefwurzel = true; fl('p', 'Tiefe Wurzeln', '#9fd66d'); },
+    txt: () => 'Status bis zum Ende des Kampfes: Zerschmettern nimmt dir nur noch ein Viertel deines Blocks statt der Hälfte.',
+    short: () => 'Zerschmettern<br>nur ¼'
+  },
+  borke: {
+    scale: [],
+    run: () => { C.P.borke = true; fl('p', 'Borkenschutz', '#9fd66d'); },
+    txt: () => 'Status bis zum Ende des Kampfes: Dein Block fängt auch Gift ab.',
+    short: () => 'Block fängt<br>Gift ab'
+  },
+  dmgFromThorns: {
+    scale: ['pct'],
+    run: (e, g) => g.attack(Math.floor(C.P.thorns * e.pct / 100), 1),
+    txt: e => `Verursache Schaden in Höhe von ${e.pct === 200 ? 'doppelt so viel wie deine' : e.pct + ' % deiner'} Dornen.`,
+    short: e => `${e.pct === 200 ? '2× Dornen' : e.pct + ' % Dornen'}<br>als Schaden`,
+    dmg: e => C ? Math.floor(C.P.thorns * e.pct / 100) : 0
+  },
+  saft: {
+    scale: [],
+    run: e => { const v = Math.min(Math.floor(C.P.block / e.per), run.max - run.hp); run.hp += v; fl('p', '+' + v + ' LP', '#8fe08a'); },
+    txt: e => `Heile 1 LP je ${e.per} Block, den du hast. Dein Block bleibt.` + (C ? ` Gerade: ${Math.floor(C.P.block / e.per)} LP.` : ''),
+    short: e => `1 LP je<br>${e.per} Block`
+  },
+  eiche: {
+    scale: ['v'],
+    run: e => { C.P.eiche += e.v; fl('p', 'Uralte Eiche', '#9fd66d'); },
+    txt: e => `Status bis zum Ende des Kampfes: Kraftlos wirkt nicht mehr auf dich, und jede grüne Karte, die du spielst, gibt dir ${e.v} Block.`,
+    short: e => `Grüne Karte:<br>+${e.v} Block`
+  },
+  anlauf: {
+    scale: [],
+    run: () => { C.P.combo = Math.max(C.P.combo, 2); fl('p', 'Anlauf', '#ffd76a'); },
+    txt: () => 'Deine nächste Kombokarte in dieser Runde wirkt, als wäre sie schon die 3. Karte einer Kombo. Spielst du vorher eine andere Karte, ist der Anlauf weg.',
+    short: () => 'Nächste Kombo<br>sofort stark'
+  },
+  finale: {
+    scale: ['v', 'per'],
+    run: (e, g) => { g.attack(e.v + e.per * C.chainBefore, 1); C.P.combo = 0; C.P.chain = 0; fl('p', 'Kombo beendet', '#ffd76a'); },
+    txt: e => `Verursache ${e.v} Schaden, +${e.per} Schaden für jede Kombokarte, die du direkt davor in Folge gespielt hast. Beendet danach die Kombo.`
+      + (C ? ` Gerade: ${C.P.chain} Kombokarte${C.P.chain === 1 ? '' : 'n'} in Folge.` : ''),
+    short: e => `${e.v} Schaden<br>+${e.per} je Kombo`,
+    dmg: e => e.v + e.per * (C ? C.P.chain : 0)
+  },
+  entladung: {
+    scale: ['v'],
+    noWutBonus: true,
+    run: (e, g) => { const w = C.P.wut; C.P.wut = 0; fl('p', w ? '-' + w + ' Wut' : 'Keine Wut', '#ff8a5a'); g.attack(e.v * w, 1); },
+    txt: e => `Verbrauche deine ganze Wut: ${e.v} Schaden je Wutpunkt (der Wut-Bonus zählt hier nicht). Kampfeslust gibt für diese Karte keine Wut.`,
+    short: e => `Alle Wut<br>×${e.v} Schaden`,
+    dmg: e => C ? e.v * C.P.wut : 0
+  },
+  manaGain: {
+    scale: [],
+    run: e => { C.pool[e.col] += e.v; fl('p', '+' + e.v + ' Mana', '#ffb09a'); },
+    txt: e => `Erhalte ${e.v} ${COLORS[e.col].n.toLowerCase()}es Mana für diese Runde.`,
+    short: e => `+${e.v} Mana`
+  },
+  zorn: {
+    scale: [],
+    run: () => { C.P.zorn = true; fl('p', 'Unbändiger Zorn', '#ff8a5a'); },
+    txt: () => `Status bis zum Ende des Kampfes: Deine Wut sinkt am Ende deines Zuges nur noch um 1 statt um ${WUT_DECAY}.`,
+    short: () => 'Wut sinkt<br>langsamer'
+  },
+  berserk: {
+    scale: [],
+    run: () => { C.P.berserk = true; fl('p', 'Berserker', '#ff6a5a'); },
+    txt: () => `Status bis zum Ende des Kampfes: Deine Wut kann bis ${WUT_MAX_BERSERK} steigen (statt ${WUT_MAX}). Aber jeder gegnerische Angriffstreffer macht 1 Schaden mehr.`,
+    short: () => `Wut bis ${WUT_MAX_BERSERK}<br>+1 Schaden erl.`
+  },
+  siede: {
+    scale: ['alt'],
+    run: e => { const w = C.P.wut; if (w >= e.min) addWut(w); else addWut(e.alt); },
+    txt: e => `Hast du ${e.min} Wut oder mehr: Verdopple deine Wut (bis zum Höchstwert). Sonst: Erhalte ${e.alt} Wut.`,
+    short: e => `Ab ${e.min} Wut:<br>Wut ×2`
+  },
+  blockPlusWut: {
+    scale: ['v'],
+    run: (e, g) => g.addBlock(e.v + C.P.wut),
+    txt: e => `Erhalte ${e.v} Block plus so viel Block, wie du Wut hast. Die Wut bleibt.` + (C ? ` Gerade: ${e.v + C.P.wut} Block.` : ''),
+    short: e => `${e.v} Block<br>+ deine Wut`
+  },
+  rueck: {
+    scale: ['v'],
+    run: e => { C.P.rueck += e.v; fl('p', 'Rückschlag', '#ff8a5a'); },
+    txt: e => `Status bis zum Ende des Kampfes: Jedes Mal, wenn deine Dornen einen Gegner treffen, erhältst du ${e.v} Wut. Mehrfach gespielt wirkt es mehrfach.`,
+    short: e => `Dornentreffer:<br>+${e.v} Wut`
+  },
+  eisernzorn: {
+    scale: [],
+    run: e => { C.P.eisernzorn = e.min; fl('p', 'Eiserner Zorn', '#ff8a5a'); },
+    txt: e => `Status bis zum Ende des Kampfes: Hast du am Ende deines Zuges mindestens ${e.min} Block, sinkt deine Wut nicht.`,
+    short: e => `Ab ${e.min} Block:<br>Wut bleibt`
   },
   trotz: {
     scale: [],

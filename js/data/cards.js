@@ -6,6 +6,9 @@
    basic : true = Grundkarte, erscheint nicht als Belohnung
    combo : true = Kombokarte von Haus aus (siehe COMBO_BONUS in combat.js)
    status: true = Statuskarte: wirkt bis Kampfende und ist danach für diesen Kampf weg (nicht auf die Ablage)
+   wut   : Zahl = kostet zusätzlich so viel Wut (ohne genug Wut nicht spielbar)
+   noWut : true = gibt keine Wut über Kampfeslust (Zornesentladung)
+   once  : true = verschwindet nach dem Ausspielen für den Rest des Kampfes (wie Statuskarte, aber kein Dauer-Effekt)
    Mana-Karten (t:'mana') haben keine Kosten und keine fx: sie geben jede Runde 1 Mana ihrer Farbe. */
 const TYPE = { atk: 'Angriff', def: 'Verteidigung', skill: 'Fähigkeit', mana: 'Mana' };
 
@@ -38,6 +41,17 @@ const CARDS = {
   /* Rot: weitere */
   blutgeleckt: { n: 'Blut geleckt', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'blutgeleckt', heal: 5, wut: 2, alt: 1 }] },
   spalten:     { n: 'Spalten', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'spalten' }] },
+  /* Rot: Wut-Build und Kombo (0.11.0) */
+  kettenhieb:  { n: 'Kettenhieb', c: 'R', t: 'atk', cost: {}, combo: true, fx: [{ do: 'dmg', v: 4 }, { do: 'wut', v: 1 }] },
+  zornparade:  { n: 'Zornige Parade', c: 'R', t: 'def', cost: {}, combo: true, fx: [{ do: 'block', v: 4 }, { do: 'wut', v: 2 }] },
+  anlauf:      { n: 'Anlauf', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'anlauf' }] },
+  schlussakkord:{ n: 'Schluss­akkord', c: 'R', t: 'atk', cost: { R: 1, A: 1 }, combo: true, fx: [{ do: 'finale', v: 8, per: 4 }] },
+  entladung:   { n: 'Zornes­entladung', c: 'R', t: 'atk', cost: { R: 1, A: 1 }, noWut: true, fx: [{ do: 'entladung', v: 3 }] },
+  blutschild:  { n: 'Blutiger Schild', c: 'R', t: 'def', cost: {}, wut: 5, fx: [{ do: 'block', v: 18 }] },
+  wutopfer:    { n: 'Wutopfer', c: 'R', t: 'skill', cost: {}, wut: 4, fx: [{ do: 'draw', v: 2 }, { do: 'manaGain', col: 'R', v: 1 }] },
+  zorn:        { n: 'Unbändiger Zorn', c: 'R', t: 'skill', cost: { R: 2, A: 1 }, status: true, fx: [{ do: 'zorn' }] },
+  berserker:   { n: 'Berserker', c: 'R', t: 'skill', cost: { R: 2 }, status: true, fx: [{ do: 'berserk' }] },
+  siedepunkt:  { n: 'Siedepunkt', c: 'R', t: 'skill', cost: { R: 1 }, fx: [{ do: 'siede', min: 10, alt: 3 }] },
   wahrerkrieger:{ n: 'Wahrer Krieger', c: 'R', t: 'skill', cost: { R: 2, A: 2 }, status: true, fx: [{ do: 'krieger' }] },
 
   /* --- Grün: Verteidigung, Dornen --- */
@@ -49,9 +63,34 @@ const CARDS = {
   moos:        { n: 'Moos­geflecht', c: 'G', t: 'def', cost: {}, fx: [{ do: 'block', v: 5 }, { do: 'draw', v: 1 }] },
   schildramme: { n: 'Schildramme', c: 'G', t: 'atk', cost: { G: 1, A: 1 }, fx: [{ do: 'dmgFromBlock', pct: 50 }] },
   dornenhieb:  { n: 'Dornenhieb', c: 'G', t: 'atk', cost: { G: 1 }, fx: [{ do: 'dmg', v: 6 }, { do: 'thorns', v: 2 }] },
+  /* Grün: weitere (0.9.0) */
+  verfestigen: { n: 'Verfestigen', c: 'G', t: 'skill', cost: { G: 1, A: 1 }, status: true, fx: [{ do: 'festig', v: 5 }] },
+  dornenschuss:{ n: 'Dornen­schuss', c: 'G', t: 'atk', cost: { G: 1 }, fx: [{ do: 'dmg', v: 5, hits: 2 }] },
+  barrikade:   { n: 'Barrikade', c: 'G', t: 'def', cost: { G: 1, A: 1 }, fx: [{ do: 'blockDouble' }] },
+  reinigung:   { n: 'Reinigung', c: 'G', t: 'skill', cost: { G: 1, A: 1 }, fx: [{ do: 'cleanse' }] },
+  eichenhaut:  { n: 'Eichenhaut', c: 'G', t: 'skill', cost: { G: 2 }, fx: [{ do: 'oak', v: 3 }] },
+  dornenhaut:  { n: 'Dornenhaut', c: 'G', t: 'skill', cost: { G: 2 }, fx: [{ do: 'blockToThorns', pct: 50 }] },
+  /* Grün: Ausdauer (0.10.0) */
+  jahresringe: { n: 'Jahresringe', c: 'G', t: 'skill', cost: { G: 1, A: 1 }, status: true, fx: [{ do: 'ringe', v: 1 }] },
+  moospolster: { n: 'Moos­polster', c: 'G', t: 'def', cost: {}, fx: [{ do: 'blockPerTurn', v: 4, max: 6 }] },
+  geduld:      { n: 'Geduld', c: 'G', t: 'skill', cost: { G: 1 }, fx: [{ do: 'geduld' }] },
+  stachelwall: { n: 'Stachel­wall', c: 'G', t: 'def', cost: { G: 1, A: 1 }, fx: [{ do: 'block', v: 12 }, { do: 'thorns', v: 2 }] },
+  verwurzelt:  { n: 'Verwurzelt', c: 'G', t: 'skill', cost: { G: 2, A: 1 }, status: true, fx: [{ do: 'wurzel', v: 2 }] },
+  tiefewurzeln:{ n: 'Tiefe Wurzeln', c: 'G', t: 'skill', cost: { G: 2 }, status: true, fx: [{ do: 'tiefwurzel' }] },
+  borkenschutz:{ n: 'Borken­schutz', c: 'G', t: 'skill', cost: { G: 2 }, status: true, fx: [{ do: 'borke' }] },
+  dornenwucht: { n: 'Dornen­wucht', c: 'G', t: 'atk', cost: { G: 1 }, fx: [{ do: 'dmgFromThorns', pct: 200 }] },
+  lebenssaft:  { n: 'Lebenssaft', c: 'G', t: 'skill', cost: { G: 2 }, once: true, fx: [{ do: 'saft', per: 5 }] },
+  uralteeiche: { n: 'Uralte Eiche', c: 'G', t: 'skill', cost: { G: 3, A: 1 }, status: true, fx: [{ do: 'eiche', v: 2 }] },
+  absolut:     { n: 'Absolute Vertei­digung', c: 'G', t: 'def', cost: { G: 2, A: 2 }, fx: [{ do: 'block', v: 52 }, { do: 'thorns', v: 5 }, { do: 'absolut' }] },
 
   /* --- Mischkarten --- */
-  wildwurzel:  { n: 'Wilde Wurzel', c: 'RG', t: 'atk', cost: { R: 1, G: 1 }, fx: [{ do: 'dmg', v: 10 }, { do: 'block', v: 10 }] }
+  wildwurzel:  { n: 'Wilde Wurzel', c: 'RG', t: 'atk', cost: { R: 1, G: 1 }, fx: [{ do: 'dmg', v: 10 }, { do: 'block', v: 10 }] },
+  /* Mischkarten: Wut trifft Verteidigung (0.12.0) */
+  stachelfaust:{ n: 'Stachel­faust', c: 'RG', t: 'atk', cost: { R: 1, G: 1 }, combo: true, fx: [{ do: 'dmg', v: 5 }, { do: 'thorns', v: 1 }] },
+  wutpanzer:   { n: 'Wutpanzer', c: 'RG', t: 'def', cost: { R: 1, G: 1 }, fx: [{ do: 'blockPlusWut', v: 6 }] },
+  zornwall:    { n: 'Zorniger Wall', c: 'RG', t: 'def', cost: { G: 1 }, wut: 5, fx: [{ do: 'block', v: 14 }, { do: 'thorns', v: 3 }] },
+  rueckschlag: { n: 'Rück­schlag', c: 'RG', t: 'skill', cost: { R: 1, G: 1 }, status: true, fx: [{ do: 'rueck', v: 1 }] },
+  eisernzorn:  { n: 'Eiserner Zorn', c: 'RG', t: 'skill', cost: { R: 2, G: 2 }, status: true, fx: [{ do: 'eisernzorn', min: 10 }] }
 };
 
 /* SCHMIEDE-MODIFIKATOREN: Karte wird stärker, hat aber einen Nachteil. Optik: CSS-Klasse .m-<id> */

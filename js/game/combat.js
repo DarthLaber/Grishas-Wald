@@ -1,15 +1,24 @@
 /* KAMPF-LOGIK (ohne Darstellung – die steckt in ui/combat-view.js).
    Wichtige Zahlen stehen oben als Konstanten. */
 const HAND_START = 5, DRAW_PER_TURN = 2, HAND_MAX = 7, FIELD_MAX = 8;  /* FIELD_MAX: höchstens so viele Quellen liegen aus */
+const WUT_MAX_BERSERK = 35, BERSERK_DMG = 1;   /* Berserker: höherer Wut-Höchstwert, +1 erlittener Schaden pro Treffer */
 const WUT_MAX = 25, WUT_PER_POINT = 0.10, WUT_DECAY = 2, TROTZ_PER_WUT = 3;
 const BLOOD_COST = 3;
 /* Gegner-Statuswerte */
 const RANKEN_DMG = 2;          /* Schaden pro gespielter Karte je Ranken-Punkt */
 const KRAFTLOS_MULT = 0.5;     /* Block-Faktor bei Kraftlos */
 const CONFUSE_SELF = 0.25;     /* Chance, dass ein verwirrter Gegner sich selbst trifft */
-const HP_GROWTH = 0.03;        /* Gegner-LP: +3 % pro Station (Station 1 = Werte aus enemies.js) */
+const HP_GROWTH = 0.03;
+/* Eichenhaut: Schaden gegen dich ×0,5 (abgerundet), Feuerschaden ×2 */
+const THORNS_MAX = 20;          /* Höchstwert für deine Dornen */
+const EICHE_COLOR = 'G';       /* Uralte Eiche: Karten dieser Farbe geben Block */
+const OAK_MULT = 0.5, OAK_FIRE_MULT = 2;
+function oakDmg(d, fire) { if (!C.P.oak) return d; return fire ? d * OAK_FIRE_MULT : Math.floor(d * OAK_MULT); }
+const enemyIsFire = () => C.E.D.col === 'R';        /* Gegner-LP: +3 % pro Station (Station 1 = Werte aus enemies.js) */
 /* KOMBO: Faktor für die 1., 2., 3. (… und jede weitere) Kombokarte in Folge. Mit Relikt Fokusring: COMBO_BONUS_RING. */
 const COMBO_BONUS = [1, 1.7, 2.5], COMBO_BONUS_RING = [1, 1.9, 2.7, 3];
+const wutMax = () => C && C.P.berserk ? WUT_MAX_BERSERK : WUT_MAX;
+const wutDecay = () => C.P.zorn ? 1 : WUT_DECAY;
 const comboTable = () => hasR('fokusring') ? COMBO_BONUS_RING : COMBO_BONUS;
 const comboMultNext = () => { const t = comboTable(); return t[Math.min(C.P.combo, t.length - 1)]; };
 function comboText() {
@@ -46,7 +55,7 @@ const emptyPool = () => Object.fromEntries(Object.keys(COLORS).map(k => [k, 0]))
 
 function startCombat(kind, row) {
   const E = mkEnemy(kind, row);
-  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0, krieger: 0,
+  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, chain: 0, zorn: false, berserk: false, rueck: 0, eisernzorn: 0, konz: 0, krieger: 0, festig: 0, oak: 0, absolut: false, ringe: 0, wurzel: 0, tiefwurzel: false, borke: false, eiche: 0,
              ranken: 0, frost: 0, poison: 0, kraftlos: 0, confuse: 0, charm: false, enrage: false, fast: 0 },
         frozen: [],
         draw: shuffle(run.deck.map(c => ({ ...c }))), hand: [], disc: [], exile: [], field: [], pool: emptyPool(),
@@ -75,15 +84,19 @@ function blockFirst(who, d, name, col) {
 
 function startTurn() {
   C.turn++; const P = C.P; P.trotz = false;
+  if (P.oak > 0) P.oak--;
   if (P.burn > 0) {
-    blockFirst('p', P.burn, 'Brand', '#ff9a3a'); C.shake = 'p'; P.burn--;
+    blockFirst('p', oakDmg(P.burn, true), 'Brand', '#ff9a3a'); C.shake = 'p'; P.burn--;
     if (run.hp <= 0) { renderCombat(); return lose(); }
   }
   if (P.poison > 0) {
-    run.hp -= P.poison; fl('p', '-' + P.poison + ' Gift', '#b6e05a'); C.shake = 'p';
+    const pd = oakDmg(P.poison, false); C.shake = 'p';
+    if (P.borke) blockFirst('p', pd, 'Gift', '#b6e05a'); else { run.hp -= pd; fl('p', '-' + pd + ' Gift', '#b6e05a'); }
     if (run.hp <= 0) { renderCombat(); return lose(); }
   }
   if (P.konz > 0) addWut(P.konz);
+  if (P.festig > 0) G.addBlock(P.festig);
+  if (P.ringe > 0) addThorns(P.ringe);
   /* Eingefroren: so viele zufällige Quellen geben in dieser Runde kein Mana */
   C.frozen = shuffle(C.field.map((_, i) => i)).slice(0, P.frost); P.frost = 0;
   if (C.frozen.length) fl('p', C.frozen.length + ' Quelle' + (C.frozen.length > 1 ? 'n' : '') + ' gefroren', '#bfe8ff');
@@ -114,7 +127,7 @@ function pay(k) {
 function playable(c) {
   const d = CARDS[c.id];
   if (d.t === 'mana') return !C.land && C.field.length < FIELD_MAX;
-  return !typeBlocked(d) && canPay(costOf(c));
+  return !typeBlocked(d) && canPay(costOf(c)) && C.P.wut >= (d.wut || 0);
 }
 
 /* Kampf-API für Effekt-Bausteine */
@@ -133,15 +146,16 @@ const G = {
       d = Math.max(0, d * mult);
       const ab = Math.min(E.block, d); E.block -= ab; E.hp -= d - ab;
       fl('e', d - ab > 0 ? '-' + (d - ab) : 'Block', '#ffd6c8');
-      if (E.thorns > 0) blockFirst('p', E.thorns, 'Dornen', '#9fd66d');
+      if (E.thorns > 0) blockFirst('p', oakDmg(E.thorns, false), 'Dornen', '#9fd66d');
     }
     C.shake = 'e';
   },
-  addBlock(n) { if (C.P.kraftlos) n = Math.floor(n * KRAFTLOS_MULT); C.P.block += n; fl('p', '+' + n + ' Block', '#a5cdee'); }
+  addBlock(n) { if (C.P.kraftlos && !C.P.eiche) n = Math.floor(n * KRAFTLOS_MULT); C.P.block += n; fl('p', '+' + n + ' Block', '#a5cdee'); }
 };
-function addWut(n) { const P = C.P, o = P.wut; P.wut = Math.min(WUT_MAX, P.wut + n); if (P.wut > o) fl('p', '+' + (P.wut - o) + ' Wut', '#ff8a5a'); }
-function previewDmg(base) {
-  const P = C.P, E = C.E; let d = Math.floor((base + P.str) * (1 + P.wut * WUT_PER_POINT));
+function addThorns(n) { const P = C.P, o = P.thorns; P.thorns = Math.min(THORNS_MAX, P.thorns + n); fl('p', P.thorns > o ? '+' + (P.thorns - o) + ' Dornen' : 'Dornen voll', '#9fd66d'); }
+function addWut(n) { const P = C.P, o = P.wut; P.wut = Math.min(wutMax(), P.wut + n); if (P.wut > o) fl('p', '+' + (P.wut - o) + ' Wut', '#ff8a5a'); }
+function previewDmg(base, noWut = false) {
+  const P = C.P, E = C.E; let d = Math.floor((base + P.str) * (1 + (noWut ? 0 : P.wut) * WUT_PER_POINT));
   if (P.weak) d = Math.floor(d * .75); if (E.vul) d = Math.floor(d * 1.5); return d;
 }
 
@@ -160,22 +174,24 @@ function playCard(i) {
   }
   if (typeBlocked(d)) return toast(typeBlocked(d));
   const k = costOf(c); if (!canPay(k)) return toast('Nicht genug Mana.');
-  pay(k); C.hand.splice(i, 1); C.sel = null;
+  if (C.P.wut < (d.wut || 0)) return toast('Nicht genug Wut (' + d.wut + ' nötig).');
+  pay(k); if (d.wut) { C.P.wut -= d.wut; fl('p', '-' + d.wut + ' Wut', '#ff8a5a'); } C.hand.splice(i, 1); C.sel = null;
   if (C.P.fast > 0) C.P.fast--;
   if (C.P.ranken > 0) {
-    const r = C.P.ranken * RANKEN_DMG, ab = Math.min(C.P.block, r); C.P.block -= ab; run.hp -= r - ab;
+    const r = oakDmg(C.P.ranken * RANKEN_DMG, false), ab = Math.min(C.P.block, r); C.P.block -= ab; run.hp -= r - ab;
     fl('p', r - ab > 0 ? '-' + (r - ab) + ' Ranken' : 'Ranken geblockt', '#7fc04a'); C.shake = 'p';
   }
-  if (c.mod === 'blut') { run.hp -= BLOOD_COST; fl('p', '-' + BLOOD_COST + ' Blutpreis', '#ff6a5a'); }
+  if (c.mod === 'blut') { const bc = oakDmg(BLOOD_COST, false); run.hp -= bc; fl('p', '-' + bc + ' Blutpreis', '#ff6a5a'); }
   let cm = 1;
   if (isCombo(c)) {
-    cm = comboMultNext(); C.P.combo = Math.min(comboTable().length, C.P.combo + 1);
+    cm = comboMultNext(); C.P.combo = Math.min(comboTable().length, C.P.combo + 1); C.chainBefore = C.P.chain; C.P.chain++;
     if (cm > 1) fl('p', 'Kombo ×' + fmtX(cm), '#ffd76a');
-  } else if (C.P.combo) { C.P.combo = 0; fl('p', 'Kombo vorbei', '#b0a080'); }
+  } else { C.P.chain = 0; if (C.P.combo) { C.P.combo = 0; fl('p', 'Kombo vorbei', '#b0a080'); } }
   for (const e of cardFx(c, cm)) { EFFECTS[e.do].run(e, G); if (C.E.hp <= 0) break; }
   if (c.mod === 'heiss') addWut(1);
+  if (C.P.eiche && cardColors(d).includes(EICHE_COLOR) && C.E.hp > 0) G.addBlock(C.P.eiche);
   const sk = hero().skill; if (sk.onCardPlayed) sk.onCardPlayed(c, d);
-  (c.mod === 'einmal' || d.status ? C.exile : C.disc).push(c);
+  (c.mod === 'einmal' || d.status || d.once ? C.exile : C.disc).push(c);
   renderCombat();
   if (run.hp <= 0) lose(); else if (C.E.hp <= 0) win();
 }
@@ -208,8 +224,9 @@ async function enemyPhase() {
   P.ranken = Math.max(0, P.ranken - 1); P.poison = Math.max(0, P.poison - 1); P.kraftlos = Math.max(0, P.kraftlos - 1);
   P.confuse = Math.max(0, P.confuse - 1); P.charm = false; P.enrage = false; C.frozen = [];
   C.hand.forEach(c => { delete c.hid; });
-  if (P.wut > 0) { const l = Math.min(WUT_DECAY, P.wut); P.wut -= l; fl('p', '-' + l + ' Wut', '#b07a5a'); }
-  if (P.combo && !hasR('eisernerwille')) P.combo = 0;
+  if (P.eisernzorn && P.block >= P.eisernzorn) { if (P.wut > 0) fl('p', 'Wut bleibt', '#ff8a5a'); }
+  else if (P.wut > 0) { const l = Math.min(wutDecay(), P.wut); P.wut -= l; fl('p', '-' + l + ' Wut', '#b07a5a'); }
+  if (!hasR('eisernerwille')) { P.combo = 0; P.chain = 0; }
   renderCombat(); await sleep(400);
   for (const act of E.intents) {
     for (const e of act) {
@@ -220,14 +237,20 @@ async function enemyPhase() {
     }
     await sleep(200);
   }
+  /* Verwurzelt: Block hat den Gegnerzug überstanden → Dornen */
+  if (P.wurzel > 0 && P.block > 0) addThorns(P.wurzel);
+  /* Absolute Verteidigung: nach dem Gegnerzug werden alle Dornen zu Block (1:1) */
+  if (P.absolut) { P.absolut = false; if (P.thorns > 0) { P.block += P.thorns; fl('p', P.thorns + ' Dornen → Block', '#a5cdee'); P.thorns = 0; renderCombat(); await sleep(300); } }
   P.vul = Math.max(0, P.vul - 1); E.weak = Math.max(0, E.weak - 1);
   E.wut = Math.max(0, E.wut - WUT_DECAY); E.confuse = Math.max(0, E.confuse - 1);
   if (E.kind === 'boss' && !E.phase2 && E.hp < E.max / 2) { E.phase2 = true; banner(E.D.rage); }
   nextIntents(E); C.busy = false; startTurn();
 }
-function enemyAtk(e) {
+/* Schaden eines Gegnerangriffs. self = true: Gegner trifft sich selbst (Verwirrt) – dann zählen Verwundbar und Eichenhaut nicht. */
+function enemyAtk(e, self = false) {
   const E = C.E; let d = Math.floor((Math.max(1, e.v + E.add) + E.str) * (1 + E.wut * WUT_PER_POINT));
-  if (E.weak) d = Math.floor(d * .75); if (C.P.vul) d = Math.floor(d * 1.5); return d;
+  if (E.weak) d = Math.floor(d * .75); if (self) return d;
+  if (C.P.vul) d = Math.floor(d * 1.5); if (C.P.berserk) d += BERSERK_DMG; return oakDmg(d, enemyIsFire());
 }
 /* Ein Treffer auf den Spieler (Block fängt ab, Dornen schlagen zurück). raw = fester Schaden ohne Gegner-Boni. */
 async function hitPlayer(d) {
@@ -235,7 +258,7 @@ async function hitPlayer(d) {
   if (P.trotz && ab > 0) { P.tacc += ab; const w = Math.floor(P.tacc / TROTZ_PER_WUT); if (w) { P.tacc -= w * TROTZ_PER_WUT; addWut(w); } }
   if (d - ab > 0 && P.konz) { P.konz = 0; fl('p', 'Konzentration verloren', '#b07a5a'); }
   run.hp -= d - ab; fl('p', d - ab > 0 ? '-' + (d - ab) : 'Geblockt', '#ffd6c8'); C.shake = 'p';
-  if (P.thorns > 0) blockFirst('e', P.thorns, 'Dornen', '#9fd66d');
+  if (P.thorns > 0) { blockFirst('e', P.thorns, 'Dornen', '#9fd66d'); if (P.rueck) addWut(P.rueck); }
   renderCombat(); await sleep(280);
 }
 async function doEnemyEffect(e) {
@@ -244,11 +267,11 @@ async function doEnemyEffect(e) {
     case 'atk':
       for (let i = 0; i < (e.n || 1); i++) {
         if (run.hp <= 0 || E.hp <= 0) break;
-        if (E.confuse > 0 && Math.random() < CONFUSE_SELF) { const d = enemyAtk(e); E.hp -= d; fl('e', 'Verwirrt! -' + d, '#e8c45a'); C.shake = 'e'; renderCombat(); await sleep(280); continue; }
+        if (E.confuse > 0 && Math.random() < CONFUSE_SELF) { const d = enemyAtk(e, true); E.hp -= d; fl('e', 'Verwirrt! -' + d, '#e8c45a'); C.shake = 'e'; renderCombat(); await sleep(280); continue; }
         await hitPlayer(enemyAtk(e));
       }
       break;
-    case 'eatweak': { const v = P.weak; P.weak = 0; if (v > 0) { fl('p', 'Schwäche frisst', '#d0a6f4'); await hitPlayer(v); } else fl('e', 'Nichts zu fressen', '#b0a080'); break; }
+    case 'eatweak': { const v = P.weak; P.weak = 0; if (v > 0) { fl('p', 'Schwäche frisst', '#d0a6f4'); await hitPlayer(oakDmg(v, false)); } else fl('e', 'Nichts zu fressen', '#b0a080'); break; }
     case 'eatburn': { const v = P.burn; P.burn = 0; E.hp = Math.min(E.max, E.hp + v); fl('e', v ? '+' + v + ' LP (Brand)' : 'Kein Brand', '#8fe08a'); break; }
     case 'self': E.hp -= e.v; fl('e', '-' + e.v + ' selbst', '#ff9a3a'); C.shake = 'e'; break;
     case 'rest': fl('e', 'Erholt sich', '#b0a080'); break;
@@ -269,7 +292,7 @@ async function doEnemyEffect(e) {
     case 'vul': P.vul += e.v; fl('p', 'Verwundbar', '#d0a6f4'); break;
     case 'burn': P.burn += e.v; fl('p', '+' + e.v + ' Brand', '#ff9a3a'); break;
     case 'heal': { const v = e.v + E.addB; E.hp = Math.min(E.max, E.hp + v); fl('e', '+' + v + ' LP', '#8fe08a'); break; }
-    case 'brk': { const l = P.block - Math.floor(P.block / 2); P.block -= l; fl('p', 'Zerschmettert! -' + l + ' Block', '#ff6a5a'); C.shake = 'p'; break; }
+    case 'brk': { const l = P.tiefwurzel ? Math.ceil(P.block / 4) : P.block - Math.floor(P.block / 2); P.block -= l; fl('p', 'Zerschmettert! -' + l + ' Block', '#ff6a5a'); C.shake = 'p'; break; }
   }
 }
 /* [CSS-Klasse, Symbol, Kurztext, Erklärung] für die Absichtsanzeige */
@@ -283,7 +306,7 @@ function intentInfo(e) {
     case 'vul': return ['i-deb', 'skull', 'Verw ' + e.v, `Macht dich ${e.v} Runde(n) verwundbar: Du erleidest 50 % mehr Schaden.`];
     case 'burn': return ['i-atk', 'fire', '' + e.v, `Brand ${e.v}: Zu Beginn deines Zuges so viel Schaden (dein Block fängt zuerst ab), danach sinkt der Brand um 1.`];
     case 'heal': return ['i-heal', 'heart', '+' + (e.v + E.addB), `Heilt sich um ${e.v + E.addB} LP.`];
-    case 'brk': return ['i-atk', 'anvil', '½', 'Zerschmettern: halbiert deinen Block.'];
+    case 'brk': return C.P.tiefwurzel ? ['i-atk', 'anvil', '¼', 'Zerschmettern: nimmt dir ein Viertel deines Blocks (Tiefe Wurzeln).'] : ['i-atk', 'anvil', '½', 'Zerschmettern: halbiert deinen Block.'];
     case 'eatweak': { const v = Math.max(0, C.P.weak - 1); return ['i-atk', 'sword', 'Schw→' + v, `Frisst deine Schwäche und verursacht so viel Schaden (gerade ${v}).`]; }
     case 'eatburn': return ['i-heal', 'heart', 'Brand→LP', 'Nimmt dir alles Verbrennen (Brand) weg und heilt sich um denselben Wert.'];
     case 'self': return ['i-deb', 'fire', 'selbst −' + e.v, `Verletzt sich selbst um ${e.v} LP.`];

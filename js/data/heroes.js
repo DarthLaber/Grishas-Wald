@@ -11,7 +11,7 @@ const HEROES = {
     deck: ['manaR', 'manaR', 'manaR', 'manaG', 'manaG', 'manaG', 'schlag', 'schlag', 'schlag', 'abwehr', 'abwehr', 'abwehr', 'doppelhieb', 'rinde'],
     skill: {
       n: 'Kampfeslust', d: 'Jeder gespielte Angriff gibt dir 1 Wut.',
-      onCardPlayed: (card, def) => { if (def.t === 'atk') addWut(1); }
+      onCardPlayed: (card, def) => { if (def.t === 'atk' && !def.noWut) addWut(1); }
     }
   }
 };

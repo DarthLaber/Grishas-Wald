@@ -58,7 +58,7 @@ function renderCombat() {
   /* Held */
   const pz = h('div', 'pzone'), ps = h('div'); ps.id = 'psp'; ps.appendChild(sprImg(H.spr, 4));
   const pst = [stat('s-blk', 'Block fängt Schaden ab und bleibt über Runden erhalten. Zerschmettern halbiert ihn.', 'Block ' + P.block),
-    stat('s-wut', `Wut ${P.wut}/${WUT_MAX}: Deine Angriffe machen +${P.wut * 10} % Schaden. Am Ende deines Zuges sinkt die Wut um ${WUT_DECAY}.`, `Wut ${P.wut} · +${P.wut * 10}%`),
+    stat('s-wut', `Wut ${P.wut}/${wutMax()}: Deine Angriffe machen +${P.wut * 10} % Schaden. Am Ende deines Zuges sinkt die Wut um ${wutDecay()}.`, `Wut ${P.wut} · +${P.wut * 10}%`),
     stat('s-skl', `<b>${H.n} – ${H.skill.n}</b><br>${H.skill.d}`, H.skill.n)];
   if (P.thorns) pst.push(stat('s-thr', `Dornen: Jeder gegnerische Treffer fügt dem Angreifer ${P.thorns} Schaden zu (sein Block fängt zuerst ab).`, 'Dornen ' + P.thorns));
   if (P.str) pst.push(stat('s-str', `Kraft: +${P.str} Schaden pro Treffer.`, 'Kraft ' + P.str));
@@ -77,6 +77,18 @@ function renderCombat() {
   if (P.konz) pst.push(stat('s-wut', `Konzentrierte Wut: Zu Beginn jeder Runde +${P.konz} Wut. Endet, sobald dich ein Gegnerangriff verletzt (Schaden durch den Block).`, 'Konzentr. +' + P.konz));
   if (P.combo) pst.push(stat('s-kmb', `Kombo ${P.combo}: Deine nächste Kombokarte wirkt ×${fmtX(comboMultNext())}. ${comboText()}`, 'Kombo ' + P.combo));
   if (P.krieger) pst.push(stat('s-wut', `Wahrer Krieger: Deine Angriffe kosten ${P.krieger} Mana weniger (zuerst beliebiges, nie unter 0). Bis zum Ende des Kampfes.`, 'Krieger −' + P.krieger));
+  if (P.festig) pst.push(stat('s-blk', `Verfestigt: Zu Beginn jeder Runde +${P.festig} Block. Bis zum Ende des Kampfes.`, 'Verfestigt +' + P.festig));
+  if (P.oak) pst.push(stat('s-str', `Eichenhaut ${P.oak}: Schaden gegen dich wird halbiert, Feuerschaden (Brand, Angriffe von Feuer-Gegnern) aber verdoppelt. Sinkt zu Beginn deiner Runde um 1.`, 'Eichenhaut ' + P.oak));
+  if (P.ringe) pst.push(stat('s-thr', `Jahresringe: Zu Beginn jeder Runde +${P.ringe} Dornen (höchstens ${THORNS_MAX}).`, 'Ringe +' + P.ringe));
+  if (P.wurzel) pst.push(stat('s-thr', `Verwurzelt: Hast du nach dem Gegnerzug noch Block, +${P.wurzel} Dornen.`, 'Verwurzelt +' + P.wurzel));
+  if (P.tiefwurzel) pst.push(stat('s-blk', 'Tiefe Wurzeln: Zerschmettern nimmt nur ein Viertel deines Blocks.', 'Tiefe Wurzeln'));
+  if (P.borke) pst.push(stat('s-blk', 'Borkenschutz: Dein Block fängt auch Gift ab.', 'Borke'));
+  if (P.eiche) pst.push(stat('s-blk', `Uralte Eiche: Kraftlos wirkt nicht. Jede grüne Karte gibt +${P.eiche} Block.`, 'Eiche +' + P.eiche));
+  if (P.absolut) pst.push(stat('s-blk', 'Absolute Verteidigung: Nach dem nächsten Gegnerzug werden alle deine Dornen zu Block (1 Dorn = 1 Block).', 'Dornen → Block'));
+  if (P.zorn) pst.push(stat('s-wut', 'Unbändiger Zorn: Deine Wut sinkt am Ende deines Zuges nur um 1.', 'Zorn'));
+  if (P.berserk) pst.push(stat('s-deb', `Berserker: Wut bis ${WUT_MAX_BERSERK}, aber jeder gegnerische Angriffstreffer macht ${BERSERK_DMG} Schaden mehr.`, 'Berserker'));
+  if (P.rueck) pst.push(stat('s-wut', `Rückschlag: Jeder Dornentreffer auf den Gegner gibt dir ${P.rueck} Wut.`, 'Rückschlag +' + P.rueck));
+  if (P.eisernzorn) pst.push(stat('s-wut', `Eiserner Zorn: Hast du am Ende deines Zuges mindestens ${P.eisernzorn} Block, sinkt deine Wut nicht.`, 'Eiserner Zorn'));
   if (P.trotz) pst.push(stat('s-wut', `Trotz: Bis zu deinem nächsten Zug gibt dir je ${TROTZ_PER_WUT} abgefangener Schaden 1 Wut.`, 'Trotz'));
   pz.append(ps, h('div', 'pinfo', `<div class="bar"><i style="width:${Math.max(0, run.hp) / run.max * 100}%"></i><b>${Math.max(0, run.hp)} / ${run.max}</b></div><div class="stats">${pst.join('')}</div>`));
 

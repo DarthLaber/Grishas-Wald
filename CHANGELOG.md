@@ -1,5 +1,62 @@
 # Änderungen
 
+## 0.12.1 – Fünf neue Gegnerbilder (17.12.2026)
+- **Neue Bilder:** Alter Troll, Erdwurm, Gnoll, Feuerhexe (Elite) und Kleiner Drache (Elite).
+- Weißer Hintergrund entfernt, auf Spielgröße verkleinert (zusammen etwa 170 KB).
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 11, 7 und 5.
+
+## 0.12.0 – Rot/Grüne Mischkarten (17.12.2026)
+Fünf neue Karten verbinden Wut (Rot) und Verteidigung (Grün):
+- **Stachelfaust** (Kombo): 5 Schaden, +1 Dornen – die Kombo verstärkt beides.
+- **Wutpanzer**: 6 Block plus so viel Block, wie du Wut hast. Die Wut bleibt.
+- **Zorniger Wall** (1 Grün + 5 Wut): 14 Block, 3 Dornen.
+- **Rückschlag** (Status): Jeder Dornentreffer auf den Gegner gibt dir 1 Wut.
+- **Eiserner Zorn** (Status): Hast du am Ende deines Zuges mindestens 10 Block, sinkt deine Wut nicht.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 16, 9 und 9.
+
+## 0.11.0 – Rote Wut- und Kombo-Karten (17.12.2026)
+Kombos lohnen sich mehr, und Wut kann man jetzt gezielt ausgeben. 10 neue rote Karten:
+- **Neu: Karten, die Wut kosten.** Ein Flammenstein mit Zahl zeigt die Wutkosten. Ohne genug Wut ist die Karte nicht spielbar.
+- **Kettenhieb** (Kombo, 0 Mana): 4 Schaden, +1 Wut.
+- **Zornige Parade** (Kombo, 0 Mana): 4 Block, +2 Wut.
+- **Anlauf**: Die nächste Kombokarte wirkt sofort wie die 3. einer Kombo.
+- **Schlussakkord** (Kombo): 8 Schaden, +4 je Kombokarte direkt davor, beendet die Kombo.
+- **Zornesentladung**: verbraucht alle Wut, 3 Schaden je Wutpunkt.
+- **Blutiger Schild** (5 Wut): 18 Block.
+- **Wutopfer** (4 Wut): 2 Karten ziehen, +1 rotes Mana.
+- **Unbändiger Zorn** (Status): Wut sinkt nur noch um 1 pro Runde.
+- **Berserker** (Status): Wut bis 35, aber jeder gegnerische Treffer macht 1 Schaden mehr.
+- **Siedepunkt**: Ab 10 Wut wird die Wut verdoppelt, sonst +3 Wut.
+- Kleinigkeit: „+2 Karten“ statt „+2 Karte“ auf Karten, die mehrere Karten ziehen.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 6, 8 und 7.
+
+## 0.10.0 – Grüne Ausdauer-Karten (17.12.2026)
+Grün wird stärker, je länger ein Kampf dauert. 10 neue Karten:
+- **Jahresringe** (Status): jede Runde +1 Dornen.
+- **Moospolster**: 4 Block, +1 pro Kampfrunde (höchstens +6), kostet nichts.
+- **Geduld**: zieht 1 Karte, ab Runde 4 zwei, ab Runde 7 drei.
+- **Stachelwall**: 12 Block, 2 Dornen.
+- **Verwurzelt** (Status): Hast du nach dem Gegnerzug noch Block, gibt es +2 Dornen.
+- **Tiefe Wurzeln** (Status): Zerschmettern nimmt nur noch ein Viertel deines Blocks.
+- **Borkenschutz** (Status): Dein Block fängt auch Gift ab.
+- **Dornenwucht**: Schaden in Höhe deiner doppelten Dornen.
+- **Lebenssaft**: heilt 1 LP je 5 Block, danach ist die Karte für den Kampf weg.
+- **Uralte Eiche** (Status): Kraftlos wirkt nicht mehr, jede grüne Karte gibt +2 Block.
+- **Neu: Dornen höchstens 20.**
+- Rote Wut-Karten und Mischkarten sind abgesprochen und in DESIGN.md unter „Geplant“ notiert.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 17, 6 und 7.
+
+## 0.9.0 – Sieben neue grüne Karten (17.12.2026)
+- **Verfestigen** (Status): Ab der nächsten Runde bekommst du zu Beginn jeder Runde 5 Block – bis Kampfende.
+- **Dornenschuss**: 2×5 Schaden für 1 Grün.
+- **Barrikade**: verdoppelt deinen Block.
+- **Reinigung**: halbiert alle schlechten Statuswerte (abgerundet), Bezirzt und Erzürnt verschwinden.
+- **Eichenhaut**: 3 Runden lang nimmst du nur halben Schaden – aber Feuer (Brand und Angriffe von Feuer-Gegnern) trifft doppelt. Stapelbar.
+- **Dornenhaut**: verwandelt deinen ganzen Block in Dornen (die Hälfte, abgerundet).
+- **Absolute Verteidigung**: 52 Block und 5 Dornen; nach dem nächsten Gegnerzug werden alle deine Dornen zu Block.
+- Neue Anzeigen am Helden: Verfestigt, Eichenhaut, Dornen → Block. Die Gegner-Absicht zeigt den Schaden schon mit Eichenhaut an.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 14, 9 und 7.
+
 ## 0.8.2 – Stärkerer Held (13.12.2026)
 - **Mehr Quellen:** Bis zu 8 Quellen statt 5 können ausliegen (Mana-Felder etwas kleiner, damit alles in eine Zeile passt).
 - **Quelle abwählen:** Gelegte Quelle antippen → Sicherheitsabfrage → sie ist für den Rest des Kampfes weg (danach wieder im Deck). Ihr Platz wird frei, du darfst wie gewohnt eine Quelle pro Runde legen.
