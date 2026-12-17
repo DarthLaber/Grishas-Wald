@@ -101,6 +101,21 @@ Alle Karten: Schaden und Block +2 gegenüber den ursprünglichen Werten (bei Meh
 | Wahrer Krieger | Status | 2 Rot + 2 beliebig | Bis Kampfende: Angriffe −1 Mana (zuerst beliebiges, nie unter 0), stapelbar |
 - **Statuskarten** (`status:true`): wirken bis Kampfende, landen danach nicht auf der Ablage, sondern sind für den Kampf aus dem Spiel.
 
+## Neue grüne Karten (0.9.0)
+Werte hier schon mit dem +2-Buff (wie in `js/data/cards.js`).
+| Karte | Typ | Kosten | Wirkung |
+|---|---|---|---|
+| Verfestigen | Status | 1 Grün + 1 beliebig | Ab der nächsten Runde zu Beginn jeder Runde +5 Block (nach Brand/Gift; Kraftlos halbiert). Mehrfach gespielt addiert. |
+| Dornenschuss | Angriff | 1 Grün | 2×5 Schaden |
+| Barrikade | Verteidigung | 1 Grün + 1 beliebig | Verdoppelt den Block (bei Kraftlos wird nur der neue Teil halbiert) |
+| Reinigung | Fähigkeit | 1 Grün + 1 beliebig | Halbiert (abgerundet) Schwäche, Verwundbar, Brand, Gift, Ranken, Kraftlos, Verwirrt, Eingefroren; Bezirzt/Erzürnt weg |
+| Eichenhaut | Fähigkeit | 2 Grün | +3 Eichenhaut (siehe unten) |
+| Dornenhaut | Fähigkeit | 2 Grün | Ganzer Block wird zu Dornen, ×0,5 abgerundet; Block danach 0 |
+| Absolute Verteidigung | Verteidigung | 2 Grün + 2 beliebig | 52 Block, 5 Dornen. Einmalig: nach dem nächsten Gegnerzug werden alle Dornen zu Block (1:1), Dornen danach 0 |
+- **Eichenhaut** (Spieler-Status, stapelbar): Solange mindestens 1 Stapel: aller Schaden gegen dich ×0,5 (abgerundet) – Angriffe, Dornen, Ranken, Gift, Blutpreis, Schwachfressen.
+  **Feuerschaden ×2**: dein Brand und alle Angriffe von Feuer-Gegnern (Element Rot). Wird vor dem Block berechnet.
+  Sinkt zu Beginn deiner Runde um 1 (vor dem Brand). 3 Stapel schützen also 3 Gegnerzüge.
+
 ## Balancing (Stand 0.8.0)
 - Gegner-LP: Werte aus enemies.js gelten an Station 1, +3 % pro Station. Zusatz auf Schaden, Block und Heilung: +1 alle 4 Stationen (ab Station 5). Statuswerte wachsen nicht mit.
 - Gegner unter 20 LP ab Station 1, alle anderen ab Station 5. Elites ab Station 6.

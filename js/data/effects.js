@@ -99,6 +99,46 @@ const EFFECTS = {
     txt: () => 'Status bis zum Ende des Kampfes: Deine Angriffe kosten 1 Mana weniger (zuerst beliebiges Mana, nie unter 0). Mehrfach gespielt wirkt es mehrfach.',
     short: () => 'Angriffe<br>−1 Mana'
   },
+  festig: {
+    scale: ['v'],
+    run: e => { C.P.festig += e.v; fl('p', 'Verfestigt', '#9fd66d'); },
+    txt: e => `Status bis zum Ende des Kampfes: Ab deiner nächsten Runde erhältst du zu Beginn jeder Runde ${e.v} Block. Mehrfach gespielt wirkt es mehrfach.`,
+    short: e => `+${e.v} Block<br>pro Runde`
+  },
+  blockDouble: {
+    scale: [],
+    run: (e, g) => { if (C.P.block > 0) g.addBlock(C.P.block); else fl('p', 'Kein Block', '#a5cdee'); },
+    txt: () => 'Verdopple deinen aktuellen Block.',
+    short: () => 'Block<br>verdoppeln'
+  },
+  cleanse: {
+    scale: [],
+    run: () => {
+      const P = C.P;
+      ['weak', 'vul', 'burn', 'poison', 'ranken', 'kraftlos', 'confuse', 'frost'].forEach(k => { P[k] = Math.floor(P[k] / 2); });
+      P.charm = false; P.enrage = false; fl('p', 'Gereinigt', '#bfe8ff');
+    },
+    txt: () => 'Halbiere alle schlechten Statuswerte (abgerundet): Schwäche, Verwundbar, Brand, Gift, Ranken, Kraftlos, Verwirrt, Eingefroren. Bezirzt und Erzürnt verschwinden ganz.',
+    short: () => 'Schlechtes<br>halbieren'
+  },
+  oak: {
+    scale: ['v'],
+    run: e => { C.P.oak += e.v; fl('p', '+' + e.v + ' Eichenhaut', '#c9a46a'); },
+    txt: e => `Erhalte ${e.v} Eichenhaut: Aller Schaden gegen dich wird halbiert – aber Feuerschaden (Brand und Angriffe von Feuer-Gegnern) wird verdoppelt. Sinkt zu Beginn deiner Runde um 1.`,
+    short: e => `+${e.v} Eichen-<br>haut`
+  },
+  blockToThorns: {
+    scale: ['pct'],
+    run: e => { const P = C.P, t = Math.floor(P.block * e.pct / 100); P.block = 0; P.thorns += t; fl('p', 'Block → +' + t + ' Dornen', '#9fd66d'); },
+    txt: e => `Wandle deinen ganzen Block in Dornen um: Du erhältst ${e.pct === 50 ? 'die Hälfte' : e.pct + ' %'} deines Blocks als Dornen (abgerundet). Danach hast du keinen Block mehr.`,
+    short: e => `Block → Dornen<br>(×${fmtX(e.pct / 100)})`
+  },
+  absolut: {
+    scale: [],
+    run: () => { C.P.absolut = true; },
+    txt: () => 'Nach dem nächsten Gegnerzug werden alle deine Dornen in Block umgewandelt (1 Dorn = 1 Block).',
+    short: () => ''  /* passt nicht mehr auf die Karte – steht in der Erklärung */
+  },
   trotz: {
     scale: [],
     run: () => { C.P.trotz = true; },

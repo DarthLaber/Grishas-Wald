@@ -7,7 +7,11 @@ const BLOOD_COST = 3;
 const RANKEN_DMG = 2;          /* Schaden pro gespielter Karte je Ranken-Punkt */
 const KRAFTLOS_MULT = 0.5;     /* Block-Faktor bei Kraftlos */
 const CONFUSE_SELF = 0.25;     /* Chance, dass ein verwirrter Gegner sich selbst trifft */
-const HP_GROWTH = 0.03;        /* Gegner-LP: +3 % pro Station (Station 1 = Werte aus enemies.js) */
+const HP_GROWTH = 0.03;
+/* Eichenhaut: Schaden gegen dich ×0,5 (abgerundet), Feuerschaden ×2 */
+const OAK_MULT = 0.5, OAK_FIRE_MULT = 2;
+function oakDmg(d, fire) { if (!C.P.oak) return d; return fire ? d * OAK_FIRE_MULT : Math.floor(d * OAK_MULT); }
+const enemyIsFire = () => C.E.D.col === 'R';        /* Gegner-LP: +3 % pro Station (Station 1 = Werte aus enemies.js) */
 /* KOMBO: Faktor für die 1., 2., 3. (… und jede weitere) Kombokarte in Folge. Mit Relikt Fokusring: COMBO_BONUS_RING. */
 const COMBO_BONUS = [1, 1.7, 2.5], COMBO_BONUS_RING = [1, 1.9, 2.7, 3];
 const comboTable = () => hasR('fokusring') ? COMBO_BONUS_RING : COMBO_BONUS;
@@ -46,7 +50,7 @@ const emptyPool = () => Object.fromEntries(Object.keys(COLORS).map(k => [k, 0]))
 
 function startCombat(kind, row) {
   const E = mkEnemy(kind, row);
-  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0, krieger: 0,
+  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0, krieger: 0, festig: 0, oak: 0, absolut: false,
              ranken: 0, frost: 0, poison: 0, kraftlos: 0, confuse: 0, charm: false, enrage: false, fast: 0 },
         frozen: [],
         draw: shuffle(run.deck.map(c => ({ ...c }))), hand: [], disc: [], exile: [], field: [], pool: emptyPool(),
@@ -75,15 +79,17 @@ function blockFirst(who, d, name, col) {
 
 function startTurn() {
   C.turn++; const P = C.P; P.trotz = false;
+  if (P.oak > 0) P.oak--;
   if (P.burn > 0) {
-    blockFirst('p', P.burn, 'Brand', '#ff9a3a'); C.shake = 'p'; P.burn--;
+    blockFirst('p', oakDmg(P.burn, true), 'Brand', '#ff9a3a'); C.shake = 'p'; P.burn--;
     if (run.hp <= 0) { renderCombat(); return lose(); }
   }
   if (P.poison > 0) {
-    run.hp -= P.poison; fl('p', '-' + P.poison + ' Gift', '#b6e05a'); C.shake = 'p';
+    const pd = oakDmg(P.poison, false); run.hp -= pd; fl('p', '-' + pd + ' Gift', '#b6e05a'); C.shake = 'p';
     if (run.hp <= 0) { renderCombat(); return lose(); }
   }
   if (P.konz > 0) addWut(P.konz);
+  if (P.festig > 0) G.addBlock(P.festig);
   /* Eingefroren: so viele zufällige Quellen geben in dieser Runde kein Mana */
   C.frozen = shuffle(C.field.map((_, i) => i)).slice(0, P.frost); P.frost = 0;
   if (C.frozen.length) fl('p', C.frozen.length + ' Quelle' + (C.frozen.length > 1 ? 'n' : '') + ' gefroren', '#bfe8ff');
@@ -133,7 +139,7 @@ const G = {
       d = Math.max(0, d * mult);
       const ab = Math.min(E.block, d); E.block -= ab; E.hp -= d - ab;
       fl('e', d - ab > 0 ? '-' + (d - ab) : 'Block', '#ffd6c8');
-      if (E.thorns > 0) blockFirst('p', E.thorns, 'Dornen', '#9fd66d');
+      if (E.thorns > 0) blockFirst('p', oakDmg(E.thorns, false), 'Dornen', '#9fd66d');
     }
     C.shake = 'e';
   },
@@ -163,10 +169,10 @@ function playCard(i) {
   pay(k); C.hand.splice(i, 1); C.sel = null;
   if (C.P.fast > 0) C.P.fast--;
   if (C.P.ranken > 0) {
-    const r = C.P.ranken * RANKEN_DMG, ab = Math.min(C.P.block, r); C.P.block -= ab; run.hp -= r - ab;
+    const r = oakDmg(C.P.ranken * RANKEN_DMG, false), ab = Math.min(C.P.block, r); C.P.block -= ab; run.hp -= r - ab;
     fl('p', r - ab > 0 ? '-' + (r - ab) + ' Ranken' : 'Ranken geblockt', '#7fc04a'); C.shake = 'p';
   }
-  if (c.mod === 'blut') { run.hp -= BLOOD_COST; fl('p', '-' + BLOOD_COST + ' Blutpreis', '#ff6a5a'); }
+  if (c.mod === 'blut') { const bc = oakDmg(BLOOD_COST, false); run.hp -= bc; fl('p', '-' + bc + ' Blutpreis', '#ff6a5a'); }
   let cm = 1;
   if (isCombo(c)) {
     cm = comboMultNext(); C.P.combo = Math.min(comboTable().length, C.P.combo + 1);
@@ -220,14 +226,18 @@ async function enemyPhase() {
     }
     await sleep(200);
   }
+  /* Absolute Verteidigung: nach dem Gegnerzug werden alle Dornen zu Block (1:1) */
+  if (P.absolut) { P.absolut = false; if (P.thorns > 0) { P.block += P.thorns; fl('p', P.thorns + ' Dornen → Block', '#a5cdee'); P.thorns = 0; renderCombat(); await sleep(300); } }
   P.vul = Math.max(0, P.vul - 1); E.weak = Math.max(0, E.weak - 1);
   E.wut = Math.max(0, E.wut - WUT_DECAY); E.confuse = Math.max(0, E.confuse - 1);
   if (E.kind === 'boss' && !E.phase2 && E.hp < E.max / 2) { E.phase2 = true; banner(E.D.rage); }
   nextIntents(E); C.busy = false; startTurn();
 }
-function enemyAtk(e) {
+/* Schaden eines Gegnerangriffs. self = true: Gegner trifft sich selbst (Verwirrt) – dann zählen Verwundbar und Eichenhaut nicht. */
+function enemyAtk(e, self = false) {
   const E = C.E; let d = Math.floor((Math.max(1, e.v + E.add) + E.str) * (1 + E.wut * WUT_PER_POINT));
-  if (E.weak) d = Math.floor(d * .75); if (C.P.vul) d = Math.floor(d * 1.5); return d;
+  if (E.weak) d = Math.floor(d * .75); if (self) return d;
+  if (C.P.vul) d = Math.floor(d * 1.5); return oakDmg(d, enemyIsFire());
 }
 /* Ein Treffer auf den Spieler (Block fängt ab, Dornen schlagen zurück). raw = fester Schaden ohne Gegner-Boni. */
 async function hitPlayer(d) {
@@ -244,11 +254,11 @@ async function doEnemyEffect(e) {
     case 'atk':
       for (let i = 0; i < (e.n || 1); i++) {
         if (run.hp <= 0 || E.hp <= 0) break;
-        if (E.confuse > 0 && Math.random() < CONFUSE_SELF) { const d = enemyAtk(e); E.hp -= d; fl('e', 'Verwirrt! -' + d, '#e8c45a'); C.shake = 'e'; renderCombat(); await sleep(280); continue; }
+        if (E.confuse > 0 && Math.random() < CONFUSE_SELF) { const d = enemyAtk(e, true); E.hp -= d; fl('e', 'Verwirrt! -' + d, '#e8c45a'); C.shake = 'e'; renderCombat(); await sleep(280); continue; }
         await hitPlayer(enemyAtk(e));
       }
       break;
-    case 'eatweak': { const v = P.weak; P.weak = 0; if (v > 0) { fl('p', 'Schwäche frisst', '#d0a6f4'); await hitPlayer(v); } else fl('e', 'Nichts zu fressen', '#b0a080'); break; }
+    case 'eatweak': { const v = P.weak; P.weak = 0; if (v > 0) { fl('p', 'Schwäche frisst', '#d0a6f4'); await hitPlayer(oakDmg(v, false)); } else fl('e', 'Nichts zu fressen', '#b0a080'); break; }
     case 'eatburn': { const v = P.burn; P.burn = 0; E.hp = Math.min(E.max, E.hp + v); fl('e', v ? '+' + v + ' LP (Brand)' : 'Kein Brand', '#8fe08a'); break; }
     case 'self': E.hp -= e.v; fl('e', '-' + e.v + ' selbst', '#ff9a3a'); C.shake = 'e'; break;
     case 'rest': fl('e', 'Erholt sich', '#b0a080'); break;

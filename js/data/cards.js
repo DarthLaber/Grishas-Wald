@@ -49,6 +49,14 @@ const CARDS = {
   moos:        { n: 'Moos­geflecht', c: 'G', t: 'def', cost: {}, fx: [{ do: 'block', v: 5 }, { do: 'draw', v: 1 }] },
   schildramme: { n: 'Schildramme', c: 'G', t: 'atk', cost: { G: 1, A: 1 }, fx: [{ do: 'dmgFromBlock', pct: 50 }] },
   dornenhieb:  { n: 'Dornenhieb', c: 'G', t: 'atk', cost: { G: 1 }, fx: [{ do: 'dmg', v: 6 }, { do: 'thorns', v: 2 }] },
+  /* Grün: weitere (0.9.0) */
+  verfestigen: { n: 'Verfestigen', c: 'G', t: 'skill', cost: { G: 1, A: 1 }, status: true, fx: [{ do: 'festig', v: 5 }] },
+  dornenschuss:{ n: 'Dornen­schuss', c: 'G', t: 'atk', cost: { G: 1 }, fx: [{ do: 'dmg', v: 5, hits: 2 }] },
+  barrikade:   { n: 'Barrikade', c: 'G', t: 'def', cost: { G: 1, A: 1 }, fx: [{ do: 'blockDouble' }] },
+  reinigung:   { n: 'Reinigung', c: 'G', t: 'skill', cost: { G: 1, A: 1 }, fx: [{ do: 'cleanse' }] },
+  eichenhaut:  { n: 'Eichenhaut', c: 'G', t: 'skill', cost: { G: 2 }, fx: [{ do: 'oak', v: 3 }] },
+  dornenhaut:  { n: 'Dornenhaut', c: 'G', t: 'skill', cost: { G: 2 }, fx: [{ do: 'blockToThorns', pct: 50 }] },
+  absolut:     { n: 'Absolute Vertei­digung', c: 'G', t: 'def', cost: { G: 2, A: 2 }, fx: [{ do: 'block', v: 52 }, { do: 'thorns', v: 5 }, { do: 'absolut' }] },
 
   /* --- Mischkarten --- */
   wildwurzel:  { n: 'Wilde Wurzel', c: 'RG', t: 'atk', cost: { R: 1, G: 1 }, fx: [{ do: 'dmg', v: 10 }, { do: 'block', v: 10 }] }

@@ -50,7 +50,7 @@ function costText(c) {
 function shortTxt(c) {
   const d = CARDS[c.id];
   if (d.t === 'mana') return '+1 Mana<br>pro Runde';
-  const cm = comboMultFor(c), fx = cardFx(c, cm).map(e => EFFECTS[e.do].short(e)).slice(0, 3);
+  const cm = comboMultFor(c), fx = cardFx(c, cm).map(e => EFFECTS[e.do].short(e)).filter(Boolean).slice(0, 3);
   return `<span>${fx.join('<br>')}</span>`;
 }
 function fullDesc(c) {

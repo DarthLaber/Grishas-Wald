@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.9.0 – Sieben neue grüne Karten (17.12.2026)
+- **Verfestigen** (Status): Ab der nächsten Runde bekommst du zu Beginn jeder Runde 5 Block – bis Kampfende.
+- **Dornenschuss**: 2×5 Schaden für 1 Grün.
+- **Barrikade**: verdoppelt deinen Block.
+- **Reinigung**: halbiert alle schlechten Statuswerte (abgerundet), Bezirzt und Erzürnt verschwinden.
+- **Eichenhaut**: 3 Runden lang nimmst du nur halben Schaden – aber Feuer (Brand und Angriffe von Feuer-Gegnern) trifft doppelt. Stapelbar.
+- **Dornenhaut**: verwandelt deinen ganzen Block in Dornen (die Hälfte, abgerundet).
+- **Absolute Verteidigung**: 52 Block und 5 Dornen; nach dem nächsten Gegnerzug werden alle deine Dornen zu Block.
+- Neue Anzeigen am Helden: Verfestigt, Eichenhaut, Dornen → Block. Die Gegner-Absicht zeigt den Schaden schon mit Eichenhaut an.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 14, 9 und 7.
+
 ## 0.8.2 – Stärkerer Held (13.12.2026)
 - **Mehr Quellen:** Bis zu 8 Quellen statt 5 können ausliegen (Mana-Felder etwas kleiner, damit alles in eine Zeile passt).
 - **Quelle abwählen:** Gelegte Quelle antippen → Sicherheitsabfrage → sie ist für den Rest des Kampfes weg (danach wieder im Deck). Ihr Platz wird frei, du darfst wie gewohnt eine Quelle pro Runde legen.
