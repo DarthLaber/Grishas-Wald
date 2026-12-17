@@ -59,6 +59,7 @@ function fullDesc(c) {
     ? `Mana-Karte. Bleibt liegen und gibt ab sofort jede Runde 1 ${COLORS[d.c].n.toLowerCase()}es Mana.`
     : cardFx(c, comboMultFor(c)).map(e => EFFECTS[e.do].txt(e)).join(' ');
   if (d.status) s += '<div class="modt">Statuskarte: wirkt bis zum Ende des Kampfes und ist danach für diesen Kampf aus dem Spiel.</div>';
+  if (d.once) s += '<div class="modt">Verschwindet nach dem Ausspielen für den Rest des Kampfes.</div>';
   if (isCombo(c)) s += `<div class="modt">${comboText()}${C && comboMultFor(c) > 1 ? ' Gerade: ×' + fmtX(comboMultFor(c)) + '.' : ''}</div>`;
   if (c.mod) s += `<div class="modt">${MODS[c.mod].n}: ${MODS[c.mod].d}</div>`;
   return s;

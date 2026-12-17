@@ -6,6 +6,7 @@
    basic : true = Grundkarte, erscheint nicht als Belohnung
    combo : true = Kombokarte von Haus aus (siehe COMBO_BONUS in combat.js)
    status: true = Statuskarte: wirkt bis Kampfende und ist danach für diesen Kampf weg (nicht auf die Ablage)
+   once  : true = verschwindet nach dem Ausspielen für den Rest des Kampfes (wie Statuskarte, aber kein Dauer-Effekt)
    Mana-Karten (t:'mana') haben keine Kosten und keine fx: sie geben jede Runde 1 Mana ihrer Farbe. */
 const TYPE = { atk: 'Angriff', def: 'Verteidigung', skill: 'Fähigkeit', mana: 'Mana' };
 
@@ -56,6 +57,17 @@ const CARDS = {
   reinigung:   { n: 'Reinigung', c: 'G', t: 'skill', cost: { G: 1, A: 1 }, fx: [{ do: 'cleanse' }] },
   eichenhaut:  { n: 'Eichenhaut', c: 'G', t: 'skill', cost: { G: 2 }, fx: [{ do: 'oak', v: 3 }] },
   dornenhaut:  { n: 'Dornenhaut', c: 'G', t: 'skill', cost: { G: 2 }, fx: [{ do: 'blockToThorns', pct: 50 }] },
+  /* Grün: Ausdauer (0.10.0) */
+  jahresringe: { n: 'Jahresringe', c: 'G', t: 'skill', cost: { G: 1, A: 1 }, status: true, fx: [{ do: 'ringe', v: 1 }] },
+  moospolster: { n: 'Moos­polster', c: 'G', t: 'def', cost: {}, fx: [{ do: 'blockPerTurn', v: 4, max: 6 }] },
+  geduld:      { n: 'Geduld', c: 'G', t: 'skill', cost: { G: 1 }, fx: [{ do: 'geduld' }] },
+  stachelwall: { n: 'Stachel­wall', c: 'G', t: 'def', cost: { G: 1, A: 1 }, fx: [{ do: 'block', v: 12 }, { do: 'thorns', v: 2 }] },
+  verwurzelt:  { n: 'Verwurzelt', c: 'G', t: 'skill', cost: { G: 2, A: 1 }, status: true, fx: [{ do: 'wurzel', v: 2 }] },
+  tiefewurzeln:{ n: 'Tiefe Wurzeln', c: 'G', t: 'skill', cost: { G: 2 }, status: true, fx: [{ do: 'tiefwurzel' }] },
+  borkenschutz:{ n: 'Borken­schutz', c: 'G', t: 'skill', cost: { G: 2 }, status: true, fx: [{ do: 'borke' }] },
+  dornenwucht: { n: 'Dornen­wucht', c: 'G', t: 'atk', cost: { G: 1 }, fx: [{ do: 'dmgFromThorns', pct: 200 }] },
+  lebenssaft:  { n: 'Lebenssaft', c: 'G', t: 'skill', cost: { G: 2 }, once: true, fx: [{ do: 'saft', per: 5 }] },
+  uralteeiche: { n: 'Uralte Eiche', c: 'G', t: 'skill', cost: { G: 3, A: 1 }, status: true, fx: [{ do: 'eiche', v: 2 }] },
   absolut:     { n: 'Absolute Vertei­digung', c: 'G', t: 'def', cost: { G: 2, A: 2 }, fx: [{ do: 'block', v: 52 }, { do: 'thorns', v: 5 }, { do: 'absolut' }] },
 
   /* --- Mischkarten --- */

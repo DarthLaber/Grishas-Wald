@@ -43,8 +43,8 @@ const EFFECTS = {
   },
   thorns: {
     scale: ['v'],
-    run: e => { C.P.thorns += e.v; fl('p', '+' + e.v + ' Dornen', '#9fd66d'); },
-    txt: e => `Erhalte ${e.v} Dornen: Jeder gegnerische Treffer fügt dem Angreifer so viel Schaden zu (sein Block fängt zuerst ab).`,
+    run: e => addThorns(e.v),
+    txt: e => `Erhalte ${e.v} Dornen (höchstens ${THORNS_MAX}): Jeder gegnerische Treffer fügt dem Angreifer so viel Schaden zu (sein Block fängt zuerst ab).`,
     short: e => `+${e.v} Dornen`
   },
   str: {
@@ -129,7 +129,7 @@ const EFFECTS = {
   },
   blockToThorns: {
     scale: ['pct'],
-    run: e => { const P = C.P, t = Math.floor(P.block * e.pct / 100); P.block = 0; P.thorns += t; fl('p', 'Block → +' + t + ' Dornen', '#9fd66d'); },
+    run: e => { const P = C.P, t = Math.floor(P.block * e.pct / 100); P.block = 0; fl('p', 'Block → Dornen', '#9fd66d'); addThorns(t); },
     txt: e => `Wandle deinen ganzen Block in Dornen um: Du erhältst ${e.pct === 50 ? 'die Hälfte' : e.pct + ' %'} deines Blocks als Dornen (abgerundet). Danach hast du keinen Block mehr.`,
     short: e => `Block → Dornen<br>(×${fmtX(e.pct / 100)})`
   },
@@ -138,6 +138,62 @@ const EFFECTS = {
     run: () => { C.P.absolut = true; },
     txt: () => 'Nach dem nächsten Gegnerzug werden alle deine Dornen in Block umgewandelt (1 Dorn = 1 Block).',
     short: () => ''  /* passt nicht mehr auf die Karte – steht in der Erklärung */
+  },
+  ringe: {
+    scale: ['v'],
+    run: e => { C.P.ringe += e.v; fl('p', 'Jahresringe', '#9fd66d'); },
+    txt: e => `Status bis zum Ende des Kampfes: Ab deiner nächsten Runde erhältst du zu Beginn jeder Runde ${e.v} Dornen (höchstens ${THORNS_MAX}). Mehrfach gespielt wirkt es mehrfach.`,
+    short: e => `+${e.v} Dornen<br>pro Runde`
+  },
+  blockPerTurn: {
+    scale: ['v'],
+    run: (e, g) => g.addBlock(e.v + Math.min(e.max, C.turn)),
+    txt: e => `Erhalte ${e.v} Block, dazu +1 Block für jede Runde dieses Kampfes (Runde 3: +3, höchstens +${e.max}).`
+      + (C ? ` Gerade: ${e.v + Math.min(e.max, C.turn)} Block.` : ''),
+    short: e => `${e.v} Block<br>+1 pro Runde`
+  },
+  geduld: {
+    scale: [],
+    run: () => { const n = 1 + (C.turn >= 4) + (C.turn >= 7); drawCards(n); fl('p', '+' + n + ' Karte' + (n > 1 ? 'n' : ''), '#9fd66d'); },
+    txt: () => 'Ziehe 1 Karte. Ab Runde 4 des Kampfes 2 Karten, ab Runde 7 3 Karten.',
+    short: () => 'Karten ziehen<br>(mehr später)'
+  },
+  wurzel: {
+    scale: ['v'],
+    run: e => { C.P.wurzel += e.v; fl('p', 'Verwurzelt', '#9fd66d'); },
+    txt: e => `Status bis zum Ende des Kampfes: Hast du nach dem Gegnerzug noch Block, erhältst du ${e.v} Dornen (höchstens ${THORNS_MAX}).`,
+    short: e => `Block hält:<br>+${e.v} Dornen`
+  },
+  tiefwurzel: {
+    scale: [],
+    run: () => { C.P.tiefwurzel = true; fl('p', 'Tiefe Wurzeln', '#9fd66d'); },
+    txt: () => 'Status bis zum Ende des Kampfes: Zerschmettern nimmt dir nur noch ein Viertel deines Blocks statt der Hälfte.',
+    short: () => 'Zerschmettern<br>nur ¼'
+  },
+  borke: {
+    scale: [],
+    run: () => { C.P.borke = true; fl('p', 'Borkenschutz', '#9fd66d'); },
+    txt: () => 'Status bis zum Ende des Kampfes: Dein Block fängt auch Gift ab.',
+    short: () => 'Block fängt<br>Gift ab'
+  },
+  dmgFromThorns: {
+    scale: ['pct'],
+    run: (e, g) => g.attack(Math.floor(C.P.thorns * e.pct / 100), 1),
+    txt: e => `Verursache Schaden in Höhe von ${e.pct === 200 ? 'doppelt so viel wie deine' : e.pct + ' % deiner'} Dornen.`,
+    short: e => `${e.pct === 200 ? '2× Dornen' : e.pct + ' % Dornen'}<br>als Schaden`,
+    dmg: e => C ? Math.floor(C.P.thorns * e.pct / 100) : 0
+  },
+  saft: {
+    scale: [],
+    run: e => { const v = Math.min(Math.floor(C.P.block / e.per), run.max - run.hp); run.hp += v; fl('p', '+' + v + ' LP', '#8fe08a'); },
+    txt: e => `Heile 1 LP je ${e.per} Block, den du hast. Dein Block bleibt.` + (C ? ` Gerade: ${Math.floor(C.P.block / e.per)} LP.` : ''),
+    short: e => `1 LP je<br>${e.per} Block`
+  },
+  eiche: {
+    scale: ['v'],
+    run: e => { C.P.eiche += e.v; fl('p', 'Uralte Eiche', '#9fd66d'); },
+    txt: e => `Status bis zum Ende des Kampfes: Kraftlos wirkt nicht mehr auf dich, und jede grüne Karte, die du spielst, gibt dir ${e.v} Block.`,
+    short: e => `Grüne Karte:<br>+${e.v} Block`
   },
   trotz: {
     scale: [],

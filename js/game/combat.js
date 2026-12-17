@@ -9,6 +9,8 @@ const KRAFTLOS_MULT = 0.5;     /* Block-Faktor bei Kraftlos */
 const CONFUSE_SELF = 0.25;     /* Chance, dass ein verwirrter Gegner sich selbst trifft */
 const HP_GROWTH = 0.03;
 /* Eichenhaut: Schaden gegen dich ×0,5 (abgerundet), Feuerschaden ×2 */
+const THORNS_MAX = 20;          /* Höchstwert für deine Dornen */
+const EICHE_COLOR = 'G';       /* Uralte Eiche: Karten dieser Farbe geben Block */
 const OAK_MULT = 0.5, OAK_FIRE_MULT = 2;
 function oakDmg(d, fire) { if (!C.P.oak) return d; return fire ? d * OAK_FIRE_MULT : Math.floor(d * OAK_MULT); }
 const enemyIsFire = () => C.E.D.col === 'R';        /* Gegner-LP: +3 % pro Station (Station 1 = Werte aus enemies.js) */
@@ -50,7 +52,7 @@ const emptyPool = () => Object.fromEntries(Object.keys(COLORS).map(k => [k, 0]))
 
 function startCombat(kind, row) {
   const E = mkEnemy(kind, row);
-  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0, krieger: 0, festig: 0, oak: 0, absolut: false,
+  C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, konz: 0, krieger: 0, festig: 0, oak: 0, absolut: false, ringe: 0, wurzel: 0, tiefwurzel: false, borke: false, eiche: 0,
              ranken: 0, frost: 0, poison: 0, kraftlos: 0, confuse: 0, charm: false, enrage: false, fast: 0 },
         frozen: [],
         draw: shuffle(run.deck.map(c => ({ ...c }))), hand: [], disc: [], exile: [], field: [], pool: emptyPool(),
@@ -85,11 +87,13 @@ function startTurn() {
     if (run.hp <= 0) { renderCombat(); return lose(); }
   }
   if (P.poison > 0) {
-    const pd = oakDmg(P.poison, false); run.hp -= pd; fl('p', '-' + pd + ' Gift', '#b6e05a'); C.shake = 'p';
+    const pd = oakDmg(P.poison, false); C.shake = 'p';
+    if (P.borke) blockFirst('p', pd, 'Gift', '#b6e05a'); else { run.hp -= pd; fl('p', '-' + pd + ' Gift', '#b6e05a'); }
     if (run.hp <= 0) { renderCombat(); return lose(); }
   }
   if (P.konz > 0) addWut(P.konz);
   if (P.festig > 0) G.addBlock(P.festig);
+  if (P.ringe > 0) addThorns(P.ringe);
   /* Eingefroren: so viele zufällige Quellen geben in dieser Runde kein Mana */
   C.frozen = shuffle(C.field.map((_, i) => i)).slice(0, P.frost); P.frost = 0;
   if (C.frozen.length) fl('p', C.frozen.length + ' Quelle' + (C.frozen.length > 1 ? 'n' : '') + ' gefroren', '#bfe8ff');
@@ -143,8 +147,9 @@ const G = {
     }
     C.shake = 'e';
   },
-  addBlock(n) { if (C.P.kraftlos) n = Math.floor(n * KRAFTLOS_MULT); C.P.block += n; fl('p', '+' + n + ' Block', '#a5cdee'); }
+  addBlock(n) { if (C.P.kraftlos && !C.P.eiche) n = Math.floor(n * KRAFTLOS_MULT); C.P.block += n; fl('p', '+' + n + ' Block', '#a5cdee'); }
 };
+function addThorns(n) { const P = C.P, o = P.thorns; P.thorns = Math.min(THORNS_MAX, P.thorns + n); fl('p', P.thorns > o ? '+' + (P.thorns - o) + ' Dornen' : 'Dornen voll', '#9fd66d'); }
 function addWut(n) { const P = C.P, o = P.wut; P.wut = Math.min(WUT_MAX, P.wut + n); if (P.wut > o) fl('p', '+' + (P.wut - o) + ' Wut', '#ff8a5a'); }
 function previewDmg(base) {
   const P = C.P, E = C.E; let d = Math.floor((base + P.str) * (1 + P.wut * WUT_PER_POINT));
@@ -180,8 +185,9 @@ function playCard(i) {
   } else if (C.P.combo) { C.P.combo = 0; fl('p', 'Kombo vorbei', '#b0a080'); }
   for (const e of cardFx(c, cm)) { EFFECTS[e.do].run(e, G); if (C.E.hp <= 0) break; }
   if (c.mod === 'heiss') addWut(1);
+  if (C.P.eiche && cardColors(d).includes(EICHE_COLOR) && C.E.hp > 0) G.addBlock(C.P.eiche);
   const sk = hero().skill; if (sk.onCardPlayed) sk.onCardPlayed(c, d);
-  (c.mod === 'einmal' || d.status ? C.exile : C.disc).push(c);
+  (c.mod === 'einmal' || d.status || d.once ? C.exile : C.disc).push(c);
   renderCombat();
   if (run.hp <= 0) lose(); else if (C.E.hp <= 0) win();
 }
@@ -226,6 +232,8 @@ async function enemyPhase() {
     }
     await sleep(200);
   }
+  /* Verwurzelt: Block hat den Gegnerzug überstanden → Dornen */
+  if (P.wurzel > 0 && P.block > 0) addThorns(P.wurzel);
   /* Absolute Verteidigung: nach dem Gegnerzug werden alle Dornen zu Block (1:1) */
   if (P.absolut) { P.absolut = false; if (P.thorns > 0) { P.block += P.thorns; fl('p', P.thorns + ' Dornen → Block', '#a5cdee'); P.thorns = 0; renderCombat(); await sleep(300); } }
   P.vul = Math.max(0, P.vul - 1); E.weak = Math.max(0, E.weak - 1);
@@ -279,7 +287,7 @@ async function doEnemyEffect(e) {
     case 'vul': P.vul += e.v; fl('p', 'Verwundbar', '#d0a6f4'); break;
     case 'burn': P.burn += e.v; fl('p', '+' + e.v + ' Brand', '#ff9a3a'); break;
     case 'heal': { const v = e.v + E.addB; E.hp = Math.min(E.max, E.hp + v); fl('e', '+' + v + ' LP', '#8fe08a'); break; }
-    case 'brk': { const l = P.block - Math.floor(P.block / 2); P.block -= l; fl('p', 'Zerschmettert! -' + l + ' Block', '#ff6a5a'); C.shake = 'p'; break; }
+    case 'brk': { const l = P.tiefwurzel ? Math.ceil(P.block / 4) : P.block - Math.floor(P.block / 2); P.block -= l; fl('p', 'Zerschmettert! -' + l + ' Block', '#ff6a5a'); C.shake = 'p'; break; }
   }
 }
 /* [CSS-Klasse, Symbol, Kurztext, Erklärung] für die Absichtsanzeige */
@@ -293,7 +301,7 @@ function intentInfo(e) {
     case 'vul': return ['i-deb', 'skull', 'Verw ' + e.v, `Macht dich ${e.v} Runde(n) verwundbar: Du erleidest 50 % mehr Schaden.`];
     case 'burn': return ['i-atk', 'fire', '' + e.v, `Brand ${e.v}: Zu Beginn deines Zuges so viel Schaden (dein Block fängt zuerst ab), danach sinkt der Brand um 1.`];
     case 'heal': return ['i-heal', 'heart', '+' + (e.v + E.addB), `Heilt sich um ${e.v + E.addB} LP.`];
-    case 'brk': return ['i-atk', 'anvil', '½', 'Zerschmettern: halbiert deinen Block.'];
+    case 'brk': return C.P.tiefwurzel ? ['i-atk', 'anvil', '¼', 'Zerschmettern: nimmt dir ein Viertel deines Blocks (Tiefe Wurzeln).'] : ['i-atk', 'anvil', '½', 'Zerschmettern: halbiert deinen Block.'];
     case 'eatweak': { const v = Math.max(0, C.P.weak - 1); return ['i-atk', 'sword', 'Schw→' + v, `Frisst deine Schwäche und verursacht so viel Schaden (gerade ${v}).`]; }
     case 'eatburn': return ['i-heal', 'heart', 'Brand→LP', 'Nimmt dir alles Verbrennen (Brand) weg und heilt sich um denselben Wert.'];
     case 'self': return ['i-deb', 'fire', 'selbst −' + e.v, `Verletzt sich selbst um ${e.v} LP.`];

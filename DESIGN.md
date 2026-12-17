@@ -39,7 +39,7 @@ Jede Farbe hat auch „fremde“ Kartentypen, diese haben aber immer eine Kombo 
   1. Karte ×1, 2. Karte ×1,7, ab der 3. Karte ×2,5 (aufgerundet, zusätzlich zu Wut/Kraft). Kombo-Zähler bis 3.
   Eine Nicht-Kombokarte setzt die Kombo auf 0, ebenso das Ende der eigenen Runde. Mana-Karten unterbrechen nicht.
   Kombokarten: von Haus aus (Eröffnung, Folgeangriff, Finte, Endstoß) oder per Schmiede-Modifikator „Kombo“.
-- **Dornen** (Grün): Jeder gegnerische Treffer verletzt den Angreifer (dessen Block fängt zuerst ab). Hält den ganzen Kampf.
+- **Dornen** (Grün): Jeder gegnerische Treffer verletzt den Angreifer (dessen Block fängt zuerst ab). Hält den ganzen Kampf, höchstens 20 (seit 0.10.0; Überschuss verfällt).
 - **Block-Regel:** Dornen und Brand treffen immer zuerst den Block (beide Seiten), nur der Rest geht auf die LP. **Gift** ist der einzige Status, der am Block vorbeigeht.
 - **Kraft**: +1 Schaden pro Treffer. **Schwäche**: −25 % Schaden. **Verwundbar**: +50 % erlittener Schaden. **Brand** (= Verbrennen): Schaden zu Zugbeginn (Block fängt zuerst ab), danach −1.
 
@@ -115,6 +115,45 @@ Werte hier schon mit dem +2-Buff (wie in `js/data/cards.js`).
 - **Eichenhaut** (Spieler-Status, stapelbar): Solange mindestens 1 Stapel: aller Schaden gegen dich ×0,5 (abgerundet) – Angriffe, Dornen, Ranken, Gift, Blutpreis, Schwachfressen.
   **Feuerschaden ×2**: dein Brand und alle Angriffe von Feuer-Gegnern (Element Rot). Wird vor dem Block berechnet.
   Sinkt zu Beginn deiner Runde um 1 (vor dem Brand). 3 Stapel schützen also 3 Gegnerzüge.
+
+## Grüne Ausdauer-Karten (0.10.0)
+Thema: lange Kämpfe durch starke Verteidigung gewinnen. Werte mit +2-Buff.
+| Karte | Typ | Kosten | Wirkung |
+|---|---|---|---|
+| Jahresringe | Status | 1 Grün + 1 beliebig | Ab der nächsten Runde zu Beginn jeder Runde +1 Dornen |
+| Moospolster | Verteidigung | 0 | 4 Block + 1 je Runde des Kampfes (Runde 1 = +1, höchstens +6) |
+| Geduld | Fähigkeit | 1 Grün | Ziehe 1 Karte, ab Runde 4 zwei, ab Runde 7 drei |
+| Stachelwall | Verteidigung | 1 Grün + 1 beliebig | 12 Block, 2 Dornen |
+| Verwurzelt | Status | 2 Grün + 1 beliebig | Hast du nach dem Gegnerzug noch Block: +2 Dornen |
+| Tiefe Wurzeln | Status | 2 Grün | Zerschmettern nimmt nur ¼ des Blocks (aufgerundet) statt ½ |
+| Borkenschutz | Status | 2 Grün | Block fängt auch Gift ab |
+| Dornenwucht | Angriff | 1 Grün | Schaden = 2× deine Dornen |
+| Lebenssaft | Fähigkeit | 2 Grün | Heile 1 LP je 5 Block (Block bleibt). Verschwindet nach dem Ausspielen für den Kampf (`once:true`) |
+| Uralte Eiche | Status | 3 Grün + 1 beliebig | Kraftlos wirkt nicht mehr; jede gespielte Karte mit Grün gibt +2 Block |
+
+## Geplant (abgesprochen, noch nicht eingebaut)
+**0.11.0 – Rote Wut-/Kombo-Karten.** Neue Regel: **Wut als Kosten** (rote Flamme bei den Kosten; ohne genug Wut nicht spielbar).
+| Karte | Typ | Kosten | Wirkung |
+|---|---|---|---|
+| Kettenhieb | Angriff, Kombo | 0 | 4 Schaden, +1 Wut |
+| Zornige Parade | Verteidigung, Kombo | 0 | 4 Block, +2 Wut |
+| Anlauf | Fähigkeit | 1 Rot | Nächste Kombokarte zählt als 3. Karte (×2,5) |
+| Schlussakkord | Angriff, Kombo | 1 Rot + 1 beliebig | 8 Schaden, +4 je Kombokarte direkt davor in Folge; beendet die Kombo |
+| Zornesentladung | Angriff | 1 Rot + 1 beliebig | Verbraucht alle Wut: 3 Schaden je Wut (ohne Wut-Bonus). Wut bleibt danach 0 (keine Kampfeslust) |
+| Blutiger Schild | Verteidigung | 5 Wut | 18 Block |
+| Wutopfer | Fähigkeit | 4 Wut | Ziehe 2 Karten, +1 rotes Mana diese Runde |
+| Unbändiger Zorn | Status | 2 Rot + 1 beliebig | Wut sinkt am Rundenende nur um 1 statt 2 |
+| Berserker | Status | 2 Rot | Wut-Höchstwert 35, aber +1 Schaden pro gegnerischem Treffer |
+| Siedepunkt | Fähigkeit | 1 Rot | Ab 10 Wut: Wut verdoppeln (bis Höchstwert), sonst +3 Wut |
+
+**0.12.0 – Rot/Grüne Mischkarten.**
+| Karte | Typ | Kosten | Wirkung |
+|---|---|---|---|
+| Stachelfaust | Angriff, Kombo | 1 Rot + 1 Grün | 5 Schaden, +1 Dornen (Kombo-Faktor auf beides) |
+| Wutpanzer | Verteidigung | 1 Rot + 1 Grün | Block = 6 + Wut |
+| Zorniger Wall | Verteidigung | 1 Grün + 5 Wut | 14 Block, 3 Dornen |
+| Rückschlag | Status | 1 Rot + 1 Grün | Jeder Dornentreffer auf den Gegner: +1 Wut |
+| Eiserner Zorn | Status | 2 Rot + 2 Grün | Wut sinkt am Rundenende nicht, solange du mindestens 10 Block hast |
 
 ## Balancing (Stand 0.8.0)
 - Gegner-LP: Werte aus enemies.js gelten an Station 1, +3 % pro Station. Zusatz auf Schaden, Block und Heilung: +1 alle 4 Stationen (ab Station 5). Statuswerte wachsen nicht mit.

@@ -1,5 +1,21 @@
 # Änderungen
 
+## 0.10.0 – Grüne Ausdauer-Karten (17.12.2026)
+Grün wird stärker, je länger ein Kampf dauert. 10 neue Karten:
+- **Jahresringe** (Status): jede Runde +1 Dornen.
+- **Moospolster**: 4 Block, +1 pro Kampfrunde (höchstens +6), kostet nichts.
+- **Geduld**: zieht 1 Karte, ab Runde 4 zwei, ab Runde 7 drei.
+- **Stachelwall**: 12 Block, 2 Dornen.
+- **Verwurzelt** (Status): Hast du nach dem Gegnerzug noch Block, gibt es +2 Dornen.
+- **Tiefe Wurzeln** (Status): Zerschmettern nimmt nur noch ein Viertel deines Blocks.
+- **Borkenschutz** (Status): Dein Block fängt auch Gift ab.
+- **Dornenwucht**: Schaden in Höhe deiner doppelten Dornen.
+- **Lebenssaft**: heilt 1 LP je 5 Block, danach ist die Karte für den Kampf weg.
+- **Uralte Eiche** (Status): Kraftlos wirkt nicht mehr, jede grüne Karte gibt +2 Block.
+- **Neu: Dornen höchstens 20.**
+- Rote Wut-Karten und Mischkarten sind abgesprochen und in DESIGN.md unter „Geplant“ notiert.
+- Test-Bot: 3 Läufe ohne Fehler, erreicht Station 17, 6 und 7.
+
 ## 0.9.0 – Sieben neue grüne Karten (17.12.2026)
 - **Verfestigen** (Status): Ab der nächsten Runde bekommst du zu Beginn jeder Runde 5 Block – bis Kampfende.
 - **Dornenschuss**: 2×5 Schaden für 1 Grün.
