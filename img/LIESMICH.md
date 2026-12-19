@@ -33,6 +33,7 @@ Beides zusammen:  `python3 tools/images.py --freistellen --verkleinern`
 | Datei | Wer | Empfohlen |
 |---|---|---|
 | `hero.png` | Ritter (Held) | 64×64 |
+| `paladin.png` | Paladin (Held) | 64×64 |
 | `Dornenwicht.png`, `Albtraumpilz.png`, `Rankenwerk.png`, `Sporenpilz.png`, `Ätherblume.png` | Gegner Pflanze | 64×64 |
 | `Glutwicht.png`, `Aschenwolf.png`, `Verzehrer.png`, `Brennendes Herz.png`, `Schädel-Imp.png` | Gegner Feuer | 64×64 |
 | `Bachwicht.png`, `Nixe.png`, `Leerenqualle.png`, `Frostobelisk.png`, `Flusslord.png` | Gegner Wasser | 64×64 |
