@@ -78,6 +78,13 @@ Vorhandene IDs: abwehr, blutrausch, doppelhieb, dornenhieb, dornenkleid, endstos
 folgeangriff, hinrichtung, konzwut, manaB, manaG, manaR, manaY, moos, raserei, rinde, schildramme, schlag,
 schlitzen, stoss, trotz, waldruhe, wildwurzel, wirbel, wurzelgriff, wutschrei
 
+Paladin (Gelb): richtschwert, bernsteinstaub, zermuerben, laehmhieb, broeckeln, trugbild, sandsturm, treibsand, fesselschwur,
+schuldspruch, offenbarung, aetzwahrheit, gottesurteil, letztesurteil, bernsteinschild, staubmantel, schleichgift, bannkreis, sturz, eiferer
+
+Paladin (Blau): schutzgebet, quellwasser, traenen, heiligwasser, kelch, laeuterung, reinflut, umkehr, tauwetter, gezeitenwechsel,
+nebelschleier, wellenwall, segensschild, gezeitenschlag, segensklinge, brandung, ebbeflut, ueberfliessen, taufbecken, ewigequelle
+(Alle IDs zeigt jederzeit: `python3 tools/images.py --namen`)
+
 ## Hintergrund `img/hintergrund.png` (empfohlen 600×1300, Hochformat)
 
 Ersetzt den gezeichneten Wald. Wird bildschirmfüllend angezeigt; oben/unten bzw. links/rechts

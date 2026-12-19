@@ -8,6 +8,7 @@
    status: true = Statuskarte: wirkt bis Kampfende und ist danach für diesen Kampf weg (nicht auf die Ablage)
    wut   : Zahl = kostet zusätzlich so viel Wut (ohne genug Wut nicht spielbar)
    noWut : true = gibt keine Wut über Kampfeslust (Zornesentladung)
+   segen : Zahl = kostet zusätzlich so viel Segen (Paladin, ohne genug Segen nicht spielbar)
    once  : true = verschwindet nach dem Ausspielen für den Rest des Kampfes (wie Statuskarte, aber kein Dauer-Effekt)
    Mana-Karten (t:'mana') haben keine Kosten und keine fx: sie geben jede Runde 1 Mana ihrer Farbe. */
 const TYPE = { atk: 'Angriff', def: 'Verteidigung', skill: 'Fähigkeit', mana: 'Mana' };
@@ -83,6 +84,50 @@ const CARDS = {
   uralteeiche: { n: 'Uralte Eiche', c: 'G', t: 'skill', cost: { G: 3, A: 1 }, status: true, fx: [{ do: 'eiche', v: 2 }] },
   absolut:     { n: 'Absolute Vertei­digung', c: 'G', t: 'def', cost: { G: 2, A: 2 }, fx: [{ do: 'block', v: 52 }, { do: 'thorns', v: 5 }, { do: 'absolut' }] },
 
+  /* --- Gelb (Paladin): Kontrolle und Zermürben – fast jede Karte gibt Schuld --- */
+  richtschwert:  { n: 'Richt­schwert', c: 'Y', t: 'atk', cost: { Y: 1 }, basic: true, fx: [{ do: 'dmg', v: 4 }, { do: 'enemyWeak', v: 1 }] },
+  bernsteinstaub:{ n: 'Bernstein­staub', c: 'Y', t: 'skill', cost: { Y: 1 }, fx: [{ do: 'enemyPoison', v: 4 }] },
+  zermuerben:    { n: 'Zermürben', c: 'Y', t: 'atk', cost: {}, fx: [{ do: 'dmg', v: 2 }, { do: 'enemyPoison', v: 2 }] },
+  laehmhieb:     { n: 'Lähmender Hieb', c: 'Y', t: 'atk', cost: { Y: 1 }, fx: [{ do: 'dmg', v: 5 }, { do: 'enemyPetrify', v: 1 }] },
+  broeckeln:     { n: 'Bröckeln', c: 'Y', t: 'atk', cost: { Y: 1 }, fx: [{ do: 'dmgPerStatus', v: 4, per: 3 }] },
+  trugbild:      { n: 'Trugbild', c: 'Y', t: 'skill', cost: {}, fx: [{ do: 'enemyConfuse', v: 1 }, { do: 'draw', v: 1 }] },
+  sandsturm:     { n: 'Sandsturm', c: 'Y', t: 'skill', cost: { Y: 1, A: 1 }, fx: [{ do: 'enemyConfuse', v: 2 }, { do: 'enemyWeak', v: 2 }] },
+  treibsand:     { n: 'Treibsand', c: 'Y', t: 'skill', cost: { Y: 1 }, fx: [{ do: 'enemyVul', v: 2 }, { do: 'enemyPetrify', v: 1 }] },
+  fesselschwur:  { n: 'Fesselnder Schwur', c: 'Y', t: 'skill', cost: { Y: 1, A: 1 }, fx: [{ do: 'enemyPetrify', v: 2 }, { do: 'enemyWeak', v: 1 }] },
+  schuldspruch:  { n: 'Schuld­spruch', c: 'Y', t: 'skill', cost: { Y: 1 }, fx: [{ do: 'guilt', v: 3 }] },
+  offenbarung:   { n: 'Offen­barung', c: 'Y', t: 'skill', cost: { Y: 1 }, fx: [{ do: 'drawPerStatus', max: 3 }] },
+  aetzwahrheit:  { n: 'Ätzende Wahrheit', c: 'Y', t: 'skill', cost: { Y: 2 }, fx: [{ do: 'poisonDouble' }] },
+  gottesurteil:  { n: 'Gottes­urteil', c: 'Y', t: 'atk', cost: { Y: 2 }, fx: [{ do: 'gottesurteil', per: 2 }] },
+  letztesurteil: { n: 'Letztes Urteil', c: 'Y', t: 'atk', cost: { Y: 2, A: 2 }, fx: [{ do: 'dmgFromPoison', x: 3 }] },
+  bernsteinschild:{ n: 'Bernstein­schild', c: 'Y', t: 'def', cost: { Y: 1 }, fx: [{ do: 'block', v: 6 }, { do: 'bernschild' }] },
+  staubmantel:   { n: 'Staub­mantel', c: 'Y', t: 'def', cost: { Y: 1, A: 1 }, fx: [{ do: 'block', v: 9 }, { do: 'enemyConfuse', v: 1 }] },
+  schleichgift:  { n: 'Schleichendes Gift', c: 'Y', t: 'skill', cost: { Y: 1, A: 1 }, status: true, fx: [{ do: 'schleich' }] },
+  bannkreis:     { n: 'Bannkreis', c: 'Y', t: 'skill', cost: { Y: 2 }, status: true, fx: [{ do: 'bannkreis', v: 1 }] },
+  sturz:         { n: 'Sturz der Hochmütigen', c: 'Y', t: 'skill', cost: { Y: 2 }, status: true, fx: [{ do: 'sturz' }] },
+  eiferer:       { n: 'Eiferer', c: 'Y', t: 'skill', cost: { Y: 2, A: 1 }, status: true, fx: [{ do: 'eiferer' }] },
+
+  /* --- Blau (Paladin): Gezeiten, Überheilung (Segen), Läutern --- */
+  schutzgebet:   { n: 'Schutz­gebet', c: 'B', t: 'def', cost: { B: 1 }, basic: true, fx: [{ do: 'block', v: 4 }, { do: 'heal', v: 2 }] },
+  quellwasser:   { n: 'Quell­wasser', c: 'B', t: 'skill', cost: { B: 1 }, fx: [{ do: 'healTide', v: 4, flut: 7 }] },
+  traenen:       { n: 'Tränen der Reue', c: 'B', t: 'skill', cost: { B: 1 }, fx: [{ do: 'draw', v: 2 }, { do: 'healFlut', v: 3 }] },
+  heiligwasser:  { n: 'Heiliges Wasser', c: 'B', t: 'skill', cost: { B: 1 }, fx: [{ do: 'heal', v: 3 }, { do: 'guilt', v: 2 }] },
+  kelch:         { n: 'Kelch der Erlösung', c: 'B', t: 'skill', cost: { B: 2 }, once: true, fx: [{ do: 'heal', v: 12 }] },
+  laeuterung:    { n: 'Läuterung', c: 'B', t: 'skill', cost: { B: 1 }, fx: [{ do: 'laeutern', per: 1 }] },
+  reinflut:      { n: 'Reinigende Flut', c: 'B', t: 'skill', cost: { B: 1, A: 1 }, fx: [{ do: 'reinflut', per: 1 }] },
+  umkehr:        { n: 'Umkehr', c: 'B', t: 'skill', cost: { B: 1, A: 1 }, fx: [{ do: 'umkehr' }] },
+  tauwetter:     { n: 'Tauwetter', c: 'B', t: 'skill', cost: {}, fx: [{ do: 'tauwetter' }, { do: 'draw', v: 1 }] },
+  gezeitenwechsel:{ n: 'Gezeiten­wechsel', c: 'B', t: 'skill', cost: {}, fx: [{ do: 'tideSwap' }, { do: 'draw', v: 1 }] },
+  nebelschleier: { n: 'Nebel­schleier', c: 'B', t: 'def', cost: { B: 1 }, fx: [{ do: 'block', v: 6 }, { do: 'cleanseEbbe' }] },
+  wellenwall:    { n: 'Wellenwall', c: 'B', t: 'def', cost: { B: 1, A: 1 }, fx: [{ do: 'blockPerSegen', v: 8, per: 2 }] },
+  segensschild:  { n: 'Segens­schild', c: 'B', t: 'def', cost: {}, segen: 6, fx: [{ do: 'block', v: 16 }] },
+  gezeitenschlag:{ n: 'Gezeiten­schlag', c: 'B', t: 'atk', cost: { B: 1 }, fx: [{ do: 'tideStrike', ebbe: 9, flut: 5, heal: 3 }] },
+  segensklinge:  { n: 'Gesegnete Klinge', c: 'B', t: 'atk', cost: { B: 1 }, fx: [{ do: 'dmgSegen', v: 5, min: 10 }] },
+  brandung:      { n: 'Brandung', c: 'B', t: 'atk', cost: { B: 1, A: 1 }, fx: [{ do: 'brandung', pct: 150 }] },
+  ebbeflut:      { n: 'Ebbe und Flut', c: 'B', t: 'skill', cost: { B: 1, A: 1 }, status: true, fx: [{ do: 'ebbeflut', heal: 3, segen: 3 }] },
+  ueberfliessen: { n: 'Über­fließen', c: 'B', t: 'skill', cost: { B: 2 }, status: true, fx: [{ do: 'ueberfl' }] },
+  taufbecken:    { n: 'Tauf­becken', c: 'B', t: 'skill', cost: { B: 2 }, status: true, fx: [{ do: 'taufe' }] },
+  ewigequelle:   { n: 'Ewige Quelle', c: 'B', t: 'skill', cost: { B: 2, A: 2 }, status: true, fx: [{ do: 'ewig', v: 3 }] },
+
   /* --- Mischkarten --- */
   wildwurzel:  { n: 'Wilde Wurzel', c: 'RG', t: 'atk', cost: { R: 1, G: 1 }, fx: [{ do: 'dmg', v: 10 }, { do: 'block', v: 10 }] },
   /* Mischkarten: Wut trifft Verteidigung (0.12.0) */
@@ -107,6 +152,7 @@ function modAllowed(c, mod) {
   const d = CARDS[c.id], k = costOf(c), total = Object.values(k).reduce((a, b) => a + b, 0);
   const hasVals = d.fx.some(e => (EFFECTS[e.do].scale || []).some(x => e[x]));
   if (mod === 'kombo' && isCombo(c)) return false;
+  if (mod === 'heiss' && !hero().colors.includes('R')) return false;  /* Heißblütig gibt nur Wut – nutzlos ohne Rot */
   if (mod === 'leicht' && total === 0) return false;
   /* Karten ohne Zahlenwerte (z. B. Spalten): nur Modifikatoren, deren Vorteil nicht an Werten hängt */
   if (!hasVals && ['schwer', 'blut', 'einmal', 'leicht'].includes(mod)) return false;

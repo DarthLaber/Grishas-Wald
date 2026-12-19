@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.13.0 – Neue Klasse: Paladin (Testlauf) (19.12.2026)
+Der Paladin (Gelb/Blau, 60 LP) ist die zweite spielbare Klasse. Er gewinnt nicht durch rohen Schaden, sondern über **Schuld**.
+- **Skill Urteil:** Jede Karte gegen den Gegner (Angriffe und Karten, die ihm einen Status oder Schuld geben) gibt 1 Schuld. Bei 10 Schuld: 15 Schaden am Block vorbei, Schuld fällt auf 0.
+- **Neue Regeln:** Gift auf dem Gegner, Verwirrt auf dem Gegner (trifft sich selbst), **Versteinern** (bei 4 Stapeln, Elite/Boss 6, setzt der Gegner einen Zug aus),
+  **Gezeiten** (Runde 1 Flut = weißer Vollmond, dann Ebbe = schwarzer Neumond, im Wechsel), **Segen** (Überheilung, höchstens 20), **Läutern** (schlechte Status ganz entfernen).
+- **Startdeck (14):** 3 Bernsteinquelle, 3 Nebelquelle, 3 Richtschwert (4 Schaden, 1 Schwäche), 3 Schutzgebet (4 Block, 2 LP), Bernsteinstaub, Quellwasser.
+- **40 neue Karten:** 20 gelbe (Kontrolle und Gift) und 20 blaue (Gezeiten, Segen, Läutern). Neu: Karten, die **Segen kosten** (weißer Stein mit Zahl).
+- Eigenes Charakterbild für den Paladin. Mischkarten Gelb/Blau kommen später.
+- Schmiede: „Heißblütig“ (gibt nur Wut) wird dem Paladin nicht angeboten.
+- Test-Bot kann jetzt einen Helden wählen: `python3 tools/balance_bot.py 3 Paladin`.
+- Test-Bot: 3 Läufe ohne Fehler. Paladin erreicht Station 14, 7 und 6, Ritter Station 7, 12 und 14.
+
 ## 0.12.1 – Fünf neue Gegnerbilder (17.12.2026)
 - **Neue Bilder:** Alter Troll, Erdwurm, Gnoll, Feuerhexe (Elite) und Kleiner Drache (Elite).
 - Weißer Hintergrund entfernt, auf Spielgröße verkleinert (zusammen etwa 170 KB).
