@@ -33,6 +33,7 @@ Beides zusammen:  `python3 tools/images.py --freistellen --verkleinern`
 | Datei | Wer | Empfohlen |
 |---|---|---|
 | `hero.png` | Ritter (Held) | 64×64 |
+| `paladin.png` | Paladin (Held) | 64×64 |
 | `Dornenwicht.png`, `Albtraumpilz.png`, `Rankenwerk.png`, `Sporenpilz.png`, `Ätherblume.png` | Gegner Pflanze | 64×64 |
 | `Glutwicht.png`, `Aschenwolf.png`, `Verzehrer.png`, `Brennendes Herz.png`, `Schädel-Imp.png` | Gegner Feuer | 64×64 |
 | `Bachwicht.png`, `Nixe.png`, `Leerenqualle.png`, `Frostobelisk.png`, `Flusslord.png` | Gegner Wasser | 64×64 |
@@ -76,6 +77,13 @@ Ohne eigenes Bild zeigt die Karte wie bisher das Symbol ihres Typs.
 Vorhandene IDs: abwehr, blutrausch, doppelhieb, dornenhieb, dornenkleid, endstoss, eroeffnung, finte,
 folgeangriff, hinrichtung, konzwut, manaB, manaG, manaR, manaY, moos, raserei, rinde, schildramme, schlag,
 schlitzen, stoss, trotz, waldruhe, wildwurzel, wirbel, wurzelgriff, wutschrei
+
+Paladin (Gelb): richtschwert, bernsteinstaub, zermuerben, laehmhieb, broeckeln, trugbild, sandsturm, treibsand, fesselschwur,
+schuldspruch, offenbarung, aetzwahrheit, gottesurteil, letztesurteil, bernsteinschild, staubmantel, schleichgift, bannkreis, sturz, eiferer
+
+Paladin (Blau): schutzgebet, quellwasser, traenen, heiligwasser, kelch, laeuterung, reinflut, umkehr, tauwetter, gezeitenwechsel,
+nebelschleier, wellenwall, segensschild, gezeitenschlag, segensklinge, brandung, ebbeflut, ueberfliessen, taufbecken, ewigequelle
+(Alle IDs zeigt jederzeit: `python3 tools/images.py --namen`)
 
 ## Hintergrund `img/hintergrund.png` (empfohlen 600×1300, Hochformat)
 

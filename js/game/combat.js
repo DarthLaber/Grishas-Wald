@@ -14,7 +14,11 @@ const THORNS_MAX = 20;          /* Höchstwert für deine Dornen */
 const EICHE_COLOR = 'G';       /* Uralte Eiche: Karten dieser Farbe geben Block */
 const OAK_MULT = 0.5, OAK_FIRE_MULT = 2;
 function oakDmg(d, fire) { if (!C.P.oak) return d; return fire ? d * OAK_FIRE_MULT : Math.floor(d * OAK_MULT); }
-const enemyIsFire = () => C.E.D.col === 'R';        /* Gegner-LP: +3 % pro Station (Station 1 = Werte aus enemies.js) */
+const enemyIsFire = () => C.E.D.col === 'R';
+/* PALADIN (Gelb/Blau): Schuld und Urteil, Versteinern, Segen, Gezeiten */
+const GUILT_MAX = 10, URTEIL_DMG = 15;        /* bei 10 Schuld: 15 Schaden am Block vorbei, Schuld fällt auf 0 */
+const PETRIFY_AT = 4, PETRIFY_AT_ELITE = 6;   /* Versteinern: so viele Stapel → Gegner setzt seinen nächsten Zug aus */
+const SEGEN_MAX = 20;                         /* Überheilung wird zu Segen, höchstens so viel */        /* Gegner-LP: +3 % pro Station (Station 1 = Werte aus enemies.js) */
 /* KOMBO: Faktor für die 1., 2., 3. (… und jede weitere) Kombokarte in Folge. Mit Relikt Fokusring: COMBO_BONUS_RING. */
 const COMBO_BONUS = [1, 1.7, 2.5], COMBO_BONUS_RING = [1, 1.9, 2.7, 3];
 const wutMax = () => C && C.P.berserk ? WUT_MAX_BERSERK : WUT_MAX;
@@ -42,6 +46,7 @@ function mkEnemy(kind, row) {
   const hp = Math.round(D.hp * mul);
   /* Startpunkt im Aktionsmuster: zufällig (Boss: immer die 1. Aktion), danach der Reihe nach */
   return { key, D, kind, hp, max: hp, block: 0, str: 0, weak: 0, vul: 0, thorns: 0, wut: 0, illu: 0, fast: 0, confuse: 0,
+           poison: 0, guilt: 0, petrify: 0, stunned: false,
            idx: kind === 'boss' ? 0 : rnd(D.pat.length), add, addB: add, intents: [], phase2: false };
 }
 /* Nächste Aktion(en): 1 pro Runde, Boss ab halben LP 2. „Schnell“ gibt eine zusätzliche Aktion und verbraucht 1 Punkt. */
@@ -56,8 +61,9 @@ const emptyPool = () => Object.fromEntries(Object.keys(COLORS).map(k => [k, 0]))
 function startCombat(kind, row) {
   const E = mkEnemy(kind, row);
   C = { E, kind, row, P: { block: 0, wut: 0, thorns: 0, str: 0, weak: 0, vul: 0, burn: 0, trotz: false, tacc: 0, combo: 0, chain: 0, zorn: false, berserk: false, rueck: 0, eisernzorn: 0, konz: 0, krieger: 0, festig: 0, oak: 0, absolut: false, ringe: 0, wurzel: 0, tiefwurzel: false, borke: false, eiche: 0,
-             ranken: 0, frost: 0, poison: 0, kraftlos: 0, confuse: 0, charm: false, enrage: false, fast: 0 },
-        frozen: [],
+             ranken: 0, frost: 0, poison: 0, kraftlos: 0, confuse: 0, charm: false, enrage: false, fast: 0,
+             segen: 0, bernschild: false, schleich: false, bannkreis: 0, sturz: 0, eiferer: false, efHeal: 0, efSegen: 0, ueberfl: false, taufe: 0, ewig: 0 },
+        frozen: [], tideFlip: false, foeHit: false,
         draw: shuffle(run.deck.map(c => ({ ...c }))), hand: [], disc: [], exile: [], field: [], pool: emptyPool(),
         land: false, turn: 0, sel: null, busy: false, discN: 0, discSel: new Set(), over: false, floats: [], shake: null };
   relicHook('combatStart');
@@ -83,7 +89,7 @@ function blockFirst(who, d, name, col) {
 }
 
 function startTurn() {
-  C.turn++; const P = C.P; P.trotz = false;
+  C.turn++; const P = C.P; P.trotz = false; P.bernschild = false;
   if (P.oak > 0) P.oak--;
   if (P.burn > 0) {
     blockFirst('p', oakDmg(P.burn, true), 'Brand', '#ff9a3a'); C.shake = 'p'; P.burn--;
@@ -97,6 +103,11 @@ function startTurn() {
   if (P.konz > 0) addWut(P.konz);
   if (P.festig > 0) G.addBlock(P.festig);
   if (P.ringe > 0) addThorns(P.ringe);
+  /* Paladin: Gezeiten und Dauer-Effekte zu Beginn der Runde */
+  if (usesTide()) fl('p', isFlut() ? 'Flut' : 'Ebbe', isFlut() ? '#eaf4ff' : '#8a9ab0');
+  if (isFlut() && P.efHeal > 0) healP(P.efHeal); else if (!isFlut() && P.efSegen > 0) addSegen(P.efSegen);
+  if (P.ewig > 0) healP(P.ewig);
+  if (P.bannkreis > 0) { enemyPoison(P.bannkreis); addGuilt(P.bannkreis); if (C.E.hp <= 0) { renderCombat(); return win(); } }
   /* Eingefroren: so viele zufällige Quellen geben in dieser Runde kein Mana */
   C.frozen = shuffle(C.field.map((_, i) => i)).slice(0, P.frost); P.frost = 0;
   if (C.frozen.length) fl('p', C.frozen.length + ' Quelle' + (C.frozen.length > 1 ? 'n' : '') + ' gefroren', '#bfe8ff');
@@ -127,14 +138,14 @@ function pay(k) {
 function playable(c) {
   const d = CARDS[c.id];
   if (d.t === 'mana') return !C.land && C.field.length < FIELD_MAX;
-  return !typeBlocked(d) && canPay(costOf(c)) && C.P.wut >= (d.wut || 0);
+  return !typeBlocked(d) && canPay(costOf(c)) && C.P.wut >= (d.wut || 0) && C.P.segen >= (d.segen || 0);
 }
 
 /* Kampf-API für Effekt-Bausteine */
 const G = {
   attack(dmg, hits) {
     const P = C.P, E = C.E;
-    run.atk = (run.atk || 0) + 1;
+    run.atk = (run.atk || 0) + 1; C.foeHit = true;
     const mult = relicMult('attackMult', run.atk);
     if (mult > 1) fl('p', 'Relikt ×' + mult, '#ff5a5a');
     for (let i = 0; i < hits; i++) {
@@ -159,6 +170,54 @@ function previewDmg(base, noWut = false) {
   if (P.weak) d = Math.floor(d * .75); if (E.vul) d = Math.floor(d * 1.5); return d;
 }
 
+/* ---------- Paladin-Regeln ---------- */
+/* Gezeiten: Runde 1 Flut, dann im Wechsel. Gezeitenwechsel dreht den Rhythmus um. */
+const isFlut = () => (C.turn % 2 === 1) !== C.tideFlip;
+const usesTide = () => hero().colors.includes('B');
+/* Heilen: Was über die vollen LP geht, wird zu Segen (Überfließen: doppelt so viel). */
+function healP(n) {
+  if (n <= 0) return;
+  const over = Math.max(0, run.hp + n - run.max), v = n - over;
+  if (v > 0) { run.hp += v; fl('p', '+' + v + ' LP', '#8fe08a'); }
+  if (over > 0) addSegen(over * (C.P.ueberfl ? 2 : 1));
+}
+function addSegen(n) { const P = C.P, o = P.segen; P.segen = Math.min(SEGEN_MAX, P.segen + n); fl('p', P.segen > o ? '+' + (P.segen - o) + ' Segen' : 'Segen voll', '#eaf4ff'); }
+/* Schuld: bei 10 löst das Urteil aus (Schaden am Block vorbei), danach fällt sie auf 0. */
+function addGuilt(n) {
+  const E = C.E; if (n <= 0 || E.hp <= 0) return;
+  E.guilt += n; C.foeHit = true; fl('e', '+' + n + ' Schuld', '#f0d27a');
+  if (E.guilt >= GUILT_MAX) { E.guilt = 0; E.hp -= URTEIL_DMG; fl('e', 'Urteil! -' + URTEIL_DMG, '#fff0a0'); C.shake = 'e'; }
+}
+/* Gift und Versteinern auf den Gegner */
+function enemyPoison(n) { if (n <= 0) return; C.E.poison += n; C.foeHit = true; fl('e', '+' + n + ' Gift', '#b6e05a'); }
+const petrifyAt = () => C.E.kind === 'enemy' ? PETRIFY_AT : PETRIFY_AT_ELITE;
+function addPetrify(n) { if (n <= 0) return; C.E.petrify += n; C.foeHit = true; fl('e', '+' + n + ' Versteinern', '#d8c89a'); checkPetrify(); }
+function checkPetrify() { const E = C.E; if (!E.stunned && E.petrify >= petrifyAt()) { E.petrify = 0; E.stunned = true; fl('e', 'Versteinert!', '#d8c89a'); } }
+/* Statusart: wie viele verschiedene Status der Gegner gerade hat (Schuld zählt nicht) */
+const statusKinds = () => { const E = C.E; return [E.poison, E.weak, E.vul, E.confuse, E.petrify || E.stunned].filter(x => x).length; };
+/* Schlechte Status des Spielers (für Läutern) */
+const BAD = { weak: 'Schwäche', vul: 'Verwundbar', burn: 'Brand', poison: 'Gift', ranken: 'Ranken', kraftlos: 'Kraftlos', confuse: 'Verwirrt', frost: 'Eingefroren', charm: 'Bezirzt', enrage: 'Erzürnt' };
+function badStacks(k) { const P = C.P; if (k === 'charm' || k === 'enrage') return P[k] ? 1 : 0; if (k === 'frost') return P.frost + C.frozen.length; return P[k]; }
+/* Nimmt n Stapel eines schlechten Status weg (Infinity = alle). Gibt die Zahl der entfernten Stapel zurück. */
+function clearBad(k, n = Infinity) {
+  const P = C.P, had = badStacks(k), r = Math.min(had, n); if (!r) return 0;
+  if (k === 'charm' || k === 'enrage') P[k] = false;
+  else if (k === 'frost') {
+    let left = r; const a = Math.min(P.frost, left); P.frost -= a; left -= a;
+    while (left-- > 0 && C.frozen.length) { const i = C.frozen.pop(), m = C.field[i]; if (m) C.pool[CARDS[m.id].c]++; }
+  } else P[k] -= r;
+  if (k === 'confuse' && !P.confuse) C.hand.forEach(c => { delete c.hid; });
+  return r;
+}
+/* Läutern: mehrere Status entfernen. Taufbecken belohnt jeden ganz entfernten Status. Gibt die Zahl der Stapel zurück. */
+function purge(keys, n = Infinity) {
+  let stacks = 0, gone = 0;
+  keys.forEach(k => { if (!badStacks(k)) return; stacks += clearBad(k, n); if (!badStacks(k)) gone++; });
+  if (stacks) fl('p', 'Geläutert', '#bfe8ff');
+  if (gone && C.P.taufe) { addSegen(2 * C.P.taufe * gone); addGuilt(C.P.taufe * gone); }
+  return stacks;
+}
+
 function playCard(i) {
   if (C.busy || C.over) return;
   const c = C.hand[i], d = CARDS[c.id];
@@ -175,7 +234,10 @@ function playCard(i) {
   if (typeBlocked(d)) return toast(typeBlocked(d));
   const k = costOf(c); if (!canPay(k)) return toast('Nicht genug Mana.');
   if (C.P.wut < (d.wut || 0)) return toast('Nicht genug Wut (' + d.wut + ' nötig).');
+  if (C.P.segen < (d.segen || 0)) return toast('Nicht genug Segen (' + d.segen + ' nötig).');
   pay(k); if (d.wut) { C.P.wut -= d.wut; fl('p', '-' + d.wut + ' Wut', '#ff8a5a'); } C.hand.splice(i, 1); C.sel = null;
+  if (d.segen) { C.P.segen -= d.segen; fl('p', '-' + d.segen + ' Segen', '#eaf4ff'); }
+  C.foeHit = false;
   if (C.P.fast > 0) C.P.fast--;
   if (C.P.ranken > 0) {
     const r = oakDmg(C.P.ranken * RANKEN_DMG, false), ab = Math.min(C.P.block, r); C.P.block -= ab; run.hp -= r - ab;
@@ -228,7 +290,16 @@ async function enemyPhase() {
   else if (P.wut > 0) { const l = Math.min(wutDecay(), P.wut); P.wut -= l; fl('p', '-' + l + ' Wut', '#b07a5a'); }
   if (!hasR('eisernerwille')) { P.combo = 0; P.chain = 0; }
   renderCombat(); await sleep(400);
-  for (const act of E.intents) {
+  /* Gift auf dem Gegner: zu Beginn seines Zuges, am Block vorbei, danach −1 (Schleichendes Gift: sinkt nicht) */
+  if (E.poison > 0) {
+    E.hp -= E.poison; fl('e', '-' + E.poison + ' Gift', '#b6e05a'); C.shake = 'e';
+    if (!P.schleich) E.poison--;
+    renderCombat(); if (E.hp <= 0) { C.busy = false; return win(); } await sleep(300);
+  }
+  /* Versteinert: Der Gegner setzt diesen Zug aus */
+  const stunned = E.stunned;
+  if (stunned) { E.stunned = false; fl('e', 'Versteinert – setzt aus', '#d8c89a'); renderCombat(); await sleep(500); }
+  for (const act of (stunned ? [] : E.intents)) {
     for (const e of act) {
       await doEnemyEffect(e); renderCombat();
       if (run.hp <= 0) { C.busy = false; return lose(); }
@@ -244,6 +315,7 @@ async function enemyPhase() {
   P.vul = Math.max(0, P.vul - 1); E.weak = Math.max(0, E.weak - 1);
   E.wut = Math.max(0, E.wut - WUT_DECAY); E.confuse = Math.max(0, E.confuse - 1);
   if (E.kind === 'boss' && !E.phase2 && E.hp < E.max / 2) { E.phase2 = true; banner(E.D.rage); }
+  if (stunned) checkPetrify();
   nextIntents(E); C.busy = false; startTurn();
 }
 /* Schaden eines Gegnerangriffs. self = true: Gegner trifft sich selbst (Verwirrt) – dann zählen Verwundbar und Eichenhaut nicht. */
@@ -255,6 +327,7 @@ function enemyAtk(e, self = false) {
 /* Ein Treffer auf den Spieler (Block fängt ab, Dornen schlagen zurück). raw = fester Schaden ohne Gegner-Boni. */
 async function hitPlayer(d) {
   const E = C.E, P = C.P, ab = Math.min(P.block, d); P.block -= ab;
+  if (P.bernschild && ab > 0) { E.weak++; fl('e', 'Schwäche', '#d0a6f4'); }
   if (P.trotz && ab > 0) { P.tacc += ab; const w = Math.floor(P.tacc / TROTZ_PER_WUT); if (w) { P.tacc -= w * TROTZ_PER_WUT; addWut(w); } }
   if (d - ab > 0 && P.konz) { P.konz = 0; fl('p', 'Konzentration verloren', '#b07a5a'); }
   run.hp -= d - ab; fl('p', d - ab > 0 ? '-' + (d - ab) : 'Geblockt', '#ffd6c8'); C.shake = 'p';
@@ -267,7 +340,8 @@ async function doEnemyEffect(e) {
     case 'atk':
       for (let i = 0; i < (e.n || 1); i++) {
         if (run.hp <= 0 || E.hp <= 0) break;
-        if (E.confuse > 0 && Math.random() < CONFUSE_SELF) { const d = enemyAtk(e, true); E.hp -= d; fl('e', 'Verwirrt! -' + d, '#e8c45a'); C.shake = 'e'; renderCombat(); await sleep(280); continue; }
+        if (E.confuse > 0 && Math.random() < CONFUSE_SELF) { const d = enemyAtk(e, true); E.hp -= d; fl('e', 'Verwirrt! -' + d, '#e8c45a'); C.shake = 'e';
+          if (P.sturz > 0) { addGuilt(3 * P.sturz); addPetrify(P.sturz); } renderCombat(); await sleep(280); continue; }
         await hitPlayer(enemyAtk(e));
       }
       break;

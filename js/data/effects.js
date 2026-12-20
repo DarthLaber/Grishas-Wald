@@ -61,13 +61,13 @@ const EFFECTS = {
   },
   enemyWeak: {
     scale: [],
-    run: e => { C.E.weak += e.v; },
+    run: e => { C.E.weak += e.v; C.foeHit = true; },
     txt: e => `Der Gegner ist ${e.v} Runde${e.v > 1 ? 'n' : ''} geschwächt (−25 % Schaden).`,
     short: () => 'Schwäche'
   },
   enemyVul: {
     scale: [],
-    run: e => { C.E.vul += e.v; },
+    run: e => { C.E.vul += e.v; C.foeHit = true; },
     txt: e => `Der Gegner ist ${e.v} Runde${e.v > 1 ? 'n' : ''} verwundbar (+50 % Schaden).`,
     short: () => 'Verwundbar'
   },
@@ -264,5 +264,204 @@ const EFFECTS = {
     run: () => { C.P.trotz = true; },
     txt: () => 'Bis zu deinem nächsten Zug gibt dir je 3 Schaden, den dein Block abfängt, 1 Wut.',
     short: () => 'Trotz'
+  },
+  /* --- Paladin: Gelb (Kontrolle und Zermürben) --- */
+  enemyPoison: {
+    scale: ['v'],
+    run: e => enemyPoison(e.v),
+    txt: e => `Der Gegner erhält ${e.v} Gift: Zu Beginn seines Zuges verliert er so viele LP (am Block vorbei), danach sinkt das Gift um 1.`,
+    short: e => `${e.v} Gift`
+  },
+  enemyConfuse: {
+    scale: ['v'],
+    run: e => { C.E.confuse += e.v; C.foeHit = true; fl('e', 'Verwirrt', '#e8c45a'); },
+    txt: e => `Der Gegner ist ${e.v} Runde${e.v > 1 ? 'n' : ''} verwirrt: Jeder seiner Treffer kann ihn mit 25 % Chance selbst treffen.`,
+    short: e => `${e.v} Verwirrt`
+  },
+  enemyPetrify: {
+    scale: ['v'],
+    run: e => addPetrify(e.v),
+    txt: e => `Der Gegner erhält ${e.v} Versteinern. Bei ${PETRIFY_AT} Stapeln (Elite und Boss: ${PETRIFY_AT_ELITE}) setzt er seinen nächsten Zug aus, danach fällt Versteinern auf 0.`,
+    short: e => `${e.v} Versteinern`
+  },
+  guilt: {
+    scale: ['v'],
+    run: e => addGuilt(e.v),
+    txt: e => `Der Gegner erhält ${e.v} Schuld. Bei ${GUILT_MAX} Schuld trifft ihn das Urteil: ${URTEIL_DMG} Schaden am Block vorbei.`,
+    short: e => `+${e.v} Schuld`
+  },
+  dmgPerStatus: {
+    scale: ['v', 'per'],
+    run: (e, g) => g.attack(e.v + e.per * statusKinds(), 1),
+    txt: e => `Verursache ${e.v} Schaden, +${e.per} Schaden für jede Statusart des Gegners (Gift, Schwäche, Verwundbar, Verwirrt, Versteinern).`
+      + (C ? ` Gerade: ${statusKinds()} Statusart${statusKinds() === 1 ? '' : 'en'}.` : ''),
+    short: e => `${e.v} Schaden<br>+${e.per} je Status`,
+    dmg: e => e.v + e.per * (C ? statusKinds() : 0)
+  },
+  drawPerStatus: {
+    scale: [],
+    run: e => { const n = Math.min(e.max, statusKinds()); if (n) drawCards(n); fl('p', n ? '+' + n + ' Karte' + (n > 1 ? 'n' : '') : 'Keine Karte', '#f0d27a'); },
+    txt: e => `Ziehe 1 Karte für jede Statusart des Gegners (höchstens ${e.max}).` + (C ? ` Gerade: ${Math.min(e.max, statusKinds())}.` : ''),
+    short: e => `+1 Karte<br>je Status`
+  },
+  poisonDouble: {
+    scale: [],
+    run: () => { const v = C.E.poison; if (v) enemyPoison(v); else fl('e', 'Kein Gift', '#b0a080'); },
+    txt: () => 'Verdopple das Gift des Gegners.' + (C ? ` Gerade: ${C.E.poison} Gift.` : ''),
+    short: () => 'Gift<br>verdoppeln'
+  },
+  gottesurteil: {
+    scale: ['per'],
+    run: e => { const E = C.E, d = e.per * E.guilt; E.guilt = 0; C.foeHit = true; E.hp -= d; fl('e', d ? 'Urteil! -' + d : 'Keine Schuld', '#fff0a0'); C.shake = 'e'; },
+    txt: e => `Löse das Urteil sofort aus: ${e.per} Schaden je Schuld des Gegners, am Block vorbei. Seine Schuld fällt danach auf 0.` + (C ? ` Gerade: ${e.per * C.E.guilt} Schaden.` : ''),
+    short: e => `${e.per} Schaden<br>je Schuld`
+  },
+  dmgFromPoison: {
+    scale: ['x'],
+    run: (e, g) => g.attack(e.x * C.E.poison, 1),
+    txt: e => `Verursache Schaden in Höhe des ${e.x}-fachen Gifts des Gegners. Das Gift bleibt.` + (C ? ` Gerade: ${C.E.poison} Gift.` : ''),
+    short: e => `${e.x}× Gift<br>als Schaden`,
+    dmg: e => C ? e.x * C.E.poison : 0
+  },
+  bernschild: {
+    scale: [],
+    run: () => { C.P.bernschild = true; },
+    txt: () => 'Bis zu deinem nächsten Zug: Fängt dein Block einen gegnerischen Treffer ab, erhält der Angreifer 1 Schwäche.',
+    short: () => 'Konter'
+  },
+  schleich: {
+    scale: [],
+    run: () => { C.P.schleich = true; fl('p', 'Schleichendes Gift', '#b6e05a'); },
+    txt: () => 'Status bis zum Ende des Kampfes: Das Gift des Gegners sinkt nicht mehr.',
+    short: () => 'Gegner-Gift<br>sinkt nicht'
+  },
+  bannkreis: {
+    scale: ['v'],
+    run: e => { C.P.bannkreis += e.v; fl('p', 'Bannkreis', '#f0d27a'); },
+    txt: e => `Status bis zum Ende des Kampfes: Zu Beginn jeder deiner Runden erhält der Gegner ${e.v} Gift und ${e.v} Schuld.`,
+    short: e => `Jede Runde:<br>Gift + Schuld`
+  },
+  sturz: {
+    scale: [],
+    run: () => { C.P.sturz++; fl('p', 'Sturz der Hochmütigen', '#f0d27a'); },
+    txt: () => 'Status bis zum Ende des Kampfes: Trifft sich ein verwirrter Gegner selbst, erhält er 3 Schuld und 1 Versteinern.',
+    short: () => 'Selbsttreffer:<br>Schuld + Stein'
+  },
+  eiferer: {
+    scale: [],
+    run: () => { C.P.eiferer = true; fl('p', 'Eiferer', '#f0d27a'); },
+    txt: () => 'Status bis zum Ende des Kampfes: Deine Karten gegen den Gegner geben über Urteil 2 Schuld statt 1.',
+    short: () => '2 Schuld<br>pro Karte'
+  },
+
+  /* --- Paladin: Blau (Gezeiten, Überheilung, Läutern) --- */
+  heal: {
+    scale: ['v'],
+    run: e => healP(e.v),
+    txt: e => `Heile ${e.v} LP. Heilung über deine vollen LP wird zu Segen.`,
+    short: e => `Heile ${e.v} LP`
+  },
+  healTide: {
+    scale: ['v', 'flut'],
+    run: e => healP(isFlut() ? e.flut : e.v),
+    txt: e => `Heile ${e.v} LP. Bei Flut: ${e.flut} LP. Heilung über deine vollen LP wird zu Segen.`,
+    short: e => `Heile ${e.v} LP<br>Flut: ${e.flut}`
+  },
+  healFlut: {
+    scale: ['v'],
+    run: e => { if (isFlut()) healP(e.v); },
+    txt: e => `Bei Flut: Heile zusätzlich ${e.v} LP.`,
+    short: e => `Flut: +${e.v} LP`
+  },
+  laeutern: {
+    scale: ['per'],
+    run: e => { const n = purge(Object.keys(BAD)); if (n) healP(n * e.per); else fl('p', 'Nichts zu läutern', '#b0a080'); },
+    txt: e => `Entferne alle schlechten Status von dir (Schwäche, Verwundbar, Brand, Gift, Ranken, Kraftlos, Verwirrt, Eingefroren, Bezirzt, Erzürnt). Heile ${e.per} LP je entferntem Stapel.`,
+    short: e => `Alles Schlechte<br>weg, +LP`
+  },
+  reinflut: {
+    scale: ['per'],
+    run: e => {
+      const k = Object.keys(BAD).reduce((b, x) => badStacks(x) > (b ? badStacks(b) : 0) ? x : b, null);
+      if (!k) return fl('p', 'Nichts zu läutern', '#b0a080');
+      const n = purge([k]); addSegen(n * e.per);
+    },
+    txt: e => `Entferne deinen stärksten schlechten Status ganz (den mit den meisten Stapeln). +${e.per} Segen je entferntem Stapel.`,
+    short: e => `Status weg<br>+${e.per} Segen je`
+  },
+  umkehr: {
+    scale: [],
+    run: () => { const v = badStacks('poison') + badStacks('burn'); purge(['poison', 'burn']); if (v) enemyPoison(v); else fl('p', 'Kein Gift, kein Brand', '#b0a080'); },
+    txt: () => 'Entferne Gift und Brand von dir. Der Gegner erhält so viel Gift, wie du entfernt hast.',
+    short: () => 'Gift + Brand<br>zum Gegner'
+  },
+  tauwetter: {
+    scale: [],
+    run: () => { if (!purge(['frost', 'kraftlos'])) fl('p', 'Nichts zu tauen', '#b0a080'); },
+    txt: () => 'Entferne Eingefroren und Kraftlos von dir. Gerade eingefrorene Quellen geben sofort wieder Mana.',
+    short: () => 'Frost weg'
+  },
+  tideSwap: {
+    scale: [],
+    run: () => { C.tideFlip = !C.tideFlip; fl('p', isFlut() ? 'Jetzt Flut' : 'Jetzt Ebbe', isFlut() ? '#eaf4ff' : '#8a9ab0'); },
+    txt: () => 'Die Gezeit wechselt sofort: Aus Flut wird Ebbe und umgekehrt. Danach geht der Wechsel jede Runde normal weiter.',
+    short: () => 'Gezeit kippt'
+  },
+  cleanseEbbe: {
+    scale: [],
+    run: () => { if (!isFlut()) purge(Object.keys(BAD), 1); },
+    txt: () => 'Bei Ebbe: Entferne zusätzlich 1 Stapel jedes schlechten Status von dir.',
+    short: () => 'Ebbe: läutern'
+  },
+  blockPerSegen: {
+    scale: ['v'],
+    run: (e, g) => g.addBlock(e.v + Math.floor(C.P.segen / e.per)),
+    txt: e => `Erhalte ${e.v} Block, +1 Block je ${e.per} Segen. Der Segen bleibt.` + (C ? ` Gerade: ${e.v + Math.floor(C.P.segen / e.per)} Block.` : ''),
+    short: e => `${e.v} Block<br>+1 je ${e.per} Segen`
+  },
+  tideStrike: {
+    scale: ['ebbe', 'flut', 'heal'],
+    run: (e, g) => { if (isFlut()) { g.attack(e.flut, 1); healP(e.heal); } else g.attack(e.ebbe, 1); },
+    txt: e => `Bei Ebbe: Verursache ${e.ebbe} Schaden. Bei Flut: Verursache ${e.flut} Schaden und heile ${e.heal} LP.`,
+    short: e => `${e.ebbe} / ${e.flut} Schaden<br>Flut: +${e.heal} LP`,
+    dmg: e => C && isFlut() ? e.flut : e.ebbe
+  },
+  dmgSegen: {
+    scale: ['v'],
+    run: (e, g) => g.attack(C.P.segen >= e.min ? e.v * 2 : e.v, 1),
+    txt: e => `Verursache ${e.v} Schaden. Hast du ${e.min} Segen oder mehr: doppelter Schaden.`,
+    short: e => `${e.v} Schaden<br>${e.min} Segen: ×2`,
+    dmg: e => C && C.P.segen >= e.min ? e.v * 2 : e.v
+  },
+  brandung: {
+    scale: ['pct'],
+    run: (e, g) => { const s = C.P.segen; C.P.segen = 0; fl('p', s ? '-' + s + ' Segen' : 'Kein Segen', '#eaf4ff'); g.attack(Math.floor(s * e.pct / 100), 1); },
+    txt: e => `Verbrauche deinen ganzen Segen: Schaden = Segen ×${fmtX(e.pct / 100)} (abgerundet).` + (C ? ` Gerade: ${C.P.segen} Segen.` : ''),
+    short: e => `Aller Segen<br>×${fmtX(e.pct / 100)} Schaden`,
+    dmg: e => C ? Math.floor(C.P.segen * e.pct / 100) : 0
+  },
+  ebbeflut: {
+    scale: ['heal', 'segen'],
+    run: e => { C.P.efHeal += e.heal; C.P.efSegen += e.segen; fl('p', 'Ebbe und Flut', '#bfe8ff'); },
+    txt: e => `Status bis zum Ende des Kampfes: Zu Beginn jeder Flut heilst du ${e.heal} LP, zu Beginn jeder Ebbe erhältst du ${e.segen} Segen.`,
+    short: e => `Flut: +${e.heal} LP<br>Ebbe: +${e.segen} Segen`
+  },
+  ueberfl: {
+    scale: [],
+    run: () => { C.P.ueberfl = true; fl('p', 'Überfließen', '#bfe8ff'); },
+    txt: () => 'Status bis zum Ende des Kampfes: Heilung über deine vollen LP gibt doppelt so viel Segen.',
+    short: () => 'Überheilung:<br>Segen ×2'
+  },
+  taufe: {
+    scale: [],
+    run: () => { C.P.taufe++; fl('p', 'Taufbecken', '#bfe8ff'); },
+    txt: () => 'Status bis zum Ende des Kampfes: Jedes Mal, wenn du einen schlechten Status ganz entfernst, erhältst du 2 Segen und der Gegner 1 Schuld.',
+    short: () => 'Läutern:<br>Segen + Schuld'
+  },
+  ewig: {
+    scale: ['v'],
+    run: e => { C.P.ewig += e.v; fl('p', 'Ewige Quelle', '#bfe8ff'); },
+    txt: e => `Status bis zum Ende des Kampfes: Zu Beginn jeder deiner Runden heilst du ${e.v} LP (über volle LP hinaus wird es Segen).`,
+    short: e => `Jede Runde:<br>+${e.v} LP`
   }
 };

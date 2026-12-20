@@ -2,12 +2,14 @@
 Er spielt bewusst simpel (immer die erste spielbare Karte, zufällige Wege) – die Zahlen sind ein Vergleichswert
 zwischen Versionen, kein Maß für gutes Spielen.
 Voraussetzung: pip install playwright && playwright install chromium
-Aufruf im Projektordner:  python3 tools/balance_bot.py 5        (5 Läufe)"""
+Aufruf im Projektordner:  python3 tools/balance_bot.py 5        (5 Läufe)
+                          python3 tools/balance_bot.py 3 Paladin (3 Läufe mit einem bestimmten Helden)"""
 import sys, os, random, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = int(sys.argv[1]) if len(sys.argv) > 1 else 3
+HERO = sys.argv[2] if len(sys.argv) > 2 else None  # Name des Helden, sonst der erste
 
 def serve():
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -24,7 +26,9 @@ def play(pg, seed):
         pg.wait_for_timeout(80)
         try:
             if pg.query_selector('.ov'): J(pg.query_selector('.ov .btn')); continue
-            if pg.query_selector('.heroes .opt'): J(pg.query_selector('.heroes .opt')); continue
+            if pg.query_selector('.heroes .opt'):
+                hs = pg.query_selector_all('.heroes .opt')
+                J(next((x for x in hs if HERO and HERO in x.inner_text()), hs[0])); continue
             if pg.query_selector('.node.reach'): J(random.choice(pg.query_selector_all('.node.reach'))); continue
             if pg.query_selector('.combat'):
                 eb = pg.query_selector('.ctrl .btn'); t = eb.inner_text()

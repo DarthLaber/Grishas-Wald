@@ -64,6 +64,8 @@ Besondere Aktionen: **Brandfressen** (nimmt dein Verbrennen, heilt sich um den W
 Jede Klasse: zwei Farben, eigenes Startdeck, ein Start-Skill, der ihre Kampfweise unterstützt.
 - **Ritter** (Rot/Grün), 60 LP. Skill **Kampfeslust**: Jeder gespielte Angriff gibt 1 Wut.
   Startdeck (14): 3 Glutquelle, 3 Moosquelle, 3 Schlag, 3 Abwehr, Doppelhieb, Rindenhaut.
+- **Paladin** (Gelb/Blau), 60 LP (seit 0.13.0, Testlauf). Skill **Urteil**: Jede Karte gegen den Gegner gibt ihm 1 Schuld; bei 10 Schuld 15 Schaden am Block vorbei.
+  Startdeck (14): 3 Bernsteinquelle, 3 Nebelquelle, 3 Richtschwert, 3 Schutzgebet, Bernsteinstaub, Quellwasser. Details: Abschnitt „Paladin“ unten.
 - Weitere Klassen geplant (offen: Namen, Farbpaare, Skills).
 
 ## Stationen
@@ -168,3 +170,62 @@ Verbinden den Wut-Kombo-Stil (Rot) mit dem Verteidigungsstil (Grün).
 - Weitere Stationstypen (z. B. Ereignisse, Händler).
 - Schmiede-Modifikatoren genauer ausarbeiten.
 - Mehrere Gegner gleichzeitig, Sound und Musik.
+
+## Paladin: Gelb und Blau (0.13.0, Testlauf)
+Gelb fesselt und zerfrisst den Gegner (fast jede Karte gibt Schuld), Blau hält den Paladin am Leben und macht aus Überheilung Segen.
+Stimmung: ein Paladin, den die Verderbnis des Waldes schon berührt hat (Verderbnis vorerst nur in Namen und Bild, keine Mechanik).
+- **Schuld** (auf dem Gegner): „Gegen den Gegner“ = Angriffe und Karten, die ihm einen Status oder Schuld geben. Bei 10: **Urteil**, 15 Schaden am Block vorbei, Schuld fällt auf 0 (gleich für alle Gegner).
+- **Statusart**: Zahl verschiedener Status am Gegner (Gift, Schwäche, Verwundbar, Verwirrt, Versteinern; Schuld zählt nicht).
+- **Gift auf dem Gegner**: LP-Verlust zu Beginn seines Zuges, am Block vorbei, danach −1.
+- **Verwirrt auf dem Gegner**: Jeder seiner Treffer trifft ihn mit 25 % Chance selbst. −1 nach jedem Gegnerzug.
+- **Versteinern**: sammelt sich; bei 4 (Elite/Boss 6) setzt der Gegner seinen nächsten Zug aus, danach 0. Sinkt sonst nicht.
+- **Gezeiten**: Runde 1 Flut, dann im Wechsel. Anzeige: weißer Vollmond = Flut, schwarzer Neumond = Ebbe. Gezeitenwechsel dreht den Rhythmus um.
+- **Segen**: Heilung über volle LP wird 1:1 Segen, höchstens 20. Keine eigene Wirkung, nur Kosten (`segen:` in cards.js) und Verstärkung.
+- **Läutern**: entfernt schlechte Status des Spielers ganz (Schwäche, Verwundbar, Brand, Gift, Ranken, Kraftlos, Verwirrt, Eingefroren, Bezirzt, Erzürnt).
+  Taufbecken zählt jeden Status, der dabei ganz verschwindet.
+
+| Gelb | Typ | Kosten | Wirkung |
+|---|---|---|---|
+| Richtschwert (Grundkarte) | Angriff | 1 Gelb | 4 Schaden, 1 Schwäche |
+| Bernsteinstaub | Fähigkeit | 1 Gelb | 4 Gift |
+| Zermürben | Angriff | 0 | 2 Schaden, 2 Gift |
+| Lähmender Hieb | Angriff | 1 Gelb | 5 Schaden, 1 Versteinern |
+| Bröckeln | Angriff | 1 Gelb | 4 Schaden, +3 je Statusart |
+| Trugbild | Fähigkeit | 0 | 1 Verwirrt, 1 Karte |
+| Sandsturm | Fähigkeit | 1 Gelb + 1 | 2 Verwirrt, 2 Schwäche |
+| Treibsand | Fähigkeit | 1 Gelb | 2 Verwundbar, 1 Versteinern |
+| Fesselnder Schwur | Fähigkeit | 1 Gelb + 1 | 2 Versteinern, 1 Schwäche |
+| Schuldspruch | Fähigkeit | 1 Gelb | +3 Schuld (plus 1 vom Skill) |
+| Offenbarung | Fähigkeit | 1 Gelb | 1 Karte je Statusart (max. 3) |
+| Ätzende Wahrheit | Fähigkeit | 2 Gelb | Gift des Gegners verdoppeln |
+| Gottesurteil | Angriff | 2 Gelb | 2 Schaden je Schuld am Block vorbei, Schuld 0 |
+| Letztes Urteil | Angriff | 2 Gelb + 2 | Schaden = 3× Gift, Gift bleibt |
+| Bernsteinschild | Verteidigung | 1 Gelb | 6 Block; abgefangener Treffer: Angreifer 1 Schwäche (bis zum nächsten Zug) |
+| Staubmantel | Verteidigung | 1 Gelb + 1 | 9 Block, 1 Verwirrt |
+| Schleichendes Gift | Status | 1 Gelb + 1 | Gegner-Gift sinkt nicht |
+| Bannkreis | Status | 2 Gelb | Jede Runde: Gegner +1 Gift, +1 Schuld |
+| Sturz der Hochmütigen | Status | 2 Gelb | Selbsttreffer: +3 Schuld, 1 Versteinern |
+| Eiferer | Status | 2 Gelb + 1 | Skill gibt 2 Schuld statt 1 |
+
+| Blau | Typ | Kosten | Wirkung |
+|---|---|---|---|
+| Schutzgebet (Grundkarte) | Verteidigung | 1 Blau | 4 Block, 2 LP |
+| Quellwasser | Fähigkeit | 1 Blau | 4 LP, Flut: 7 LP |
+| Tränen der Reue | Fähigkeit | 1 Blau | 2 Karten, Flut: +3 LP |
+| Heiliges Wasser | Fähigkeit | 1 Blau | 3 LP, +2 Schuld |
+| Kelch der Erlösung | Fähigkeit | 2 Blau | 12 LP, einmal pro Kampf |
+| Läuterung | Fähigkeit | 1 Blau | alle schlechten Status weg, 1 LP je Stapel |
+| Reinigende Flut | Fähigkeit | 1 Blau + 1 | stärksten Status weg, +1 Segen je Stapel |
+| Umkehr | Fähigkeit | 1 Blau + 1 | Gift und Brand weg, Gegner erhält so viel Gift |
+| Tauwetter | Fähigkeit | 0 | Eingefroren und Kraftlos weg, 1 Karte |
+| Gezeitenwechsel | Fähigkeit | 0 | Gezeit wechselt sofort, 1 Karte |
+| Nebelschleier | Verteidigung | 1 Blau | 6 Block, Ebbe: 1 Stapel jedes schlechten Status weg |
+| Wellenwall | Verteidigung | 1 Blau + 1 | 8 Block, +1 je 2 Segen |
+| Segensschild | Verteidigung | 6 Segen | 16 Block |
+| Gezeitenschlag | Angriff | 1 Blau | Ebbe: 9 Schaden; Flut: 5 Schaden, 3 LP |
+| Gesegnete Klinge | Angriff | 1 Blau | 5 Schaden, ab 10 Segen doppelt |
+| Brandung | Angriff | 1 Blau + 1 | allen Segen verbrauchen, Schaden = Segen ×1,5 |
+| Ebbe und Flut | Status | 1 Blau + 1 | Flut-Beginn: 3 LP, Ebbe-Beginn: 3 Segen |
+| Überfließen | Status | 2 Blau | Überheilung gibt doppelt Segen |
+| Taufbecken | Status | 2 Blau | Status ganz entfernt: +2 Segen, Gegner +1 Schuld |
+| Ewige Quelle | Status | 2 Blau + 2 | Jede Runde: 3 LP |

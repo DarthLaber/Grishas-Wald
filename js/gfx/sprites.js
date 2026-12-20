@@ -142,6 +142,7 @@ const SPRITES={
 /* Ersatzfiguren für Gegner ohne eigenes Bild: vorhandene Figur mit anderen Materialien (Farben). */
 const recol=(b,map)=>{const B=SPRITES[b];return{...B,m:Object.fromEntries(Object.entries(B.m).map(([k,v])=>[k,map[k]==null?v:map[k][0]==='#'?{c:map[k]}:{...v,r:map[k]}]))}};
 Object.assign(SPRITES,{
+ paladin:recol('hero',{cape:'water',plume:'gold',her:'water',eye:'#7cc0ea',cross:'gold',torso:'steel'}),
  shroomViolet:recol('shroom',{cap:'violet',glow:'#ff7ae0'}),
  plantDark:recol('plant',{bulb:'moss',leaf:'root',eye:'#ff5a3a'}),
  plantAether:recol('plant',{bulb:'violet',leaf:'ice',eye:'#e0f8ff'}),

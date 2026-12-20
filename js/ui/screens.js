@@ -158,7 +158,7 @@ function renderRemove() {
 /* ---------- Schmiede ---------- */
 function renderUpgrade() {
   const s = screen(`<div style="display:flex;justify-content:center;margin-top:6px">${imgHTML('anvil', 7)}</div><h2>Verfluchte Schmiede</h2><p>Eine Karte wird stärker – aber nichts ist umsonst.</p>`);
-  const el = shuffle(run.deck.filter(c => !c.mod && CARDS[c.id].t !== 'mana')).slice(0, 3);
+  const el = shuffle(run.deck.filter(c => !c.mod && CARDS[c.id].t !== 'mana' && Object.keys(MODS).some(k => modAllowed(c, k)))).slice(0, 3);
   if (!el.length) s.appendChild(h('div', 'info', 'Keine Karte kann hier verbessert werden.'));
   el.forEach(c => {
     const mod = pick(Object.keys(MODS).filter(k => modAllowed(c, k))), up = { ...c, mod }, box = h('div', 'upg');

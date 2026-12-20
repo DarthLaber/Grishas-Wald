@@ -37,7 +37,8 @@ function renderCombat() {
 
   /* Gegner */
   const ez = h('div', 'ezone'), it = h('div', 'intents');
-  E.intents.flat().forEach(e => { const [cl, ic, txt, info] = intentInfo(e); const d = h('div', 'intent ' + cl, imgHTML(ic, 2) + txt); d.dataset.i = info; it.appendChild(d); });
+  if (E.stunned) { const d = h('div', 'intent i-deb', imgHTML('skull', 2) + 'setzt aus'); d.dataset.i = 'Versteinert: Der Gegner setzt seinen nächsten Zug aus.'; it.appendChild(d); }
+  else E.intents.flat().forEach(e => { const [cl, ic, txt, info] = intentInfo(e); const d = h('div', 'intent ' + cl, imgHTML(ic, 2) + txt); d.dataset.i = info; it.appendChild(d); });
   const sp = h('div', 'esprite'); sp.id = 'esp'; sp.appendChild(enemyImg(E.D, E.kind === 'boss' ? 8 : E.kind === 'elite' ? 8 : 10));
   const [el, ec] = ELEM[E.D.col];
   const est = [];
@@ -49,6 +50,10 @@ function renderCombat() {
   if (E.wut) est.push(stat('s-wut', `Wut ${E.wut}: Seine Angriffe machen +${E.wut * 10} % Schaden. Sinkt nach jedem Gegnerzug um ${WUT_DECAY}.`, 'Wut ' + E.wut));
   if (E.illu) est.push(stat('s-ill', `Illusorisch: Deine nächsten ${E.illu} Treffer gehen ins Leere. Verfällt zu Beginn seines Zuges.`, 'Illusion ' + E.illu));
   if (E.fast) est.push(stat('s-str', 'Schnell: Handelt im nächsten Zug 2-mal.', 'Schnell ' + E.fast));
+  if (E.poison) est.push(stat('s-poi', `Gift: Zu Beginn seines Zuges verliert er ${E.poison} LP (am Block vorbei), danach sinkt es um 1${P.schleich ? ' – Schleichendes Gift: sinkt gerade nicht' : ''}.`, 'Gift ' + E.poison));
+  if (E.petrify) est.push(stat('s-stn', `Versteinern ${E.petrify}/${petrifyAt()}: Bei ${petrifyAt()} Stapeln setzt der Gegner seinen nächsten Zug aus, danach fällt Versteinern auf 0.`, `Stein ${E.petrify}/${petrifyAt()}`));
+  if (E.stunned) est.push(stat('s-stn', 'Versteinert: Der Gegner setzt seinen nächsten Zug aus.', 'Versteinert'));
+  if (E.guilt || H.colors.includes('Y')) est.push(stat('s-gui', `Schuld ${E.guilt}/${GUILT_MAX}: Bei ${GUILT_MAX} Schuld trifft ihn das Urteil – ${URTEIL_DMG} Schaden am Block vorbei. Danach fällt die Schuld auf 0.`, `Schuld ${E.guilt}/${GUILT_MAX}`));
   if (E.confuse) est.push(stat('s-deb', 'Verwirrt: Jeder seiner Treffer kann ihn mit 25 % Chance selbst treffen.', 'Verwirrt ' + E.confuse));
   ez.append(it, sp);
   const tag = (E.kind === 'elite' ? ' · Elite' : E.kind === 'boss' ? (E.phase2 ? ' · Boss – rasend' : ' · Boss') : '') + (E.intents.length > 1 ? ' – 2 Aktionen' : '');
@@ -57,9 +62,13 @@ function renderCombat() {
 
   /* Held */
   const pz = h('div', 'pzone'), ps = h('div'); ps.id = 'psp'; ps.appendChild(sprImg(H.spr, 4));
-  const pst = [stat('s-blk', 'Block fängt Schaden ab und bleibt über Runden erhalten. Zerschmettern halbiert ihn.', 'Block ' + P.block),
-    stat('s-wut', `Wut ${P.wut}/${wutMax()}: Deine Angriffe machen +${P.wut * 10} % Schaden. Am Ende deines Zuges sinkt die Wut um ${wutDecay()}.`, `Wut ${P.wut} · +${P.wut * 10}%`),
-    stat('s-skl', `<b>${H.n} – ${H.skill.n}</b><br>${H.skill.d}`, H.skill.n)];
+  const pst = [stat('s-blk', 'Block fängt Schaden ab und bleibt über Runden erhalten. Zerschmettern halbiert ihn.', 'Block ' + P.block)];
+  if (H.colors.includes('R') || P.wut) pst.push(stat('s-wut', `Wut ${P.wut}/${wutMax()}: Deine Angriffe machen +${P.wut * 10} % Schaden. Am Ende deines Zuges sinkt die Wut um ${wutDecay()}.`, `Wut ${P.wut} · +${P.wut * 10}%`));
+  if (usesTide()) pst.push(isFlut()
+    ? stat('s-tide', 'Flut (weißer Vollmond): Karten mit „Flut:“ wirken jetzt. Die Gezeit wechselt jede Runde.', '<i class="moon full"></i>Flut')
+    : stat('s-tide', 'Ebbe (schwarzer Neumond): Karten mit „Ebbe:“ wirken jetzt. Die Gezeit wechselt jede Runde.', '<i class="moon new"></i>Ebbe'));
+  if (P.segen || H.colors.includes('B')) pst.push(stat('s-seg', `Segen ${P.segen}/${SEGEN_MAX}: Heilung über deine vollen LP wird zu Segen. Blaue Karten verbrauchen ihn oder werden damit stärker.`, `Segen ${P.segen}`));
+  pst.push(stat('s-skl', `<b>${H.n} – ${H.skill.n}</b><br>${H.skill.d}`, H.skill.n));
   if (P.thorns) pst.push(stat('s-thr', `Dornen: Jeder gegnerische Treffer fügt dem Angreifer ${P.thorns} Schaden zu (sein Block fängt zuerst ab).`, 'Dornen ' + P.thorns));
   if (P.str) pst.push(stat('s-str', `Kraft: +${P.str} Schaden pro Treffer.`, 'Kraft ' + P.str));
   if (P.weak) pst.push(stat('s-deb', 'Geschwächt: Deine Angriffe machen 25 % weniger Schaden.', 'Schwach ' + P.weak));
@@ -89,6 +98,15 @@ function renderCombat() {
   if (P.berserk) pst.push(stat('s-deb', `Berserker: Wut bis ${WUT_MAX_BERSERK}, aber jeder gegnerische Angriffstreffer macht ${BERSERK_DMG} Schaden mehr.`, 'Berserker'));
   if (P.rueck) pst.push(stat('s-wut', `Rückschlag: Jeder Dornentreffer auf den Gegner gibt dir ${P.rueck} Wut.`, 'Rückschlag +' + P.rueck));
   if (P.eisernzorn) pst.push(stat('s-wut', `Eiserner Zorn: Hast du am Ende deines Zuges mindestens ${P.eisernzorn} Block, sinkt deine Wut nicht.`, 'Eiserner Zorn'));
+  if (P.bernschild) pst.push(stat('s-str', 'Bernsteinschild: Fängt dein Block einen Treffer ab, erhält der Angreifer 1 Schwäche. Bis zu deinem nächsten Zug.', 'Bernstein'));
+  if (P.schleich) pst.push(stat('s-poi', 'Schleichendes Gift: Das Gift des Gegners sinkt nicht mehr.', 'Schleichgift'));
+  if (P.bannkreis) pst.push(stat('s-gui', `Bannkreis: Zu Beginn jeder deiner Runden erhält der Gegner ${P.bannkreis} Gift und ${P.bannkreis} Schuld.`, 'Bannkreis +' + P.bannkreis));
+  if (P.sturz) pst.push(stat('s-gui', `Sturz der Hochmütigen: Trifft sich ein verwirrter Gegner selbst, erhält er ${3 * P.sturz} Schuld und ${P.sturz} Versteinern.`, 'Sturz'));
+  if (P.eiferer) pst.push(stat('s-gui', 'Eiferer: Deine Karten gegen den Gegner geben 2 Schuld statt 1.', 'Eiferer'));
+  if (P.efHeal || P.efSegen) pst.push(stat('s-seg', `Ebbe und Flut: Zu Beginn jeder Flut +${P.efHeal} LP, zu Beginn jeder Ebbe +${P.efSegen} Segen.`, 'Ebbe&Flut'));
+  if (P.ueberfl) pst.push(stat('s-seg', 'Überfließen: Überheilung gibt doppelt so viel Segen.', 'Überfließen'));
+  if (P.taufe) pst.push(stat('s-seg', `Taufbecken: Entfernst du einen schlechten Status ganz, erhältst du ${2 * P.taufe} Segen und der Gegner ${P.taufe} Schuld.`, 'Taufbecken'));
+  if (P.ewig) pst.push(stat('s-seg', `Ewige Quelle: Zu Beginn jeder deiner Runden heilst du ${P.ewig} LP.`, 'Quelle +' + P.ewig));
   if (P.trotz) pst.push(stat('s-wut', `Trotz: Bis zu deinem nächsten Zug gibt dir je ${TROTZ_PER_WUT} abgefangener Schaden 1 Wut.`, 'Trotz'));
   pz.append(ps, h('div', 'pinfo', `<div class="bar"><i style="width:${Math.max(0, run.hp) / run.max * 100}%"></i><b>${Math.max(0, run.hp)} / ${run.max}</b></div><div class="stats">${pst.join('')}</div>`));
 
@@ -118,7 +136,7 @@ function renderCombat() {
     const c = C.hand[C.sel], ok = playable(c), d = CARDS[c.id];
     const dt = h('div', 'detail', `<h3>${cname(c)}</h3><div class="meta">${TYPE[d.t]} · ${costText(c)} · Tipp: Karte nach oben ziehen spielt sie sofort aus.</div><div>${fullDesc(c)}</div>${dmgLine(c)}`);
     const row = h('div', 'row');
-    const pb = h('button', 'btn gold', ok ? 'Ausspielen' : (d.t === 'mana' ? (C.land ? 'Schon gelegt' : 'Kein Platz') : C.P.enrage && d.t !== 'atk' ? 'Erzürnt' : C.P.charm && d.t === 'atk' ? 'Bezirzt' : 'Zu wenig Mana'));
+    const pb = h('button', 'btn gold', ok ? 'Ausspielen' : (d.t === 'mana' ? (C.land ? 'Schon gelegt' : 'Kein Platz') : C.P.enrage && d.t !== 'atk' ? 'Erzürnt' : C.P.charm && d.t === 'atk' ? 'Bezirzt' : C.P.segen < (d.segen || 0) ? 'Zu wenig Segen' : C.P.wut < (d.wut || 0) ? 'Zu wenig Wut' : 'Zu wenig Mana'));
     pb.disabled = !ok; pb.onclick = () => playCard(C.sel);
     const back = h('button', 'btn', 'Zurück'); back.onclick = () => { C.sel = null; renderCombat(); };
     row.append(back, pb); dt.appendChild(row); ha.appendChild(dt);

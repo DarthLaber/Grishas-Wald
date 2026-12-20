@@ -39,6 +39,7 @@ function costHTML(c) {
   const k = costOf(c); let s = '';
   for (const col of [...Object.keys(COLORS), 'A']) for (let i = 0; i < k[col]; i++) s += `<span class="gem ${col}"></span>`;
   if (d.wut) s += `<span class="gem W">${d.wut}</span>`;
+  if (d.segen) s += `<span class="gem S">${d.segen}</span>`;
   return s || '<span class="gem Z">0</span>';
 }
 function costText(c) {
@@ -47,6 +48,7 @@ function costText(c) {
   for (const col of Object.keys(COLORS)) if (k[col]) p.push(k[col] + ' ' + COLORS[col].n);
   if (k.A) p.push(k.A + ' beliebig');
   if (CARDS[c.id].wut) p.push(CARDS[c.id].wut + ' Wut');
+  if (CARDS[c.id].segen) p.push(CARDS[c.id].segen + ' Segen');
   return 'Kosten: ' + (p.join(' + ') || 'keine');
 }
 function shortTxt(c) {
